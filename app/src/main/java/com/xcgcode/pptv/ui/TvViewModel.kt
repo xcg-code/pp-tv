@@ -73,8 +73,10 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     private val preferencesStore = PreferencesStore(application)
     private val repository = ChannelRepository(application, preferencesStore)
-    private val appUpdater = AppUpdater(application)
     private val debugCollector = DebugLogCollector()
+    private val appUpdater = AppUpdater(application) { tag, msg ->
+        debugCollector.log(tag, msg)
+    }
 
     private val _uiState = MutableStateFlow(TvUiState())
     val uiState: StateFlow<TvUiState> = _uiState.asStateFlow()
@@ -865,10 +867,13 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (file != null) {
                 _uiState.update { it.copy(updateDownloading = false, availableUpdate = null) }
-                appUpdater.launchInstaller(file)
+                val launched = appUpdater.launchInstaller(file)
+                if (!launched) {
+                    showToast("无法拉起系统安装器，请检查电视安装权限")
+                }
             } else {
                 _uiState.update { it.copy(updateDownloading = false) }
-                showToast("下载更新包失败，请稍后重试")
+                showToast("更新包下载或校验失败，请重试")
             }
         }
     }
