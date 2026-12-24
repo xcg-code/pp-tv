@@ -81,6 +81,10 @@ fun TvAppScreen(
                             viewModel.closeDrawer()
                             true
                         }
+                        state.digitInput.isNotBlank() -> {
+                            viewModel.clearDigitInput()
+                            true
+                        }
                         else -> {
                             val now = System.currentTimeMillis()
                             if (now - lastBackPressMs < 2000L) {
@@ -125,7 +129,19 @@ fun TvAppScreen(
                     }
                     AndroidKeyEvent.KEYCODE_DPAD_CENTER,
                     AndroidKeyEvent.KEYCODE_ENTER -> {
-                        viewModel.openDrawer()
+                        if (state.digitInput.isNotBlank()) {
+                            viewModel.commitDigitChannel()
+                        } else {
+                            viewModel.openDrawer()
+                        }
+                        true
+                    }
+                    in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> {
+                        viewModel.onDigitPressed(keyCode - AndroidKeyEvent.KEYCODE_0)
+                        true
+                    }
+                    in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> {
+                        viewModel.onDigitPressed(keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0)
                         true
                     }
                     AndroidKeyEvent.KEYCODE_MENU,
@@ -137,8 +153,12 @@ fun TvAppScreen(
                 }
             }
     ) {
-        // 全屏视频播放层（经典剧开启纯净裁边时轻度等比放大 1.13x 并裁剪边缘，隐藏顶部/角落跑马灯）
-        val applyCleanCrop = state.dramaCropClean && state.currentChannel?.mode == ChannelMode.VIRTUAL_LOOP
+        // 全屏视频播放层（经典剧按多档纯净裁边倍率等比放大并裁剪边缘，隐藏顶部/角落跑马灯）
+        val cropScale = if (state.currentChannel?.mode == ChannelMode.VIRTUAL_LOOP) {
+            state.dramaCropLevel.scale
+        } else {
+            1f
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -166,8 +186,8 @@ fun TvAppScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer(
-                        scaleX = if (applyCleanCrop) 1.13f else 1f,
-                        scaleY = if (applyCleanCrop) 1.13f else 1f
+                        scaleX = cropScale,
+                        scaleY = cropScale
                     )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -202,7 +222,7 @@ fun TvAppScreen(
                 onToggleCurrentFavorite = { viewModel.toggleCurrentChannelFavorite() },
                 onRefreshFeed = { viewModel.refreshRemoteFeed() },
                 onCycleAspectMode = { viewModel.cycleAspectMode() },
-                onToggleDramaCropClean = { viewModel.toggleDramaCropClean() },
+                onCycleDramaCropLevel = { viewModel.cycleDramaCropLevel() },
                 onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) },
                 onSaveCustomSourceUrl = { url -> viewModel.saveCustomSourceUrl(url) },
                 onDismiss = { viewModel.closeSettings() }

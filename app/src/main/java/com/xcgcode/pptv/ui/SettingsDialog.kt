@@ -42,7 +42,7 @@ fun SettingsDialog(
     onToggleCurrentFavorite: () -> Unit,
     onRefreshFeed: () -> Unit,
     onCycleAspectMode: () -> Unit,
-    onToggleDramaCropClean: () -> Unit,
+    onCycleDramaCropLevel: () -> Unit,
     onCheckUpdate: () -> Unit,
     onSaveCustomSourceUrl: (String) -> Unit,
     onDismiss: () -> Unit
@@ -106,9 +106,9 @@ fun SettingsDialog(
             )
 
             SettingsActionItem(
-                title = "经典剧纯净裁边：${if (state.dramaCropClean) "已开启" else "已关闭"}",
-                subtitle = "轻度裁去最外圈边缘，隐藏顶部和角落滚动横幅",
-                onClick = onToggleDramaCropClean
+                title = "经典剧纯净裁边：${state.dramaCropLevel.label}",
+                subtitle = "点击切换 关闭 / 轻裁 1.08x / 标准 1.13x / 强裁 1.18x",
+                onClick = onCycleDramaCropLevel
             )
 
             SettingsActionItem(

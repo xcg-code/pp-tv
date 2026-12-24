@@ -83,11 +83,14 @@ jobs:
             echo "keystore_path=" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Bundle latest channels.json as offline seed asset
+      - name: Bundle latest channels.json & epg.json as offline seed assets
         shell: bash
         run: |
           mkdir -p app/src/main/assets
           cp sources/dist/channels.json app/src/main/assets/seed_channels.json
+          if [[ -f sources/dist/epg.json ]]; then
+            cp sources/dist/epg.json app/src/main/assets/seed_epg.json
+          fi
 
       - name: Build Release APK
         env:

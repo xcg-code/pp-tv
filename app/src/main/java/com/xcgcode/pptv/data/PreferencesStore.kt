@@ -26,6 +26,7 @@ class PreferencesStore(private val context: Context) {
         private val KEY_ASPECT_MODE = stringPreferencesKey("aspect_mode")
         private val KEY_PREFERRED_SOURCES = stringPreferencesKey("preferred_source_map")
         private val KEY_DRAMA_CROP_CLEAN = booleanPreferencesKey("drama_crop_clean")
+        private val KEY_DRAMA_CROP_LEVEL = stringPreferencesKey("drama_crop_level")
     }
 
     val favoriteIdsFlow: Flow<Set<String>> = context.ppTvDataStore.data.map { prefs ->
@@ -37,8 +38,14 @@ class PreferencesStore(private val context: Context) {
             .getOrDefault(AspectMode.FIT)
     }
 
-    val dramaCropCleanFlow: Flow<Boolean> = context.ppTvDataStore.data.map { prefs ->
-        prefs[KEY_DRAMA_CROP_CLEAN] ?: true
+    val dramaCropLevelFlow: Flow<DramaCropLevel> = context.ppTvDataStore.data.map { prefs ->
+        val savedLevel = prefs[KEY_DRAMA_CROP_LEVEL]
+        if (savedLevel != null) {
+            runCatching { DramaCropLevel.valueOf(savedLevel) }.getOrDefault(DramaCropLevel.STANDARD)
+        } else {
+            val legacyEnabled = prefs[KEY_DRAMA_CROP_CLEAN] ?: true
+            if (legacyEnabled) DramaCropLevel.STANDARD else DramaCropLevel.OFF
+        }
     }
 
     val customSourceUrlFlow: Flow<String> = context.ppTvDataStore.data.map { prefs ->
@@ -79,9 +86,9 @@ class PreferencesStore(private val context: Context) {
         }
     }
 
-    suspend fun setDramaCropClean(enabled: Boolean) {
+    suspend fun setDramaCropLevel(level: DramaCropLevel) {
         context.ppTvDataStore.edit { prefs ->
-            prefs[KEY_DRAMA_CROP_CLEAN] = enabled
+            prefs[KEY_DRAMA_CROP_LEVEL] = level.name
         }
     }
 
@@ -95,17 +102,17 @@ class PreferencesStore(private val context: Context) {
         return context.ppTvDataStore.data.first()[KEY_CUSTOM_SOURCE_URL].orEmpty()
     }
 
-    suspend fun savePreferredSourceUrl(channelId: String, sourceUrl: String) {
+    suspend fun savePreferredSourceUrl(bucketKey: String, sourceUrl: String) {
         context.ppTvDataStore.edit { prefs ->
             val map = decodeMap(prefs[KEY_PREFERRED_SOURCES]).toMutableMap()
-            map[channelId] = sourceUrl
+            map[bucketKey] = sourceUrl
             prefs[KEY_PREFERRED_SOURCES] = json.encodeToString(map)
         }
     }
 
-    suspend fun getPreferredSourceUrl(channelId: String): String? {
+    suspend fun getPreferredSourceUrl(bucketKey: String): String? {
         val raw = context.ppTvDataStore.data.first()[KEY_PREFERRED_SOURCES]
-        return decodeMap(raw)[channelId]
+        return decodeMap(raw)[bucketKey]
     }
 
     suspend fun clearPreferredSources() {

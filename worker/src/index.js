@@ -31,6 +31,10 @@ export default {
       return proxyGitHubFile(repo, branch, "sources/dist/version.json", "application/json; charset=utf-8");
     }
 
+    if (url.pathname === "/epg.json") {
+      return proxyGitHubFile(repo, branch, "sources/dist/epg.json", "application/json; charset=utf-8");
+    }
+
     // 动态解析 B站直播间 -> 302 重定向到实时 HLS 流
     const biliMatch = url.pathname.match(/^\/live\/bili\/(\d+)$/);
     if (biliMatch) {

@@ -795,6 +795,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=%E6%B5%99%E6%B1%9F%E5%8D%AB%E8%A7%86",
+              "label": "三网极速 14M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 60,
+              "is_ipv6": false
+            },
+            {
               "url": "http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8",
               "label": "高清 71.6M",
               "headers": {},
@@ -831,6 +840,15 @@
           "number": 21,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=%E6%B1%9F%E8%8B%8F%E5%8D%AB%E8%A7%86",
+              "label": "三网极速 46M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 60,
+              "is_ipv6": false
+            },
             {
               "url": "http://8.138.7.223/tv/jsws4k.php",
               "label": "高清 12.8M",
@@ -870,6 +888,15 @@
           "number": 22,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=%E4%B8%9C%E6%96%B9%E5%8D%AB%E8%A7%86",
+              "label": "三网极速 37M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 60,
+              "is_ipv6": false
+            },
             {
               "url": "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
               "label": "高清 55.7M",
@@ -953,6 +980,15 @@
           "number": 24,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=%E5%B9%BF%E4%B8%9C%E5%8D%AB%E8%A7%86",
+              "label": "三网极速 15M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 60,
+              "is_ipv6": false
+            },
             {
               "url": "http://198.204.228.26/live/gdwshd.m3u8",
               "label": "高清 2.0M",
@@ -1111,6 +1147,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=%E6%B9%96%E5%8C%97%E5%8D%AB%E8%A7%86",
+              "label": "三网极速 16M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 60,
+              "is_ipv6": false
+            },
+            {
               "url": "http://198.204.228.26/live/hbwshd.m3u8",
               "label": "高清 1.8M",
               "headers": {},
@@ -1237,6 +1282,15 @@
           "number": 33,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=%E6%B1%9F%E8%A5%BF%E5%8D%AB%E8%A7%86",
+              "label": "三网极速 16M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 60,
+              "is_ipv6": false
+            },
             {
               "url": "http://198.204.228.26/live/jxwshd.m3u8",
               "label": "高清 2.0M",

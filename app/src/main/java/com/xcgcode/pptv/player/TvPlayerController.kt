@@ -48,6 +48,8 @@ class TvPlayerController(
     private val playToken = AtomicInteger(0)
     private var resolveJob: Job? = null
     private var watchdogJob: Job? = null
+    private var rebufferStallJob: Job? = null
+    private var hasRenderedFirstFrame: Boolean = false
 
     private val defaultUa = "okhttp/3.15"
 
@@ -103,13 +105,21 @@ class TvPlayerController(
         exoPlayer.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
-                    Player.STATE_BUFFERING -> onBuffering()
+                    Player.STATE_BUFFERING -> {
+                        onBuffering()
+                        if (hasRenderedFirstFrame && exoPlayer.playWhenReady) {
+                            startRebufferStallWatchdog()
+                        }
+                    }
                     Player.STATE_READY -> {
+                        hasRenderedFirstFrame = true
                         cancelWatchdog()
+                        cancelRebufferWatchdog()
                         onReady(lastVideoWidth, lastVideoHeight)
                     }
                     Player.STATE_ENDED -> {
                         cancelWatchdog()
+                        cancelRebufferWatchdog()
                         onEnded()
                     }
                     Player.STATE_IDLE -> Unit
@@ -126,6 +136,7 @@ class TvPlayerController(
 
             override fun onPlayerError(error: PlaybackException) {
                 cancelWatchdog()
+                cancelRebufferWatchdog()
                 onStreamError(error.errorCodeName)
             }
         })
@@ -167,6 +178,8 @@ class TvPlayerController(
         val token = playToken.incrementAndGet()
         resolveJob?.cancel()
         cancelWatchdog()
+        cancelRebufferWatchdog()
+        hasRenderedFirstFrame = false
         lastVideoWidth = 0
         lastVideoHeight = 0
         onBuffering()
@@ -307,6 +320,7 @@ class TvPlayerController(
     }
 
     fun pause() {
+        cancelRebufferWatchdog()
         exoPlayer.playWhenReady = false
     }
 
@@ -318,7 +332,28 @@ class TvPlayerController(
         playToken.incrementAndGet()
         resolveJob?.cancel()
         cancelWatchdog()
+        cancelRebufferWatchdog()
         exoPlayer.release()
+    }
+
+    private fun startRebufferStallWatchdog() {
+        if (rebufferStallJob?.isActive == true) return
+        val token = playToken.get()
+        rebufferStallJob = scope.launch {
+            // 播放中途若连续缓冲卡死超过 6.5 秒，自动静默触发切换下一条备用线路
+            delay(6500L)
+            if (token == playToken.get() &&
+                exoPlayer.playbackState == Player.STATE_BUFFERING &&
+                exoPlayer.playWhenReady
+            ) {
+                onStreamError("rebuffer_stall")
+            }
+        }
+    }
+
+    private fun cancelRebufferWatchdog() {
+        rebufferStallJob?.cancel()
+        rebufferStallJob = null
     }
 
     private fun cancelWatchdog() {

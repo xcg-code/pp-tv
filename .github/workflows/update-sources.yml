@@ -26,19 +26,22 @@ jobs:
       - name: Crawl and probe IPTV & classic drama channels
         env:
           PP_TV_WORKER_URL: ${{ vars.PP_TV_WORKER_URL }}
-        run: python3 scripts/update_sources.py
+        run: |
+          python3 scripts/update_sources.py
+          python3 scripts/update_epg.py
 
       - name: Commit updated channel lists
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sources/dist/channels.json sources/dist/live.m3u
+          git add sources/dist/channels.json sources/dist/live.m3u sources/dist/epg.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(sources): refresh live channels [skip ci]"
+            git commit -m "chore(sources): refresh live channels & EPG [skip ci]"
             git push origin HEAD:main
             curl -s "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/sources/dist/channels.json" || true
             curl -s "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/sources/dist/live.m3u" || true
+            curl -s "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/sources/dist/epg.json" || true
           else
             echo "No channel updates."
           fi

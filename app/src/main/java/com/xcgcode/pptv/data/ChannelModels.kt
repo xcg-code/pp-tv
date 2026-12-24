@@ -84,3 +84,29 @@ enum class AspectMode(val label: String) {
     FILL("全屏铺满"),
     ZOOM("裁剪放大")
 }
+
+enum class DramaCropLevel(val label: String, val scale: Float) {
+    OFF("关闭", 1.0f),
+    LIGHT("轻裁 1.08x", 1.08f),
+    STANDARD("标准 1.13x", 1.13f),
+    STRONG("强裁 1.18x", 1.18f)
+}
+
+@Serializable
+data class EpgFeed(
+    @SerialName("updated_at")
+    val updatedAt: String = "",
+    val channels: Map<String, List<EpgProgram>> = emptyMap()
+)
+
+@Serializable
+data class EpgProgram(
+    val s: Long,
+    val e: Long,
+    val t: String
+)
+
+data class EpgNowNext(
+    val current: EpgProgram? = null,
+    val next: EpgProgram? = null
+)

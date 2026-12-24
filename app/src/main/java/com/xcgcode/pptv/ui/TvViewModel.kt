@@ -11,6 +11,10 @@ import com.xcgcode.pptv.data.ChannelGroup
 import com.xcgcode.pptv.data.ChannelMode
 import com.xcgcode.pptv.data.ChannelRepository
 import com.xcgcode.pptv.data.DefaultSeedConfig
+import com.xcgcode.pptv.data.DramaCropLevel
+import com.xcgcode.pptv.data.EpgFeed
+import com.xcgcode.pptv.data.EpgProgram
+import com.xcgcode.pptv.data.EpgRepository
 import com.xcgcode.pptv.data.PreferencesStore
 import com.xcgcode.pptv.data.StreamSource
 import com.xcgcode.pptv.player.TvPlayerController
@@ -34,11 +38,16 @@ data class TvUiState(
     val currentSourceTotal: Int = 0,
     val currentSourceLabel: String = "",
     val currentEpisodeTitle: String = "",
+    val currentProgramTitle: String = "",
+    val nextProgramTitle: String = "",
+    val epgNowMap: Map<String, String> = emptyMap(),
+    val digitInput: String = "",
+    val digitMatchedName: String = "",
     val showLoadingSpinner: Boolean = false,
     val playbackUnavailableHint: String? = null,
     val videoResolution: String = "",
     val networkBadge: String = "IPv4",
-    val dramaCropClean: Boolean = true,
+    val dramaCropLevel: DramaCropLevel = DramaCropLevel.STANDARD,
     val toastMessage: String? = null,
     val showDrawer: Boolean = false,
     val showOsd: Boolean = true,
@@ -56,12 +65,14 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     private val preferencesStore = PreferencesStore(application)
     private val repository = ChannelRepository(application, preferencesStore)
+    private val epgRepository = EpgRepository(application)
     private val appUpdater = AppUpdater(application)
 
     private val _uiState = MutableStateFlow(TvUiState())
     val uiState: StateFlow<TvUiState> = _uiState.asStateFlow()
 
     private var rawFeed: ChannelFeed = ChannelFeed()
+    private var epgChannels: Map<String, List<EpgProgram>> = emptyMap()
     private var orderedSourcesForCurrentChannel: List<StreamSource> = emptyList()
     private var currentVirtualEpisodeIndex: Int = 0
     private var triedFallbackLiveForVirtualLoop: Boolean = false
@@ -72,6 +83,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private var toastHideJob: Job? = null
     private var loadingDelayJob: Job? = null
     private var playDebounceJob: Job? = null
+    private var digitCommitJob: Job? = null
 
     val playerController: TvPlayerController = TvPlayerController(
         context = application,
@@ -91,7 +103,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             val src = orderedSourcesForCurrentChannel.getOrNull(_uiState.value.currentSourceIndex)
             if (ch != null && src != null && ch.mode == ChannelMode.LIVE) {
                 viewModelScope.launch {
-                    preferencesStore.savePreferredSourceUrl(ch.id, src.url)
+                    preferencesStore.savePreferredSourceUrl(preferredSourceKey(ch.id), src.url)
                 }
             }
             scheduleOsdHide()
@@ -112,7 +124,13 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         refreshNetworkStatus()
         observePreferences()
         bootstrapFeed()
+        bootstrapEpg()
+        startEpgTicker()
         checkUpdateSilently()
+    }
+
+    private fun preferredSourceKey(channelId: String): String {
+        return "${_uiState.value.networkBadge}_$channelId"
     }
 
     private fun refreshNetworkStatus() {
@@ -146,8 +164,8 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            preferencesStore.dramaCropCleanFlow.collect { enabled ->
-                _uiState.update { it.copy(dramaCropClean = enabled) }
+            preferencesStore.dramaCropLevelFlow.collect { level ->
+                _uiState.update { it.copy(dramaCropLevel = level) }
             }
         }
         viewModelScope.launch {
@@ -173,15 +191,70 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun bootstrapEpg() {
+        viewModelScope.launch {
+            val local = epgRepository.loadLocalEpg()
+            if (local != null) {
+                applyEpg(local)
+            }
+            val remote = epgRepository.fetchRemoteEpg(forceBustCache = false)
+            if (remote != null) {
+                applyEpg(remote)
+            }
+        }
+    }
+
+    private fun startEpgTicker() {
+        viewModelScope.launch {
+            while (true) {
+                delay(60_000L)
+                refreshEpgDisplay()
+            }
+        }
+    }
+
+    private fun applyEpg(feed: EpgFeed) {
+        epgChannels = feed.channels
+        refreshEpgDisplay()
+    }
+
+    private fun refreshEpgDisplay() {
+        if (epgChannels.isEmpty()) return
+        val nowSec = System.currentTimeMillis() / 1000L
+        val nowMap = buildMap {
+            for ((cid, progs) in epgChannels) {
+                val cur = EpgRepository.findNowNext(progs, nowSec).current
+                if (cur != null) put(cid, cur.t)
+            }
+        }
+        val curCh = _uiState.value.currentChannel
+        val nowNext = if (curCh != null && curCh.mode == ChannelMode.LIVE) {
+            EpgRepository.findNowNext(epgChannels[curCh.id], nowSec)
+        } else {
+            null
+        }
+        _uiState.update {
+            it.copy(
+                epgNowMap = nowMap,
+                currentProgramTitle = nowNext?.current?.t.orEmpty(),
+                nextProgramTitle = nowNext?.next?.t.orEmpty()
+            )
+        }
+    }
+
     fun refreshRemoteFeed() {
         viewModelScope.launch {
-            showToast("正在同步最新频道源...")
+            showToast("正在同步最新频道源与节目单...")
             refreshNetworkStatus()
             preferencesStore.clearPreferredSources()
             val remote = repository.fetchRemoteFeed(forceBustCache = true)
+            val remoteEpg = epgRepository.fetchRemoteEpg(forceBustCache = true)
+            if (remoteEpg != null) {
+                applyEpg(remoteEpg)
+            }
             if (remote != null) {
                 applyFeed(remote.feed, remote.sourceUrl, autoStart = _uiState.value.currentChannel == null)
-                showToast("频道源已更新")
+                showToast("频道源与节目单已更新")
             } else {
                 showToast("暂无法连接更新服务，请稍后再试")
             }
@@ -282,7 +355,12 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             }?.id.orEmpty()
         }
 
-        // 立即更新 OSD，让连续上下翻台零卡顿
+        // 立即更新 OSD（含当前 EPG 节目信息），让连续上下翻台零卡顿
+        val nowNext = if (channel.mode == ChannelMode.LIVE) {
+            EpgRepository.findNowNext(epgChannels[channel.id])
+        } else {
+            null
+        }
         _uiState.update {
             it.copy(
                 currentChannel = channel,
@@ -291,6 +369,8 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                 currentSourceTotal = channel.sources.size,
                 currentSourceLabel = channel.sources.firstOrNull()?.label.orEmpty(),
                 currentEpisodeTitle = "",
+                currentProgramTitle = nowNext?.current?.t.orEmpty(),
+                nextProgramTitle = nowNext?.next?.t.orEmpty(),
                 playbackUnavailableHint = null,
                 videoResolution = "",
                 showDrawer = false,
@@ -302,12 +382,12 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         playDebounceJob = viewModelScope.launch {
             if (debounceMs > 0L) delay(debounceMs)
 
-            // 每次切台动态刷新网络与运营商状态
+            // 每次切台动态刷新网络与运营商状态，按“当前运营商 + 频道”独立读取最优记忆源
             refreshNetworkStatus()
 
             consecutiveFailures = 0
             triedFallbackLiveForVirtualLoop = false
-            val preferredUrl = preferencesStore.getPreferredSourceUrl(channel.id)
+            val preferredUrl = preferencesStore.getPreferredSourceUrl(preferredSourceKey(channel.id))
             orderedSourcesForCurrentChannel = buildOrderedSources(channel, preferredUrl)
 
             preferencesStore.saveLastPlayed(channel.id, resolvedGroupId)
@@ -497,6 +577,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openDrawer() {
+        refreshEpgDisplay()
         _uiState.update { it.copy(showDrawer = true, showSettings = false) }
     }
 
@@ -521,12 +602,67 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun toggleDramaCropClean() {
-        val next = !_uiState.value.dramaCropClean
+    fun cycleDramaCropLevel() {
+        val levels = DramaCropLevel.entries
+        val next = levels[(_uiState.value.dramaCropLevel.ordinal + 1) % levels.size]
         viewModelScope.launch {
-            preferencesStore.setDramaCropClean(next)
-            showToast(if (next) "已开启经典剧纯净裁边（隐藏边缘横幅）" else "已关闭经典剧纯净裁边")
+            preferencesStore.setDramaCropLevel(next)
+            val msg = if (next == DramaCropLevel.OFF) {
+                "已关闭经典剧纯净裁边"
+            } else {
+                "经典剧纯净裁边：${next.label}"
+            }
+            showToast(msg)
         }
+    }
+
+    fun onDigitPressed(digit: Int) {
+        if (digit !in 0..9) return
+        val prev = _uiState.value.digitInput
+        val next = if (prev.length >= 3) digit.toString() else prev + digit.toString()
+        val matched = findChannelByNumber(next.toIntOrNull())
+        _uiState.update {
+            it.copy(
+                digitInput = next,
+                digitMatchedName = matched?.first?.name.orEmpty()
+            )
+        }
+        digitCommitJob?.cancel()
+        digitCommitJob = viewModelScope.launch {
+            delay(1300L)
+            commitDigitChannel()
+        }
+    }
+
+    fun commitDigitChannel() {
+        digitCommitJob?.cancel()
+        digitCommitJob = null
+        val raw = _uiState.value.digitInput
+        if (raw.isBlank()) return
+        _uiState.update { it.copy(digitInput = "", digitMatchedName = "") }
+        val num = raw.toIntOrNull() ?: return
+        val matched = findChannelByNumber(num)
+        if (matched != null) {
+            playChannel(matched.first, matched.second, debounceMs = 0L)
+        } else {
+            showToast("暂无 $num 号频道")
+        }
+    }
+
+    fun clearDigitInput() {
+        digitCommitJob?.cancel()
+        digitCommitJob = null
+        _uiState.update { it.copy(digitInput = "", digitMatchedName = "") }
+    }
+
+    private fun findChannelByNumber(number: Int?): Pair<Channel, String>? {
+        if (number == null || number <= 0) return null
+        for (group in _uiState.value.groups) {
+            if (group.id == DefaultSeedConfig.FAVORITE_GROUP_ID) continue
+            val ch = group.channels.firstOrNull { it.number == number }
+            if (ch != null) return ch to group.id
+        }
+        return null
     }
 
     fun saveCustomSourceUrl(url: String) {

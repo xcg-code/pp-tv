@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -58,6 +60,39 @@ fun PlayerOsdOverlay(
                     color = Color(0xFFFFF4E6),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
+                )
+            }
+        }
+
+        // 右上角遥控器数字键直达频道 HUD
+        AnimatedVisibility(
+            visible = state.digitInput.isNotBlank() && !state.showSplash,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 28.dp, end = 36.dp)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xDE160E21))
+                    .border(1.5.dp, Color(0x99F6B987), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 22.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = state.digitInput,
+                    color = Color(0xFFF6B987),
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = state.digitMatchedName.ifBlank { "按确定或稍候直达" },
+                    color = Color(0xFFFFF4E6),
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -160,6 +195,29 @@ fun PlayerOsdOverlay(
 
                             Spacer(modifier = Modifier.height(6.dp))
 
+                            if (!isVirtualLoop && (state.currentProgramTitle.isNotBlank() || state.nextProgramTitle.isNotBlank())) {
+                                val epgLine = buildString {
+                                    if (state.currentProgramTitle.isNotBlank()) {
+                                        append("正在播放：")
+                                        append(state.currentProgramTitle)
+                                    }
+                                    if (state.nextProgramTitle.isNotBlank()) {
+                                        if (isNotEmpty()) append("   ·   ")
+                                        append("稍后：")
+                                        append(state.nextProgramTitle)
+                                    }
+                                }
+                                Text(
+                                    text = epgLine,
+                                    color = Color(0xFFFDE6C4),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                            }
+
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -186,9 +244,9 @@ fun PlayerOsdOverlay(
 
                         Text(
                             text = if (isVirtualLoop) {
-                                "上下换台 · 左右选集 · 确定选台 · 菜单设置"
+                                "上下换台 · 左右选集 · 数字直达 · 菜单设置"
                             } else {
-                                "上下换台 · 左右切线 · 确定选台 · 菜单设置"
+                                "上下换台 · 左右切线 · 数字直达 · 确定选台"
                             },
                             color = Color(0xFFD6C7D9),
                             fontSize = 13.sp
