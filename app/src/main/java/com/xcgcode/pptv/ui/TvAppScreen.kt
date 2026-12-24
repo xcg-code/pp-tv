@@ -157,8 +157,8 @@ fun TvAppScreen(
                 }
             }
     ) {
-        // 全屏视频播放层（经典剧按多档纯净裁边倍率等比放大并裁剪边缘，隐藏顶部/角落跑马灯）
-        val cropScale = if (state.currentChannel?.mode == ChannelMode.VIRTUAL_LOOP) {
+        // 全屏视频播放层（仅在播放点播轮播剧集时按纯净裁边倍率裁剪，官方无广直播不裁剪）
+        val cropScale = if (state.currentChannel?.mode == ChannelMode.VIRTUAL_LOOP && state.currentEpisodeTitle.isNotBlank()) {
             state.dramaCropLevel.scale
         } else {
             1f

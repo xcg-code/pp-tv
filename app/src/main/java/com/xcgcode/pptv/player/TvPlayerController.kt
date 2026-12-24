@@ -73,6 +73,7 @@ class TvPlayerController(
     private var rebufferStallJob: Job? = null
     private var bufferMetricsJob: Job? = null
     private var hasRenderedFirstFrame: Boolean = false
+    private var hasInitializedDecoder: Boolean = false
     private var playStartElapsedMs: Long = 0L
     private var rebufferStartElapsedMs: Long = 0L
     private var rebufferCountForStream: Int = 0
@@ -222,6 +223,7 @@ class TvPlayerController(
                 initializedTimestampMs: Long,
                 initializationDurationMs: Long
             ) {
+                hasInitializedDecoder = true
                 debugCollector.updateMetrics { it.copy(decoderName = decoderName) }
                 debugCollector.log("DECODER", "视频解码器: $decoderName (${initializationDurationMs}ms)")
             }
@@ -231,6 +233,7 @@ class TvPlayerController(
                 format: Format,
                 decoderReuseEvaluation: DecoderReuseEvaluation?
             ) {
+                hasInitializedDecoder = true
                 val codec = format.sampleMimeType.orEmpty().removePrefix("video/")
                 val kbps = if (format.bitrate > 0) format.bitrate / 1000 else 0
                 val res = if (format.width > 0 && format.height > 0) "${format.width}x${format.height}" else ""
@@ -329,6 +332,7 @@ class TvPlayerController(
         cancelWatchdog()
         cancelRebufferWatchdog()
         hasRenderedFirstFrame = false
+        hasInitializedDecoder = false
         playStartElapsedMs = SystemClock.elapsedRealtime()
         rebufferStartElapsedMs = 0L
         rebufferCountForStream = 0
@@ -375,8 +379,15 @@ class TvPlayerController(
             watchdogJob = scope.launch {
                 delay(timeoutMs)
                 if (token == playToken.get() && exoPlayer.playbackState != Player.STATE_READY) {
-                    debugCollector.log("TIMEOUT", "首帧超时(${timeoutMs}ms) host=$finalHost")
-                    onStreamError("timeout")
+                    if (hasInitializedDecoder) {
+                        // 解码器已就绪说明流已连通且正在拉首帧，宽限 2.5s 避免误杀 1080P 优质国内源
+                        debugCollector.log("TIMEOUT_GRACE", "解码器已就绪，宽限+2500ms等待首帧 host=$finalHost")
+                        delay(2500L)
+                    }
+                    if (token == playToken.get() && exoPlayer.playbackState != Player.STATE_READY) {
+                        debugCollector.log("TIMEOUT", "首帧超时 host=$finalHost")
+                        onStreamError("timeout")
+                    }
                 }
             }
         }
@@ -494,6 +505,7 @@ class TvPlayerController(
                 val req = Request.Builder()
                     .url(current)
                     .header("User-Agent", defaultUa)
+                    .header("Connection", "close")
                     .build()
                 val outcome = runCatching {
                     noRedirectClient.newCall(req).execute().use { resp ->
@@ -510,7 +522,7 @@ class TvPlayerController(
                             else -> "HTTP:${resp.code}"
                         }
                     }
-                }.getOrElse { "ERR:${it.javaClass.simpleName}" }
+                }.getOrElse { "ERR:${it.javaClass.simpleName}:${it.message.orEmpty().take(40)}" }
 
                 when {
                     outcome == "OK" -> {
@@ -524,6 +536,10 @@ class TvPlayerController(
                     outcome == "BOFANG" -> {
                         debugCollector.log("MIGU", "302命中占位(第${attempt}次) pid=$pid mode=${if (preferHd) "HD" else "SD"}")
                         if (attempt < 4) runCatching { Thread.sleep(160L) }
+                    }
+                    outcome.startsWith("ERR:") && attempt < 3 -> {
+                        debugCollector.log("MIGU", "302临时异常重试(第${attempt}次 $outcome) pid=$pid")
+                        runCatching { Thread.sleep(180L) }
                     }
                     else -> {
                         debugCollector.log("MIGU", "302异常($outcome) pid=$pid mode=${if (preferHd) "HD" else "SD"}")

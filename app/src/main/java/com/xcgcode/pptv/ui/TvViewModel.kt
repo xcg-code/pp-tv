@@ -78,6 +78,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private var rawFeed: ChannelFeed = ChannelFeed()
     private var orderedSourcesForCurrentChannel: List<StreamSource> = emptyList()
     private var currentVirtualEpisodeIndex: Int = 0
+    private var useOfficialLiveForDrama: Boolean = false
     private var triedFallbackLiveForVirtualLoop: Boolean = false
     private var consecutiveFailures: Int = 0
     private var deviceIpv6Prefix: String? = null
@@ -381,6 +382,14 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             triedFallbackLiveForVirtualLoop = false
             val preferredUrl = preferencesStore.getPreferredSourceUrl(preferredSourceKey(channel.id))
             orderedSourcesForCurrentChannel = buildOrderedSources(channel, preferredUrl)
+            // 经典剧若配有虎牙等官方零广告轮播间（huya://），优先直连官方无广直播，下播时无缝回退全集点播轮播
+            useOfficialLiveForDrama = channel.mode == ChannelMode.VIRTUAL_LOOP &&
+                orderedSourcesForCurrentChannel.any { it.url.startsWith("huya://") }
+            if (useOfficialLiveForDrama) {
+                orderedSourcesForCurrentChannel = orderedSourcesForCurrentChannel.sortedByDescending {
+                    it.url.startsWith("huya://")
+                }
+            }
 
             val summary = orderedSourcesForCurrentChannel.take(5).joinToString(" | ") {
                 "Q${sourceQualityRank(it)}:${it.label}"
@@ -396,7 +405,11 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun startCurrentChannelPlayback(channel: Channel, sourceIndex: Int) {
-        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
+        if (channel.mode == ChannelMode.VIRTUAL_LOOP &&
+            channel.virtualLoop != null &&
+            !useOfficialLiveForDrama &&
+            !triedFallbackLiveForVirtualLoop
+        ) {
             val pos = VirtualLoopEngine.resolveCurrentPosition(channel.virtualLoop)
             if (pos != null) {
                 currentVirtualEpisodeIndex = pos.episodeIndex
@@ -454,6 +467,30 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private fun handlePlaybackFailureSilently() {
         val state = _uiState.value
         val channel = state.currentChannel ?: return
+
+        // 0. 经典剧优先官方无广轮播间（huya://）失败时，先尝试下一间，全部下播后无缝切回 24h 全集点播轮播
+        if (channel.mode == ChannelMode.VIRTUAL_LOOP && useOfficialLiveForDrama) {
+            val huyaSources = orderedSourcesForCurrentChannel.filter { it.url.startsWith("huya://") }
+            val nextIdx = state.currentSourceIndex + 1
+            if (nextIdx < huyaSources.size) {
+                val nextSrc = huyaSources[nextIdx]
+                debugCollector.resetForNewStream(channel.name, "${nextSrc.label} (${nextIdx + 1}/${orderedSourcesForCurrentChannel.size})")
+                _uiState.update {
+                    it.copy(
+                        currentSourceIndex = nextIdx,
+                        currentSourceLabel = nextSrc.label,
+                        playbackUnavailableHint = null
+                    )
+                }
+                playerController.playStream(nextSrc.url, nextSrc.headers, 0L, 5000L)
+                return
+            }
+            useOfficialLiveForDrama = false
+            consecutiveFailures = 0
+            debugCollector.log("DRAMA", "官方无广轮播间暂不可用，无缝回退 24h 全集轮播")
+            startCurrentChannelPlayback(channel, 0)
+            return
+        }
 
         if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
             if (consecutiveFailures < 2) {
@@ -543,7 +580,11 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val channel = state.currentChannel ?: return
 
-        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
+        if (channel.mode == ChannelMode.VIRTUAL_LOOP &&
+            channel.virtualLoop != null &&
+            !useOfficialLiveForDrama &&
+            !triedFallbackLiveForVirtualLoop
+        ) {
             val eps = channel.virtualLoop.episodes
             if (eps.isNotEmpty()) {
                 consecutiveFailures = 0

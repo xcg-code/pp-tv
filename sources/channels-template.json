@@ -783,13 +783,9 @@
             "query": "亮剑",
             "must_contain": "亮剑",
             "min_episodes": 25,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2580
           },
           "extra_live_urls": [
-            {
-              "url": "huya://30080238",
-              "label": "虎牙直连"
-            },
             {
               "url": "https://live.metshop.top/huya/30080238",
               "label": "轮播备用"
@@ -812,7 +808,7 @@
             "query": "知否知否应是绿肥红瘦",
             "must_contain": "绿肥红瘦",
             "min_episodes": 65,
-            "default_episode_sec": 2700
+            "default_episode_sec": 1800
           },
           "extra_live_urls": [
             {
@@ -838,7 +834,7 @@
             "query": "甄嬛传",
             "must_contain": "甄嬛",
             "min_episodes": 70,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2680
           },
           "extra_live_urls": [],
           "worker_rooms": []
@@ -858,20 +854,16 @@
             "prefer_year": "2014",
             "must_contain": "父母爱情",
             "min_episodes": 40,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2680
           },
           "extra_live_urls": [
             {
-              "url": "http://173.208.234.146/live/lbfumuaiqing.m3u8",
-              "label": "高清轮播"
+              "url": "huya://30692708",
+              "label": "官方无广轮播1"
             },
             {
               "url": "huya://11602071",
-              "label": "虎牙直连"
-            },
-            {
-              "url": "https://live.metshop.top/yy/1354926650",
-              "label": "轮播备用"
+              "label": "官方无广轮播2"
             }
           ],
           "worker_rooms": []
@@ -895,7 +887,7 @@
               "话剧"
             ],
             "min_episodes": 75,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2580
           },
           "extra_live_urls": [],
           "worker_rooms": []
@@ -918,9 +910,14 @@
               "狂飙"
             ],
             "min_episodes": 50,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2680
           },
-          "extra_live_urls": [],
+          "extra_live_urls": [
+            {
+              "url": "huya://29982664",
+              "label": "官方无广轮播"
+            }
+          ],
           "worker_rooms": []
         },
         {
@@ -942,7 +939,7 @@
               "突击队"
             ],
             "min_episodes": 35,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2400
           },
           "extra_live_urls": [],
           "worker_rooms": []
@@ -966,7 +963,7 @@
               "恋爱"
             ],
             "min_episodes": 28,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2520
           },
           "extra_live_urls": [],
           "worker_rooms": []
@@ -989,7 +986,7 @@
               "风起长林"
             ],
             "min_episodes": 50,
-            "default_episode_sec": 2700
+            "default_episode_sec": 2520
           },
           "extra_live_urls": [],
           "worker_rooms": []

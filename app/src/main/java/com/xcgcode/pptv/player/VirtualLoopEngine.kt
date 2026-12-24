@@ -31,6 +31,15 @@ object VirtualLoopEngine {
 
         validEpisodes.forEachIndexed { index, episode ->
             if (offsetSec < episode.durationSec) {
+                // 若计算进度落在本集末尾 2 分钟内，直接从下一集开头播，避免短集 seek 越界触发空载 STATE_ENDED
+                if (episode.durationSec > 300L && offsetSec >= episode.durationSec - 120L) {
+                    val nextIdx = (index + 1) % validEpisodes.size
+                    return VirtualLoopPosition(
+                        episodeIndex = nextIdx,
+                        episode = validEpisodes[nextIdx],
+                        positionMs = 0L
+                    )
+                }
                 return VirtualLoopPosition(
                     episodeIndex = index,
                     episode = episode,
