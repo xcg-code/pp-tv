@@ -19,6 +19,7 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.LoadEventInfo
@@ -30,16 +31,22 @@ import com.xcgcode.pptv.debug.DebugLogCollector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Cache
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.net.Inet6Address
 import java.net.NetworkInterface
+import java.net.URL
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -96,7 +103,42 @@ class TvPlayerController(
         .followSslRedirects(false)
         .build()
 
+    private fun isImmutableVodHost(host: String): Boolean {
+        val h = host.lowercase()
+        return h == "hn.bfvvs.com" || h.endsWith(".bfvvs.com") ||
+            h == "hnts.ymuuy.com" || h.endsWith(".ymuuy.com")
+    }
+
+    private val vodMediaCache = Cache(File(context.cacheDir, "vod_media_cache"), 64L * 1024 * 1024)
+
+    // 仅对不可变经典剧点播 CDN 启用磁盘缓存，直播流一律走 no-store 永不污染缓存
+    private val liveNoStoreInterceptor = Interceptor { chain ->
+        val req = chain.request()
+        if (isImmutableVodHost(req.url.host)) {
+            chain.proceed(req)
+        } else {
+            chain.proceed(req.newBuilder().header("Cache-Control", "no-store").build())
+        }
+    }
+
+    private val vodForceCacheInterceptor = Interceptor { chain ->
+        val req = chain.request()
+        val resp = chain.proceed(req)
+        if (req.method == "GET" && resp.isSuccessful && isImmutableVodHost(req.url.host)) {
+            resp.newBuilder()
+                .removeHeader("Pragma")
+                .removeHeader("Expires")
+                .header("Cache-Control", "public, max-age=1800")
+                .build()
+        } else {
+            resp
+        }
+    }
+
     private val playerClient = OkHttpClient.Builder()
+        .cache(vodMediaCache)
+        .addInterceptor(liveNoStoreInterceptor)
+        .addNetworkInterceptor(vodForceCacheInterceptor)
         .connectTimeout(6, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
         .followRedirects(true)
@@ -140,8 +182,8 @@ class TvPlayerController(
                 .setBufferDurationsMs(
                     /* minBufferMs = */ 15000,
                     /* maxBufferMs = */ 35000,
-                    /* bufferForPlaybackMs = */ 1200,
-                    /* bufferForPlaybackAfterRebufferMs = */ 2500
+                    /* bufferForPlaybackMs = */ 500,
+                    /* bufferForPlaybackAfterRebufferMs = */ 2000
                 )
                 .build()
         )
@@ -151,6 +193,7 @@ class TvPlayerController(
     private var lastVideoHeight = 0
 
     init {
+        exoPlayer.setSeekParameters(SeekParameters.PREVIOUS_SYNC)
         exoPlayer.playWhenReady = true
         exoPlayer.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -322,19 +365,132 @@ class TvPlayerController(
     fun hasGlobalIpv6(): Boolean = detectGlobalIpv6Prefix() != null
 
     /**
-     * 开屏期间后台预热咪咕接口 DNS/TLS，避免首个央视频道冷启动耗时 7 秒。
+     * 开屏期间后台预热咪咕与经典剧 CDN 的 DNS/TLS 连接池，大幅压缩首次切台冷启动耗时。
      */
     fun prewarmConnections() {
-        scope.launch(Dispatchers.IO) {
-            runCatching {
-                val req = Request.Builder()
-                    .url("https://play.miguvideo.com/")
-                    .head()
-                    .header("User-Agent", defaultUa)
-                    .build()
-                probeClient.newCall(req).execute().close()
+        val targets = listOf(
+            probeClient to "https://play.miguvideo.com/",
+            playerClient to "https://hn.bfvvs.com/",
+            playerClient to "https://hnts.ymuuy.com:65/"
+        )
+        for ((httpClient, url) in targets) {
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    val req = Request.Builder()
+                        .url(url)
+                        .head()
+                        .header("User-Agent", defaultUa)
+                        .build()
+                    httpClient.newCall(req).execute().close()
+                }
             }
         }
+    }
+
+    /**
+     * 后台静默预热相邻经典剧的 m3u8 + AES key + 当前时间点对应的首个 TS 分片到 playerClient 磁盘缓存。
+     * 用户按上下键切换经典剧时，三大串行网络请求全命中本地缓存，实现接近电视直播的秒切体验。
+     */
+    suspend fun prefetchHlsVodAt(
+        m3u8Url: String,
+        positionMs: Long,
+        label: String
+    ): Boolean = withContext(Dispatchers.IO) {
+        val t0 = SystemClock.elapsedRealtime()
+        runCatching {
+            currentCoroutineContext().ensureActive()
+            val m3u8Req = Request.Builder()
+                .url(m3u8Url)
+                .header("User-Agent", defaultUa)
+                .header("Accept-Encoding", "identity")
+                .build()
+            val (m3u8Text, finalM3u8Url) = playerClient.newCall(m3u8Req).execute().use { resp ->
+                if (!resp.isSuccessful) return@runCatching false
+                val text = resp.body?.string().orEmpty()
+                if (!text.contains("#EXTM3U")) return@runCatching false
+                text to resp.request.url.toString()
+            }
+
+            currentCoroutineContext().ensureActive()
+            val baseUrl = URL(finalM3u8Url)
+
+            // 1. 预热 AES-128 解密密钥（如有）
+            val keyMatch = Regex("""#EXT-X-KEY:[^\n]*URI="([^"]+)"""").find(m3u8Text)
+            if (keyMatch != null) {
+                val keyUrl = URL(baseUrl, keyMatch.groupValues[1]).toString()
+                val keyReq = Request.Builder()
+                    .url(keyUrl)
+                    .header("User-Agent", defaultUa)
+                    .header("Accept-Encoding", "identity")
+                    .build()
+                playerClient.newCall(keyReq).execute().use { resp ->
+                    resp.body?.bytes()
+                }
+            }
+
+            currentCoroutineContext().ensureActive()
+            // 2. 定位 positionMs 所在分片及紧邻下一分片（覆盖未来 ~10-14 秒切台窗口，与 PREVIOUS_SYNC 对齐）
+            val targetSec = (positionMs / 1000.0).coerceAtLeast(0.0)
+            var accumSec = 0.0
+            var pendingDur = 0.0
+            val segments = mutableListOf<String>()
+            var targetSegIdx = -1
+
+            for (rawLine in m3u8Text.lineSequence()) {
+                val line = rawLine.trim()
+                if (line.isEmpty()) continue
+                if (line.startsWith("#EXTINF:")) {
+                    pendingDur = line.removePrefix("#EXTINF:")
+                        .substringBefore(",")
+                        .toDoubleOrNull() ?: 0.0
+                } else if (!line.startsWith("#")) {
+                    val idx = segments.size
+                    segments.add(line)
+                    if (targetSegIdx < 0 && accumSec + pendingDur > targetSec) {
+                        targetSegIdx = idx
+                    }
+                    accumSec += pendingDur
+                    pendingDur = 0.0
+                    if (targetSegIdx >= 0 && segments.size >= targetSegIdx + 2) {
+                        break
+                    }
+                }
+            }
+            if (segments.isEmpty()) return@runCatching false
+            if (targetSegIdx < 0) targetSegIdx = 0
+
+            val prefetchIndices = listOf(targetSegIdx, targetSegIdx + 1)
+                .filter { it in segments.indices }
+
+            // 3. 预热目标分片进本地磁盘缓存（与 ExoPlayer OkHttpDataSource 请求头一致确保 100% 命中）
+            var totalBytes = 0L
+            var allFromCache = true
+            val buf = ByteArray(32 * 1024)
+            for (segIdx in prefetchIndices) {
+                currentCoroutineContext().ensureActive()
+                val resolvedSegUrl = URL(baseUrl, segments[segIdx]).toString()
+                val segReq = Request.Builder()
+                    .url(resolvedSegUrl)
+                    .header("User-Agent", defaultUa)
+                    .header("Accept-Encoding", "identity")
+                    .build()
+                playerClient.newCall(segReq).execute().use { resp ->
+                    if (!resp.isSuccessful) return@runCatching false
+                    if (resp.cacheResponse == null) allFromCache = false
+                    val stream = resp.body?.byteStream() ?: return@runCatching false
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val n = stream.read(buf)
+                        if (n == -1) break
+                        totalBytes += n
+                    }
+                }
+            }
+            val dt = SystemClock.elapsedRealtime() - t0
+            val tag = if (allFromCache) "命中缓存" else "预热完成"
+            debugCollector.log("PREFETCH", "$tag: $label seg#$targetSegIdx(+${prefetchIndices.size - 1}) (${totalBytes / 1024}KB ${dt}ms)")
+            true
+        }.getOrDefault(false)
     }
 
     fun playStream(

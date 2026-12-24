@@ -127,26 +127,38 @@ class DebugLanServer(
             <body>
               <h2>皮皮家族TV · 诊断日志</h2>
               <div class="bar">
-                <button class="btn" onclick="copyLog()">一键复制全部日志</button>
+                <button class="btn" onclick="copyRecent(80)">复制最近80条（推荐）</button>
+                <button class="btn2" onclick="copyLog()">复制全部日志</button>
                 <a class="btn2" href="/debug.txt">纯文本打开</a>
                 <a class="btn2" href="/debug">刷新最新</a>
                 <span id="tip"></span>
               </div>
               <pre id="log">$escaped</pre>
               <script>
-                function copyLog(){
-                  var txt = document.getElementById('log').innerText;
+                function doCopy(txt, label){
                   var tip = document.getElementById('tip');
                   if(navigator.clipboard && navigator.clipboard.writeText){
-                    navigator.clipboard.writeText(txt).then(function(){ tip.innerText='已复制到剪贴板！'; }, function(){ fallbackCopy(txt, tip); });
-                  } else { fallbackCopy(txt, tip); }
+                    navigator.clipboard.writeText(txt).then(function(){ tip.innerText=label; }, function(){ fallbackCopy(txt, tip, label); });
+                  } else { fallbackCopy(txt, tip, label); }
                 }
-                function fallbackCopy(txt, tip){
+                function copyLog(){
+                  doCopy(document.getElementById('log').innerText, '已复制全部日志！');
+                }
+                function copyRecent(limit){
+                  var lines = document.getElementById('log').innerText.split('\n');
+                  var splitIdx = lines.findIndex(function(l){ return l.indexOf('--- 近期事件日志') === 0; });
+                  if(splitIdx < 0){ copyLog(); return; }
+                  var head = lines.slice(0, splitIdx + 1);
+                  var events = lines.slice(splitIdx + 1).filter(function(l){ return l.trim().length > 0; });
+                  var tail = events.length > limit ? events.slice(events.length - limit) : events;
+                  doCopy(head.concat(tail).join('\n'), '已复制最近 ' + tail.length + ' 条日志！');
+                }
+                function fallbackCopy(txt, tip, label){
                   var ta = document.createElement('textarea');
                   ta.value = txt;
                   document.body.appendChild(ta);
                   ta.select();
-                  try { document.execCommand('copy'); tip.innerText='已复制到剪贴板！'; } catch(e){ tip.innerText='请长按下方日志全选复制'; }
+                  try { document.execCommand('copy'); tip.innerText=label; } catch(e){ tip.innerText='请长按下方日志全选复制'; }
                   document.body.removeChild(ta);
                 }
               </script>

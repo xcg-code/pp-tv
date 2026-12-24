@@ -97,6 +97,8 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private var loadingDelayJob: Job? = null
     private var playDebounceJob: Job? = null
     private var digitCommitJob: Job? = null
+    private var prefetchJob: Job? = null
+    private var prefetchedForChannelId: String? = null
 
     private val debugLanServer = DebugLanServer(
         scope = viewModelScope,
@@ -124,6 +126,9 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                 viewModelScope.launch {
                     preferencesStore.savePreferredSourceUrl(preferredSourceKey(ch.id), src.url)
                 }
+            }
+            if (ch != null && ch.mode == ChannelMode.VIRTUAL_LOOP) {
+                scheduleAdjacentDramaPrefetch(ch)
             }
             scheduleOsdHide()
         },
@@ -338,8 +343,9 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             url.startsWith("migu://hd/") || label.contains("720") || url.contains("/720p/") -> 720
             label.contains("4k") || label.contains("2160") ||
                 url.contains("2160p") || url.contains("channel4k") || url.contains("jsws4k") -> 2160
+            url.contains("/bfgd/") -> 680
             label.contains("1080") || label.contains("蓝光") ||
-                url.contains("1080") || url.contains("/bfgd/") ||
+                url.contains("1080") ||
                 url.contains("bestv.cn") || url.contains("hebtv.com") ||
                 url.contains("/pltv/") -> 1080
             label.contains("高清") -> 720
@@ -389,6 +395,8 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         debounceMs: Long = 0L
     ) {
         playDebounceJob?.cancel()
+        prefetchJob?.cancel()
+        prefetchedForChannelId = null
         val resolvedGroupId = groupId.ifBlank {
             _uiState.value.groups.firstOrNull { g ->
                 g.id != DefaultSeedConfig.FAVORITE_GROUP_ID && g.channels.any { it.id == channel.id }
@@ -908,8 +916,49 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * 当前经典剧稳定出画后，后台静默预热相邻两部剧的当前集 m3u8 + 密钥 + 目标分片，
+     * 避免抢占当前流带宽，同时让上下键切剧接近电视直播的秒开速度。
+     */
+    private fun scheduleAdjacentDramaPrefetch(current: Channel) {
+        if (prefetchedForChannelId == current.id) return
+        prefetchedForChannelId = current.id
+        prefetchJob?.cancel()
+        prefetchJob = viewModelScope.launch {
+            delay(1200L)
+            val dramaGroup = _uiState.value.groups.firstOrNull { group ->
+                group.id != DefaultSeedConfig.FAVORITE_GROUP_ID &&
+                    group.channels.any { it.id == current.id }
+            } ?: return@launch
+            val list = dramaGroup.channels
+            if (list.size <= 1) return@launch
+            val idx = list.indexOfFirst { it.id == current.id }
+            if (idx < 0) return@launch
+
+            val nextCh = list[(idx + 1) % list.size]
+            val prevCh = list[(idx - 1 + list.size) % list.size]
+            val neighbors = listOf(nextCh, prevCh)
+                .distinctBy { it.id }
+                .filter { it.id != current.id }
+
+            for (neighbor in neighbors) {
+                if (_uiState.value.currentChannel?.id != current.id) break
+                val vl = neighbor.virtualLoop ?: continue
+                // 若该剧优先走虎牙官方直播间，无需预热点播分片
+                if (neighbor.sources.any { it.url.startsWith("huya://") }) continue
+                val pos = VirtualLoopEngine.resolveCurrentPosition(vl) ?: continue
+                playerController.prefetchHlsVodAt(
+                    m3u8Url = pos.episode.url,
+                    positionMs = pos.positionMs,
+                    label = "${neighbor.name} ${pos.episode.title}"
+                )
+            }
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
+        prefetchJob?.cancel()
         debugLanServer.stop()
         playerController.release()
     }
