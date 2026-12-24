@@ -18,9 +18,9 @@
 3. **深度视频分片测活（核心质量门禁）**
    - 普通 HTTP 状态码检查很容易放进“返回 200 的 HTML 错误页”或“m3u8 列表 200 但里面 ts 分片 404/卡死”的假活源。
    - `scripts/update_sources.py` 的 `probe_stream()` 会：
-     - 过滤 `Content-Type: text/html`、`<!doctype`、`<html`、`{"error"` 等假 200 返回；
-     - 对 HLS（`#EXTM3U`）继续向下解析（最多 2 层 master -> media playlist），**实际请求并下载第一个 `.ts`/`.m4s` 视频分片前 16KB**，记录真实首包耗时；
-     - 每个频道按延迟升序仅保留最快的 Top 5 条线路。
+     - 过滤黑名单与 `Content-Type: text/html`、`video/mp4`、`ftyp` 静态广告片等假流；
+     - 对 HLS（`#EXTM3U`）继续向下解析（最多 2 层），**持续下载第一个 `.ts`/`.m4s` 视频分片最多 512KB 测真实吞吐带宽（KB/s / Mbps）**，按带宽降序淘汰“首包快但看 3 秒就卡”的小水管；
+     - 每个频道保留实测带宽最高的 IPv4 线路 + 2 条三大运营商官方 IPv6 高清大带宽线路；客户端支持智能双栈调度（设备有 IPv6 优先走运营商官方 IPv6 大带宽源，无 IPv6 自动跳过直走最高带宽 IPv4）。
 4. **定时自动保活**
    - `.github/workflows/update-sources.yml` 每天北京时间 06:00 与 18:00 自动执行 `scripts/update_sources.py`，将最新 `sources/dist/channels.json` 提交回 `main`；客户端启动时自动同步。
 

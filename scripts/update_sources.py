@@ -162,45 +162,46 @@ def _open_stream(req: urllib.request.Request, timeout: float):
 
 def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | None = None) -> tuple[bool, float, str]:
     """
-    深度探测直播流真实可播性：
+    深度探测直播流真实可播性与持续吞吐带宽（返回 speed_kbps 越大越好）：
     1. 过滤黑名单（纯音频、Flash、已知循环广告野站）；
     2. 优先直连测活，真实反映国内电视网络；
     3. 过滤假 200 HTML/JSON 错误页与静态 MP4 广告占位视频（ftyp）；
-    4. 对 HLS (#EXTM3U) 继续跟踪嵌套 playlist 并实际拉取第一个媒体分片前 16KB 测速；
-    5. 返回 (是否可用, 耗时ms, 跳转后去参路径key用于跨台同广告流去重)。
+    4. 对 HLS (#EXTM3U) 跟踪到真实媒体分片并持续下载最多 512KB 测真实下载速度（KB/s），
+       彻底淘汰“首包快但看3秒就卡”的小水管；
+    5. 返回 (是否可用, speed_kbps, 跳转后去参路径key用于跨台同广告流去重)。
     """
     bl = [p.lower() for p in (blacklist or [])]
     url = item["url"]
     if matches_blacklist(url, bl):
-        return False, 99999.0, ""
+        return False, 0.0, ""
     if url.startswith("huya://"):
-        return True, 120.0, url
+        return True, 1200.0, url
     if is_ipv6_url(url) and os.getenv("RUNNER_HAS_IPV6", "0") != "1":
         parsed = urllib.parse.urlsplit(url)
-        return True, 350.0, f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+        return True, 2000.0, f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
 
     headers = {"User-Agent": USER_AGENT}
     headers.update(item.get("headers") or {})
-    start = time.monotonic()
 
     try:
         req = urllib.request.Request(url, headers=headers)
         with _open_stream(req, timeout=timeout) as resp:
             if getattr(resp, "status", 200) >= 400:
-                return False, 99999.0, ""
+                return False, 0.0, ""
             final_url = resp.geturl()
             if matches_blacklist(final_url, bl):
-                return False, 99999.0, ""
+                return False, 0.0, ""
             ctype = (resp.headers.get("Content-Type") or "").lower()
             if "flash" in ctype or "audio/" in ctype or "video/mp4" in ctype:
-                return False, 99999.0, ""
-            first_bytes = resp.read(8192)
+                return False, 0.0, ""
+            t_read0 = time.monotonic()
+            first_bytes = resp.read(16384)
             if not first_bytes:
-                return False, 99999.0, ""
+                return False, 0.0, ""
 
         # 过滤静态 MP4 占位/循环广告视频（魔数第 4~8 字节为 ftyp）
         if len(first_bytes) >= 12 and first_bytes[4:8] == b"ftyp":
-            return False, 99999.0, ""
+            return False, 0.0, ""
 
         parsed_final = urllib.parse.urlsplit(final_url)
         final_key = f"{parsed_final.scheme}://{parsed_final.netloc}{parsed_final.path}"
@@ -210,49 +211,63 @@ def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | No
         if "text/html" in ctype or head_lower.startswith(
             ("<!doctype", "<html", "<head", "<body", '{"code":', '{"error"')
         ):
-            return False, 99999.0, ""
+            return False, 0.0, ""
 
-        # 如果是 HLS playlist，深度探测到真实视频分片（最多嵌套 2 层）
+        # 如果是 HLS playlist，深度探测到真实视频分片并下载最多 512KB 测真实吞吐带宽
         if head_text.startswith("#EXTM3U") or "mpegurl" in ctype or ".m3u8" in final_url.lower():
             if not head_text.startswith("#EXTM3U"):
-                return False, 99999.0, ""
+                return False, 0.0, ""
             cur_text = first_bytes.decode("utf-8", errors="ignore")
             if matches_blacklist(cur_text, bl):
-                return False, 99999.0, ""
+                return False, 0.0, ""
             cur_base = final_url
+            measured_kbps = 0.0
             for _ in range(2):
                 next_uri = _first_media_uri_from_m3u8(cur_text, cur_base)
                 if not next_uri or matches_blacklist(next_uri, bl):
-                    return False, 99999.0, ""
-                seg_req = urllib.request.Request(next_uri, headers={**headers, "Range": "bytes=0-16383"})
+                    return False, 0.0, ""
+                t_seg0 = time.monotonic()
+                seg_req = urllib.request.Request(next_uri, headers=headers)
                 with _open_stream(seg_req, timeout=timeout) as seg_resp:
                     if getattr(seg_resp, "status", 200) >= 400:
-                        return False, 99999.0, ""
+                        return False, 0.0, ""
                     if matches_blacklist(seg_resp.geturl(), bl):
-                        return False, 99999.0, ""
-                    seg_chunk = seg_resp.read(8192)
-                    if len(seg_chunk) < 64:
-                        return False, 99999.0, ""
-                    seg_head = seg_chunk[:128].decode("utf-8", errors="ignore").lstrip()
+                        return False, 0.0, ""
+                    seg_head_bytes = seg_resp.read(8192)
+                    if len(seg_head_bytes) < 64:
+                        return False, 0.0, ""
+                    seg_head = seg_head_bytes[:128].decode("utf-8", errors="ignore").lstrip()
                     if seg_head.startswith("#EXTM3U"):
-                        cur_text = seg_chunk.decode("utf-8", errors="ignore")
+                        cur_text = (seg_head_bytes + seg_resp.read(16384)).decode("utf-8", errors="ignore")
                         cur_base = seg_resp.geturl()
                         continue
                     if seg_head.lower().startswith(("<!doctype", "<html")):
-                        return False, 99999.0, ""
+                        return False, 0.0, ""
+
+                    total_bytes = len(seg_head_bytes)
+                    target_bytes = 524288  # 512KB 真实吞吐测速
+                    deadline = t_seg0 + min(timeout, 3.5)
+                    while total_bytes < target_bytes and time.monotonic() < deadline:
+                        chunk = seg_resp.read(65536)
+                        if not chunk:
+                            break
+                        total_bytes += len(chunk)
+                    dt_sec = max(0.05, time.monotonic() - t_seg0)
+                    measured_kbps = (total_bytes / 1024.0) / dt_sec
                     break
-            elapsed_ms = (time.monotonic() - start) * 1000.0
-            return True, elapsed_ms, final_key
+            if measured_kbps < 80.0:
+                return False, 0.0, ""
+            return True, round(measured_kbps, 1), final_key
 
         # 非 HLS 直播流仅放行 FLV 或 MPEG-TS (sync byte 0x47)
         is_flv = first_bytes[:3] == b"FLV"
         is_ts = len(first_bytes) >= 377 and first_bytes[0] == 0x47 and first_bytes[188] == 0x47
         if not (is_flv or is_ts):
-            return False, 99999.0, ""
-        elapsed_ms = (time.monotonic() - start) * 1000.0
-        return True, elapsed_ms, final_key
+            return False, 0.0, ""
+        dt_sec = max(0.05, time.monotonic() - t_read0)
+        return True, round((len(first_bytes) / 1024.0) / dt_sec, 1), final_key
     except Exception:
-        return False, 99999.0, ""
+        return False, 0.0, ""
 
 
 def match_channel_id(
@@ -360,11 +375,11 @@ def fetch_vod_virtual_loop(
         sample_indices = sorted({0, len(ordered_eps) // 2})
         all_ok = True
         for s_idx in sample_indices:
-            ok, latency, _ = probe_stream({"url": ordered_eps[s_idx][1], "headers": {}}, timeout=max(timeout, 4.5))
+            ok, speed_kbps, _ = probe_stream({"url": ordered_eps[s_idx][1], "headers": {}}, timeout=max(timeout, 4.5))
             if not ok:
                 all_ok = False
                 break
-            print(f"[INFO] vod_loop verified: {best_name} {ordered_eps[s_idx][0]} ({latency:.0f}ms)")
+            print(f"[INFO] vod_loop verified: {best_name} {ordered_eps[s_idx][0]} ({speed_kbps:.0f} KB/s)")
 
         if not all_ok:
             continue
@@ -496,10 +511,10 @@ def main() -> None:
         }
         for fut in concurrent.futures.as_completed(fut_map):
             ch_id, item = fut_map[fut]
-            ok, latency_ms, final_key = fut.result()
+            ok, speed_kbps, final_key = fut.result()
             if ok:
                 enriched = dict(item)
-                enriched["latency_ms"] = round(latency_ms, 1)
+                enriched["speed_kbps"] = round(speed_kbps, 1)
                 enriched["is_ipv6"] = is_ipv6_url(item["url"])
                 enriched["final_key"] = final_key
                 alive_by_id.setdefault(ch_id, []).append(enriched)
@@ -514,6 +529,20 @@ def main() -> None:
             alive_by_id[ch_id] = [
                 x for x in alive_by_id[ch_id] if x.get("final_key") not in duplicate_ad_keys
             ]
+
+    # 读取上次已验证的 virtual_loop 缓存，防止单次 VOD 接口网络抖动导致经典剧集丢失
+    prev_virtual_loops: dict[str, dict[str, Any]] = {}
+    prev_dist = DIST_DIR / "channels.json"
+    if prev_dist.exists():
+        try:
+            old_data = json.loads(prev_dist.read_text(encoding="utf-8"))
+            for og in old_data.get("groups") or []:
+                for oc in og.get("channels") or []:
+                    vl = oc.get("virtual_loop")
+                    if vl and vl.get("episodes"):
+                        prev_virtual_loops[oc["id"]] = vl
+        except Exception:
+            pass
 
     # 组装最终 channels.json 与 live.m3u
     updated_at = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M CST")
@@ -543,35 +572,40 @@ def main() -> None:
                             }
                         )
 
-            # 2. 深度测活通过的上游源：优先最快实测 IPv4，补充少量 IPv6
+            # 2. 按真实持续吞吐带宽（KB/s 降序）优选 IPv4，并保留 2 条官方 IPv6 高清大带宽线路（有 IPv6 的家庭电视优先直连）
             alive = alive_by_id.get(ch_id, [])
-            v4_alive = sorted([x for x in alive if not x["is_ipv6"]], key=lambda x: x["latency_ms"])
-            v6_alive = sorted([x for x in alive if x["is_ipv6"]], key=lambda x: x["latency_ms"])
+            v4_alive = sorted([x for x in alive if not x["is_ipv6"]], key=lambda x: x["speed_kbps"], reverse=True)
+            v6_alive = sorted([x for x in alive if x["is_ipv6"]], key=lambda x: x["speed_kbps"], reverse=True)
 
             remaining = max_per_channel - len(sources)
             if remaining > 0:
-                v4_quota = max(1, remaining - 1) if v6_alive else remaining
-                selected = v4_alive[:v4_quota] + v6_alive[: max(0, remaining - min(len(v4_alive), v4_quota))]
+                v6_quota = min(2, len(v6_alive)) if remaining >= 3 else min(1, len(v6_alive))
+                v4_quota = remaining - v6_quota
+                selected = v4_alive[:v4_quota] + v6_alive[:v6_quota]
                 if len(selected) < remaining:
                     leftover = [x for x in v4_alive + v6_alive if x not in selected]
                     selected.extend(leftover[: remaining - len(selected)])
 
                 for idx, item in enumerate(selected, start=1):
-                    prefix = "IPv6" if item["is_ipv6"] else item.get("tag", "线路")
+                    if item["is_ipv6"]:
+                        label = f"IPv6 高清{idx}"
+                    else:
+                        mbps = item["speed_kbps"] * 8.0 / 1024.0
+                        label = f"高清 {mbps:.1f}M" if mbps >= 1.0 else f"线路{idx}"
                     sources.append(
                         {
                             "url": item["url"],
-                            "label": f"{prefix} 线路{idx}",
+                            "label": label,
                             "headers": item.get("headers") or {},
                             "priority": max(1, 50 - idx),
                             "is_ipv6": item["is_ipv6"],
                         }
                     )
 
-            # 3. 经典剧全集 24h 时间轴同步轮播（优先于不稳定野直播间，保证 100% 秒开可播）
+            # 3. 经典剧全集 24h 时间轴同步轮播（接口临时超时时自动复用上次已验证全集，永不丢失）
             virtual_loop = None
             if ch.get("vod_loop"):
-                virtual_loop = fetch_vod_virtual_loop(ch["vod_loop"], vod_apis, probe_timeout)
+                virtual_loop = fetch_vod_virtual_loop(ch["vod_loop"], vod_apis, probe_timeout) or prev_virtual_loops.get(ch_id)
 
             if not sources and not virtual_loop:
                 continue

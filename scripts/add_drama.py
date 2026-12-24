@@ -97,9 +97,9 @@ def main() -> None:
     elif args.year:
         chosen = next((h for h in hits if h["year"] == args.year), chosen)
 
-    ok, latency, _ = probe_stream({"url": chosen["sample_url"], "headers": {}}, timeout=5.0)
+    ok, speed_kbps, _ = probe_stream({"url": chosen["sample_url"], "headers": {}}, timeout=5.0)
     print(f"\n抽检目标：{chosen['name']} ({chosen['year']}, {chosen['episodes']}集)")
-    print(f"切片测活：{'PASS' if ok else 'FAIL'} ({latency:.0f}ms) -> {chosen['sample_url']}")
+    print(f"切片测活：{'PASS' if ok else 'FAIL'} ({speed_kbps:.0f} KB/s) -> {chosen['sample_url']}")
 
     if not args.apply:
         print("\n提示：确认版本正确后，加上 --apply 即可写入 sources/channels-template.json，随后运行 python3 scripts/update_sources.py 刷新云端源。")

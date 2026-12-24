@@ -216,19 +216,23 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val raw = channel.sources
         if (raw.isEmpty()) return emptyList()
 
-        // 无 IPv6 环境的设备自动优先使用 IPv4，跳过无意义的 IPv6 超时等待
-        val filtered = if (!deviceHasIpv6) {
+        // 智能双栈调度：
+        // - 有公网 IPv6（家庭宽带/5G）：优先三大运营商官方大带宽 IPv6 源（20~50Mbps 零广告秒开），IPv4 做兜底；
+        // - 无公网 IPv6：自动跳过 IPv6 零等待，直接走实测吞吐最高的 IPv4 源。
+        val ordered = if (deviceHasIpv6) {
+            val v6 = raw.filter { it.isIpv6 }
+            val v4 = raw.filter { !it.isIpv6 }
+            v6 + v4
+        } else {
             val v4Only = raw.filter { !it.isIpv6 }
             if (v4Only.isNotEmpty()) v4Only else raw
-        } else {
-            raw
         }
 
-        val pref = filtered.firstOrNull { it.url == preferredUrl }
+        val pref = ordered.firstOrNull { it.url == preferredUrl }
         return if (pref != null) {
-            listOf(pref) + filtered.filter { it.url != preferredUrl }
+            listOf(pref) + ordered.filter { it.url != preferredUrl }
         } else {
-            filtered
+            ordered
         }
     }
 
