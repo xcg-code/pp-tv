@@ -1,0 +1,7 @@
+name = "pp-tv-worker"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+[vars]
+GITHUB_REPO = "xcg-code/pp-tv"
+GITHUB_BRANCH = "main"

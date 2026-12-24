@@ -1,0 +1,200 @@
+package com.xcgcode.pptv.ui
+
+import android.view.KeyEvent as AndroidKeyEvent
+import android.view.ViewGroup
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import com.xcgcode.pptv.data.AspectMode
+
+@OptIn(UnstableApi::class)
+@Composable
+fun TvAppScreen(
+    viewModel: TvViewModel,
+    onRequestExit: () -> Unit
+) {
+    val state by viewModel.uiState.collectAsState()
+    val rootFocusRequester = remember { FocusRequester() }
+    var lastBackPressMs by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(state.showDrawer, state.showSettings, state.availableUpdate) {
+        if (!state.showDrawer && !state.showSettings && state.availableUpdate == null) {
+            runCatching { rootFocusRequester.requestFocus() }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .focusRequester(rootFocusRequester)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                val keyCode = event.nativeKeyEvent.keyCode
+
+                // 优先处理返回键
+                if (keyCode == AndroidKeyEvent.KEYCODE_BACK || keyCode == AndroidKeyEvent.KEYCODE_ESCAPE) {
+                    return@onPreviewKeyEvent when {
+                        state.availableUpdate != null && !state.updateDownloading -> {
+                            viewModel.dismissUpdate()
+                            true
+                        }
+                        state.showSettings -> {
+                            viewModel.closeSettings()
+                            true
+                        }
+                        state.showDrawer -> {
+                            viewModel.closeDrawer()
+                            true
+                        }
+                        else -> {
+                            val now = System.currentTimeMillis()
+                            if (now - lastBackPressMs < 2000L) {
+                                onRequestExit()
+                            } else {
+                                lastBackPressMs = now
+                                viewModel.showToast("再按一次返回键退出皮皮家族TV")
+                            }
+                            true
+                        }
+                    }
+                }
+
+                // 弹窗打开时交由弹窗内部组件处理方向键
+                if (state.showDrawer || state.showSettings || state.availableUpdate != null) {
+                    if (keyCode == AndroidKeyEvent.KEYCODE_MENU) {
+                        viewModel.openSettings()
+                        return@onPreviewKeyEvent true
+                    }
+                    return@onPreviewKeyEvent false
+                }
+
+                // 主播放界面快捷键
+                when (keyCode) {
+                    AndroidKeyEvent.KEYCODE_DPAD_UP,
+                    AndroidKeyEvent.KEYCODE_CHANNEL_UP -> {
+                        viewModel.switchChannelOffset(-1)
+                        true
+                    }
+                    AndroidKeyEvent.KEYCODE_DPAD_DOWN,
+                    AndroidKeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                        viewModel.switchChannelOffset(1)
+                        true
+                    }
+                    AndroidKeyEvent.KEYCODE_DPAD_LEFT -> {
+                        viewModel.switchSourceOffset(-1)
+                        true
+                    }
+                    AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> {
+                        viewModel.switchSourceOffset(1)
+                        true
+                    }
+                    AndroidKeyEvent.KEYCODE_DPAD_CENTER,
+                    AndroidKeyEvent.KEYCODE_ENTER -> {
+                        viewModel.openDrawer()
+                        true
+                    }
+                    AndroidKeyEvent.KEYCODE_MENU,
+                    AndroidKeyEvent.KEYCODE_INFO -> {
+                        viewModel.openSettings()
+                        true
+                    }
+                    else -> false
+                }
+            }
+    ) {
+        // 全屏视频播放层
+        AndroidView(
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    useController = false
+                    keepScreenOn = true
+                    player = viewModel.playerController.exoPlayer
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                }
+            },
+            update = { playerView ->
+                playerView.resizeMode = when (state.aspectMode) {
+                    AspectMode.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    AspectMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    AspectMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                }
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) {
+                    // 兼容手机/触屏测试：点屏幕打开选台抽屉
+                    if (!state.showDrawer && !state.showSettings) {
+                        viewModel.openDrawer()
+                    }
+                }
+        )
+
+        // OSD 信息层
+        PlayerOsdOverlay(state = state)
+
+        // 选台与收藏抽屉
+        if (state.showDrawer) {
+            ChannelDrawer(
+                state = state,
+                onSelectChannel = { ch, gid -> viewModel.playChannel(ch, gid) },
+                onToggleFavorite = { ch -> viewModel.toggleFavorite(ch) },
+                onOpenSettings = { viewModel.openSettings() },
+                onDismiss = { viewModel.closeDrawer() }
+            )
+        }
+
+        // 设置弹窗
+        if (state.showSettings) {
+            SettingsDialog(
+                state = state,
+                onToggleCurrentFavorite = { viewModel.toggleCurrentChannelFavorite() },
+                onRefreshFeed = { viewModel.refreshRemoteFeed() },
+                onCycleAspectMode = { viewModel.cycleAspectMode() },
+                onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) },
+                onSaveCustomSourceUrl = { url -> viewModel.saveCustomSourceUrl(url) },
+                onDismiss = { viewModel.closeSettings() }
+            )
+        }
+
+        // 自更新弹窗
+        state.availableUpdate?.let { updateInfo ->
+            UpdateDialog(
+                info = updateInfo,
+                downloading = state.updateDownloading,
+                progress = state.updateProgress,
+                onConfirm = { viewModel.startDownloadAndInstallUpdate() },
+                onDismiss = { viewModel.dismissUpdate() }
+            )
+        }
+    }
+}

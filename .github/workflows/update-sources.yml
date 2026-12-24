@@ -1,0 +1,42 @@
+name: Update Live Sources
+
+on:
+  schedule:
+    # 每天北京时间 06:00 与 18:00 自动抓取、测活并发布最新频道源
+    - cron: "0 22 * * *"
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Crawl and probe IPTV & classic drama channels
+        env:
+          PP_TV_WORKER_URL: ${{ vars.PP_TV_WORKER_URL }}
+        run: python3 scripts/update_sources.py
+
+      - name: Commit updated channel lists
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources/dist/channels.json sources/dist/live.m3u
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(sources): refresh live channels [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No channel updates."
+          fi

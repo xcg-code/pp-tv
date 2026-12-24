@@ -1,0 +1,206 @@
+package com.xcgcode.pptv.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.xcgcode.pptv.BuildConfig
+
+@Composable
+fun SettingsDialog(
+    state: TvUiState,
+    onToggleCurrentFavorite: () -> Unit,
+    onRefreshFeed: () -> Unit,
+    onCycleAspectMode: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onSaveCustomSourceUrl: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var customUrlInput by remember(state.customSourceUrl) { mutableStateOf(state.customSourceUrl) }
+    var showCustomInput by remember { mutableStateOf(false) }
+    val firstFocus = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        runCatching { firstFocus.requestFocus() }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0x99000000))
+            .clickable { onDismiss() },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .width(460.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xF5111827))
+                .border(1.dp, Color(0xFF334155), RoundedCornerShape(16.dp))
+                .clickable(enabled = false) {}
+                .padding(22.dp)
+        ) {
+            Text(
+                text = "皮皮家族TV · 设置",
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            val curFav = state.currentChannel?.let { it.id in state.favoriteIds } == true
+            SettingsActionItem(
+                title = if (curFav) "取消收藏当前频道" else "收藏当前频道",
+                subtitle = state.currentChannel?.name ?: "无正在播放频道",
+                modifier = Modifier.focusRequester(firstFocus),
+                onClick = {
+                    onToggleCurrentFavorite()
+                    onDismiss()
+                }
+            )
+
+            SettingsActionItem(
+                title = "立即刷新云端直播源",
+                subtitle = "当前源更新时间：${state.feedUpdatedAt.ifBlank { "未知" }}",
+                onClick = {
+                    onRefreshFeed()
+                    onDismiss()
+                }
+            )
+
+            SettingsActionItem(
+                title = "画面比例：${state.aspectMode.label}",
+                subtitle = "点击在 自适应 / 全屏铺满 / 裁剪放大 间切换",
+                onClick = onCycleAspectMode
+            )
+
+            SettingsActionItem(
+                title = "检查应用更新（v${BuildConfig.VERSION_NAME}）",
+                subtitle = "自动检测 GitHub Release 新版本并一键安装",
+                onClick = {
+                    onCheckUpdate()
+                    onDismiss()
+                }
+            )
+
+            SettingsActionItem(
+                title = "高级：自定义临时订阅源（可选）",
+                subtitle = if (state.customSourceUrl.isBlank()) "当前使用内置开箱即用云端源" else state.customSourceUrl,
+                onClick = { showCustomInput = !showCustomInput }
+            )
+
+            if (showCustomInput) {
+                OutlinedTextField(
+                    value = customUrlInput,
+                    onValueChange = { customUrlInput = it },
+                    placeholder = { Text("留空恢复内置源，或输入自定义 JSON/M3U 链接", fontSize = 12.sp) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        focusedBorderColor = Color(0xFFF43F5E),
+                        unfocusedBorderColor = Color(0xFF475569)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    SettingsSmallButton(
+                        text = "保存并应用",
+                        onClick = {
+                            onSaveCustomSourceUrl(customUrlInput)
+                            onDismiss()
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsActionItem(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (focused) Color(0xFF1D4ED8) else Color(0xFF1E293B))
+            .border(
+                width = if (focused) 2.dp else 0.dp,
+                color = if (focused) Color(0xFF93C5FD) else Color.Transparent,
+                shape = RoundedCornerShape(10.dp)
+            )
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = title,
+            color = Color.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = subtitle,
+            color = if (focused) Color(0xFFDBEAFE) else Color(0xFF94A3B8),
+            fontSize = 12.sp,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun SettingsSmallButton(text: String, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (focused) Color(0xFFF43F5E) else Color(0xFFE11D48))
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(text = text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    }
+}

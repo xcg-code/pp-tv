@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "updated_at": "等待首次 GitHub Actions 自动更新",
+  "groups": [
+    {
+      "id": "cctv",
+      "name": "央视频道",
+      "channels": [
+        {
+          "id": "cctv1",
+          "name": "CCTV-1 综合",
+          "group": "央视频道",
+          "number": 1,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://[2409:8087:1a01:df::7005]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226016/index.m3u8",
+              "label": "IPv6 初始线路",
+              "headers": {},
+              "priority": 10,
+              "is_ipv6": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Gradle & Android Studio
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keystores (never commit private keys)
+*.jks
+*.keystore
+
+# Python & Node (Worker)
+__pycache__/
+*.pyc
+.venv/
+worker/node_modules/
+worker/.wrangler/
+
+# OS files
+.DS_Store
+Thumbs.db
