@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Base64
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -22,6 +23,8 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.extractor.DefaultExtractorsFactory
 import com.xcgcode.pptv.debug.DebugLogCollector
 import kotlinx.coroutines.CoroutineScope
@@ -110,12 +113,26 @@ class TvPlayerController(
             .createDataSource()
     }
 
+    private val fastFailLoadErrorPolicy = object : DefaultLoadErrorHandlingPolicy() {
+        override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+            val ex = loadErrorInfo.exception
+            if (ex is HttpDataSource.InvalidResponseCodeException &&
+                ex.responseCode in listOf(401, 403, 404, 410, 451, 660)
+            ) {
+                return C.TIME_UNSET
+            }
+            return super.getRetryDelayMsFor(loadErrorInfo)
+        }
+
+        override fun getMinimumLoadableRetryCount(dataType: Int): Int = 2
+    }
+
     val exoPlayer: ExoPlayer = ExoPlayer.Builder(context)
         .setMediaSourceFactory(
             DefaultMediaSourceFactory(
                 dynamicDataSourceFactory,
                 DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
-            )
+            ).setLoadErrorHandlingPolicy(fastFailLoadErrorPolicy)
         )
         .setLoadControl(
             DefaultLoadControl.Builder()
@@ -466,35 +483,57 @@ class TvPlayerController(
     private fun resolveMiguDirectUrl(pid: String, preferHd: Boolean): String? {
         if (pid.length < 7) return null
         val t0 = SystemClock.elapsedRealtime()
-        val signedUrl = if (preferHd) {
-            requestMiguPlayUrl(pid, useHd720p = true) ?: requestMiguPlayUrl(pid, useHd720p = false)
-        } else {
-            requestMiguPlayUrl(pid, useHd720p = false)
-        } ?: return null
+        val signedUrl = requestMiguPlayUrl(pid, useHd720p = preferHd) ?: return null
 
-        // 跟随一次 302 获取真实 CDN 边缘 m3u8 地址（避开 http://bofang 占位）
+        // 跟随 302 获取真实 CDN 边缘 m3u8 地址；遇 http://bofang 临时占位时按官方策略短间隔重试
         var current = signedUrl
         for (hop in 0 until 3) {
-            val req = Request.Builder()
-                .url(current)
-                .header("User-Agent", defaultUa)
-                .build()
-            val redirectResult = runCatching {
-                noRedirectClient.newCall(req).execute().use { resp ->
-                    val loc = resp.header("Location")
-                    if (resp.code in 300..399 && !loc.isNullOrBlank()) {
-                        if (loc.startsWith("http://bofang")) null else loc
-                    } else if (resp.isSuccessful) {
-                        current
-                    } else {
-                        debugCollector.log("MIGU", "CDN 返回 HTTP ${resp.code} pid=$pid")
-                        null
+            var nextUrl: String? = null
+            var isTerminal = false
+            for (attempt in 1..4) {
+                val req = Request.Builder()
+                    .url(current)
+                    .header("User-Agent", defaultUa)
+                    .build()
+                val outcome = runCatching {
+                    noRedirectClient.newCall(req).execute().use { resp ->
+                        val loc = resp.header("Location")
+                        when {
+                            resp.code in 300..399 && !loc.isNullOrBlank() -> {
+                                if (loc.startsWith("http://bofang")) {
+                                    "BOFANG"
+                                } else {
+                                    "LOC:$loc"
+                                }
+                            }
+                            resp.isSuccessful -> "OK"
+                            else -> "HTTP:${resp.code}"
+                        }
+                    }
+                }.getOrElse { "ERR:${it.javaClass.simpleName}" }
+
+                when {
+                    outcome == "OK" -> {
+                        isTerminal = true
+                        break
+                    }
+                    outcome.startsWith("LOC:") -> {
+                        nextUrl = outcome.removePrefix("LOC:")
+                        break
+                    }
+                    outcome == "BOFANG" -> {
+                        debugCollector.log("MIGU", "302命中占位(第${attempt}次) pid=$pid mode=${if (preferHd) "HD" else "SD"}")
+                        if (attempt < 4) runCatching { Thread.sleep(160L) }
+                    }
+                    else -> {
+                        debugCollector.log("MIGU", "302异常($outcome) pid=$pid mode=${if (preferHd) "HD" else "SD"}")
+                        return null
                     }
                 }
-            }.getOrNull() ?: return null
-
-            if (redirectResult == current) break
-            current = redirectResult
+            }
+            if (isTerminal) break
+            if (nextUrl.isNullOrBlank()) return null
+            current = nextUrl
         }
 
         val elapsed = SystemClock.elapsedRealtime() - t0
@@ -554,6 +593,8 @@ class TvPlayerController(
                     ?.takeIf { it.length >= 7 } ?: pid
                 buildMiguDdCalcuUrl(rawUrl, contId, dateDigitIndex = if (useHd720p) 2 else 0)
             }
+        }.onFailure { err ->
+            debugCollector.log("MIGU", "API异常 pid=$pid hd=$useHd720p ${err.javaClass.simpleName}: ${err.message.orEmpty().take(50)}")
         }.getOrNull()
     }
 

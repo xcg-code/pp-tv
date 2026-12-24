@@ -30,11 +30,11 @@ migu://hd/631780421
 #EXTINF:-1 tvg-id="cctv4" tvg-name="CCTV-4 中文国际" group-title="央视频道",CCTV-4 中文国际
 migu://sd/631780421
 #EXTINF:-1 tvg-id="cctv4" tvg-name="CCTV-4 中文国际" group-title="央视频道",CCTV-4 中文国际
+http://120.76.248.139/live/bfgd/4200000063.m3u8
+#EXTINF:-1 tvg-id="cctv4" tvg-name="CCTV-4 中文国际" group-title="央视频道",CCTV-4 中文国际
 http://104.152.209.49:8181/720p/cctv4k.m3u8
 #EXTINF:-1 tvg-id="cctv4" tvg-name="CCTV-4 中文国际" group-title="央视频道",CCTV-4 中文国际
 http://104.152.209.49:8181/720p/cctv4.m3u8
-#EXTINF:-1 tvg-id="cctv4" tvg-name="CCTV-4 中文国际" group-title="央视频道",CCTV-4 中文国际
-http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226335/1.m3u8?
 #EXTINF:-1 tvg-id="cctv5" tvg-name="CCTV-5 体育" group-title="央视频道",CCTV-5 体育
 migu://hd/641886683
 #EXTINF:-1 tvg-id="cctv5" tvg-name="CCTV-5 体育" group-title="央视频道",CCTV-5 体育
@@ -46,11 +46,11 @@ migu://hd/641886773
 #EXTINF:-1 tvg-id="cctv5p" tvg-name="CCTV-5+ 体育赛事" group-title="央视频道",CCTV-5+ 体育赛事
 migu://sd/641886773
 #EXTINF:-1 tvg-id="cctv5p" tvg-name="CCTV-5+ 体育赛事" group-title="央视频道",CCTV-5+ 体育赛事
+http://120.76.248.139/live/bfgd/4200000246.m3u8
+#EXTINF:-1 tvg-id="cctv5p" tvg-name="CCTV-5+ 体育赛事" group-title="央视频道",CCTV-5+ 体育赛事
 http://38.75.136.137:98/gslb/dsdqpub/cctv5p.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="cctv5p" tvg-name="CCTV-5+ 体育赛事" group-title="央视频道",CCTV-5+ 体育赛事
 http://38.75.136.137:98/gslb/dsdqbv/cctv5hd.m3u8?auth=test20251009
-#EXTINF:-1 tvg-id="cctv5p" tvg-name="CCTV-5+ 体育赛事" group-title="央视频道",CCTV-5+ 体育赛事
-http://38.75.136.137:98/gslb/dsdqpub/cctv5hd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="cctv6" tvg-name="CCTV-6 电影" group-title="央视频道",CCTV-6 电影
 migu://hd/624878396
 #EXTINF:-1 tvg-id="cctv6" tvg-name="CCTV-6 电影" group-title="央视频道",CCTV-6 电影
@@ -66,27 +66,29 @@ migu://hd/673168121
 #EXTINF:-1 tvg-id="cctv7" tvg-name="CCTV-7 国防军事" group-title="央视频道",CCTV-7 国防军事
 migu://sd/673168121
 #EXTINF:-1 tvg-id="cctv7" tvg-name="CCTV-7 国防军事" group-title="央视频道",CCTV-7 国防军事
+http://120.76.248.139/live/bfgd/4200000127.m3u8
+#EXTINF:-1 tvg-id="cctv7" tvg-name="CCTV-7 国防军事" group-title="央视频道",CCTV-7 国防军事
 http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226946/1.m3u8?
 #EXTINF:-1 tvg-id="cctv8" tvg-name="CCTV-8 电视剧" group-title="央视频道",CCTV-8 电视剧
 migu://hd/624878356
 #EXTINF:-1 tvg-id="cctv8" tvg-name="CCTV-8 电视剧" group-title="央视频道",CCTV-8 电视剧
 migu://sd/624878356
 #EXTINF:-1 tvg-id="cctv8" tvg-name="CCTV-8 电视剧" group-title="央视频道",CCTV-8 电视剧
+http://120.76.248.139/live/bfgd/4200000066.m3u8
+#EXTINF:-1 tvg-id="cctv8" tvg-name="CCTV-8 电视剧" group-title="央视频道",CCTV-8 电视剧
 http://206.187.210.30/sf/yt.php?l=1&type=play&id=cctv8k
 #EXTINF:-1 tvg-id="cctv8" tvg-name="CCTV-8 电视剧" group-title="央视频道",CCTV-8 电视剧
 http://104.152.209.49:8181/720p/cctv8.m3u8
-#EXTINF:-1 tvg-id="cctv8" tvg-name="CCTV-8 电视剧" group-title="央视频道",CCTV-8 电视剧
-http://38.75.136.137:98/gslb/dsdqpub/cctv8k.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="cctv9" tvg-name="CCTV-9 纪录" group-title="央视频道",CCTV-9 纪录
 migu://hd/673168140
 #EXTINF:-1 tvg-id="cctv9" tvg-name="CCTV-9 纪录" group-title="央视频道",CCTV-9 纪录
 migu://sd/673168140
 #EXTINF:-1 tvg-id="cctv9" tvg-name="CCTV-9 纪录" group-title="央视频道",CCTV-9 纪录
+http://120.76.248.139/live/bfgd/4200000128.m3u8
+#EXTINF:-1 tvg-id="cctv9" tvg-name="CCTV-9 纪录" group-title="央视频道",CCTV-9 纪录
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv9hd
 #EXTINF:-1 tvg-id="cctv9" tvg-name="CCTV-9 纪录" group-title="央视频道",CCTV-9 纪录
 http://192.151.150.154/live/cctv9hd.m3u8
-#EXTINF:-1 tvg-id="cctv9" tvg-name="CCTV-9 纪录" group-title="央视频道",CCTV-9 纪录
-http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226944/1.m3u8?
 #EXTINF:-1 tvg-id="cctv10" tvg-name="CCTV-10 科教" group-title="央视频道",CCTV-10 科教
 migu://hd/624878405
 #EXTINF:-1 tvg-id="cctv10" tvg-name="CCTV-10 科教" group-title="央视频道",CCTV-10 科教
@@ -99,6 +101,8 @@ http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/322
 migu://hd/667987558
 #EXTINF:-1 tvg-id="cctv11" tvg-name="CCTV-11 戏曲" group-title="央视频道",CCTV-11 戏曲
 migu://sd/667987558
+#EXTINF:-1 tvg-id="cctv11" tvg-name="CCTV-11 戏曲" group-title="央视频道",CCTV-11 戏曲
+http://120.76.248.139/live/bfgd/4200000129.m3u8
 #EXTINF:-1 tvg-id="cctv11" tvg-name="CCTV-11 戏曲" group-title="央视频道",CCTV-11 戏曲
 http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226334/1.m3u8?
 #EXTINF:-1 tvg-id="cctv12" tvg-name="CCTV-12 社会与法" group-title="央视频道",CCTV-12 社会与法
@@ -116,11 +120,11 @@ migu://hd/608807423
 #EXTINF:-1 tvg-id="cctv13" tvg-name="CCTV-13 新闻" group-title="央视频道",CCTV-13 新闻
 migu://sd/608807423
 #EXTINF:-1 tvg-id="cctv13" tvg-name="CCTV-13 新闻" group-title="央视频道",CCTV-13 新闻
+http://120.76.248.139/live/bfgd/4200000067.m3u8
+#EXTINF:-1 tvg-id="cctv13" tvg-name="CCTV-13 新闻" group-title="央视频道",CCTV-13 新闻
 http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8
 #EXTINF:-1 tvg-id="cctv13" tvg-name="CCTV-13 新闻" group-title="央视频道",CCTV-13 新闻
 https://event.pull.hebtv.com/jishi/cp1.m3u8
-#EXTINF:-1 tvg-id="cctv13" tvg-name="CCTV-13 新闻" group-title="央视频道",CCTV-13 新闻
-http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv13hd
 #EXTINF:-1 tvg-id="cctv14" tvg-name="CCTV-14 少儿" group-title="央视频道",CCTV-14 少儿
 migu://hd/624878440
 #EXTINF:-1 tvg-id="cctv14" tvg-name="CCTV-14 少儿" group-title="央视频道",CCTV-14 少儿
@@ -154,15 +158,13 @@ migu://hd/673168256
 #EXTINF:-1 tvg-id="cctv17" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
 migu://sd/673168256
 #EXTINF:-1 tvg-id="cctv17" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
+http://120.76.248.139/live/bfgd/4200000204.m3u8
+#EXTINF:-1 tvg-id="cctv17" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
 http://38.75.136.137:98/gslb/dsdqbv/cctv17hd.m3u8?auth=test20251009
 #EXTINF:-1 tvg-id="cctv17" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
 http://173.208.212.130:8181/1080p/cctv17.m3u8
-#EXTINF:-1 tvg-id="cctv17" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
-http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226318/1.m3u8?
 #EXTINF:-1 tvg-id="hunan" tvg-name="湖南卫视" group-title="卫视频道",湖南卫视
-http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
-#EXTINF:-1 tvg-id="hunan" tvg-name="湖南卫视" group-title="卫视频道",湖南卫视
-http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
+http://120.76.248.139/live/bfgd/4200000086.m3u8
 #EXTINF:-1 tvg-id="hunan" tvg-name="湖南卫视" group-title="卫视频道",湖南卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hnwshd
 #EXTINF:-1 tvg-id="hunan" tvg-name="湖南卫视" group-title="卫视频道",湖南卫视
@@ -180,17 +182,19 @@ migu://hd/623899368
 #EXTINF:-1 tvg-id="jiangsu" tvg-name="江苏卫视" group-title="卫视频道",江苏卫视
 migu://sd/623899368
 #EXTINF:-1 tvg-id="jiangsu" tvg-name="江苏卫视" group-title="卫视频道",江苏卫视
+http://120.76.248.139/live/bfgd/4200000085.m3u8
+#EXTINF:-1 tvg-id="jiangsu" tvg-name="江苏卫视" group-title="卫视频道",江苏卫视
 http://8.138.7.223/tv/jsws4k.php
 #EXTINF:-1 tvg-id="jiangsu" tvg-name="江苏卫视" group-title="卫视频道",江苏卫视
 http://38.75.136.137:98/gslb/dsdqpub/jswshd.m3u8?auth=testpub
-#EXTINF:-1 tvg-id="jiangsu" tvg-name="江苏卫视" group-title="卫视频道",江苏卫视
-http://173.208.212.130:8181/1080p/jswshd.m3u8
+#EXTINF:-1 tvg-id="dongfang" tvg-name="东方卫视" group-title="卫视频道",东方卫视
+http://bp-resource-dfl.bestv.cn/155/3/video.m3u8
+#EXTINF:-1 tvg-id="dongfang" tvg-name="东方卫视" group-title="卫视频道",东方卫视
+http://120.76.248.139/live/bfgd/4200000093.m3u8
 #EXTINF:-1 tvg-id="dongfang" tvg-name="东方卫视" group-title="卫视频道",东方卫视
 https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
 #EXTINF:-1 tvg-id="dongfang" tvg-name="东方卫视" group-title="卫视频道",东方卫视
 http://bp-resource-dfl.bestv.cn/148/3/video.m3u8
-#EXTINF:-1 tvg-id="dongfang" tvg-name="东方卫视" group-title="卫视频道",东方卫视
-http://bp-resource-dfl.bestv.cn/155/3/video.m3u8
 #EXTINF:-1 tvg-id="dongfang" tvg-name="东方卫视" group-title="卫视频道",东方卫视
 http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226898/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E0uh4lyjjBCCN7TCq21vSIQ%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND
 #EXTINF:-1 tvg-id="beijing" tvg-name="北京卫视" group-title="卫视频道",北京卫视
@@ -198,27 +202,31 @@ migu://hd/630287636
 #EXTINF:-1 tvg-id="beijing" tvg-name="北京卫视" group-title="卫视频道",北京卫视
 migu://sd/630287636
 #EXTINF:-1 tvg-id="beijing" tvg-name="北京卫视" group-title="卫视频道",北京卫视
+http://120.76.248.139/live/bfgd/4200000083.m3u8
+#EXTINF:-1 tvg-id="beijing" tvg-name="北京卫视" group-title="卫视频道",北京卫视
 http://192.151.150.154/live/bjwshd.m3u8
 #EXTINF:-1 tvg-id="beijing" tvg-name="北京卫视" group-title="卫视频道",北京卫视
 http://198.204.228.26/live/bjwshd.m3u8
-#EXTINF:-1 tvg-id="beijing" tvg-name="北京卫视" group-title="卫视频道",北京卫视
-http://38.75.136.137:98/gslb/dsdqpub/bjwshd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="guangdong" tvg-name="广东卫视" group-title="卫视频道",广东卫视
 migu://hd/608831231
 #EXTINF:-1 tvg-id="guangdong" tvg-name="广东卫视" group-title="卫视频道",广东卫视
 migu://sd/608831231
 #EXTINF:-1 tvg-id="guangdong" tvg-name="广东卫视" group-title="卫视频道",广东卫视
+http://120.76.248.139/live/bfgd/4200000092.m3u8
+#EXTINF:-1 tvg-id="guangdong" tvg-name="广东卫视" group-title="卫视频道",广东卫视
 http://198.204.228.26/live/gdwshd.m3u8
 #EXTINF:-1 tvg-id="guangdong" tvg-name="广东卫视" group-title="卫视频道",广东卫视
 http://38.75.136.137:98/gslb/dsdqpub/gdwshd.m3u8?auth=testpub
-#EXTINF:-1 tvg-id="guangdong" tvg-name="广东卫视" group-title="卫视频道",广东卫视
-http://173.208.212.130:8181/1080p/gdws4k.m3u8
+#EXTINF:-1 tvg-id="shenzhen" tvg-name="深圳卫视" group-title="卫视频道",深圳卫视
+http://120.76.248.139/live/bfgd/4200000100.m3u8
 #EXTINF:-1 tvg-id="shenzhen" tvg-name="深圳卫视" group-title="卫视频道",深圳卫视
 http://173.208.212.130:8181/1080p/szwshd.m3u8
 #EXTINF:-1 tvg-id="shenzhen" tvg-name="深圳卫视" group-title="卫视频道",深圳卫视
 http://192.151.150.154/live/szwshd.m3u8
 #EXTINF:-1 tvg-id="shenzhen" tvg-name="深圳卫视" group-title="卫视频道",深圳卫视
 http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226959/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EGrVNEZREjuNVKiTJo2mtwg%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND
+#EXTINF:-1 tvg-id="anhui" tvg-name="安徽卫视" group-title="卫视频道",安徽卫视
+http://120.76.248.139/live/bfgd/4200000096.m3u8
 #EXTINF:-1 tvg-id="anhui" tvg-name="安徽卫视" group-title="卫视频道",安徽卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=ahwshd
 #EXTINF:-1 tvg-id="anhui" tvg-name="安徽卫视" group-title="卫视频道",安徽卫视
@@ -228,9 +236,13 @@ http://173.208.212.130:8181/720p/ahws.m3u8
 #EXTINF:-1 tvg-id="anhui" tvg-name="安徽卫视" group-title="卫视频道",安徽卫视
 http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226943/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E0QmKQ_slRCwvVVUUfxPVbw%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND
 #EXTINF:-1 tvg-id="shandong" tvg-name="山东卫视" group-title="卫视频道",山东卫视
+http://120.76.248.139/live/bfgd/4200000099.m3u8
+#EXTINF:-1 tvg-id="shandong" tvg-name="山东卫视" group-title="卫视频道",山东卫视
 http://218.13.139.26:9901/tsfile/live/0131_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-id="shandong" tvg-name="山东卫视" group-title="卫视频道",山东卫视
 http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226957/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EjW26v5VaHGy1jQuIA-4EbA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND
+#EXTINF:-1 tvg-id="sichuan" tvg-name="四川卫视" group-title="卫视频道",四川卫视
+http://120.76.248.139/live/bfgd/4200000103.m3u8
 #EXTINF:-1 tvg-id="sichuan" tvg-name="四川卫视" group-title="卫视频道",四川卫视
 http://173.208.212.130:8181/720p/scws4k.m3u8
 #EXTINF:-1 tvg-id="sichuan" tvg-name="四川卫视" group-title="卫视频道",四川卫视
@@ -242,11 +254,13 @@ migu://hd/947472496
 #EXTINF:-1 tvg-id="hubei" tvg-name="湖北卫视" group-title="卫视频道",湖北卫视
 migu://sd/947472496
 #EXTINF:-1 tvg-id="hubei" tvg-name="湖北卫视" group-title="卫视频道",湖北卫视
+http://120.76.248.139/live/bfgd/4200000102.m3u8
+#EXTINF:-1 tvg-id="hubei" tvg-name="湖北卫视" group-title="卫视频道",湖北卫视
 http://198.204.228.26/live/hbwshd.m3u8
 #EXTINF:-1 tvg-id="hubei" tvg-name="湖北卫视" group-title="卫视频道",湖北卫视
 http://192.151.150.154/live/hbwshd.m3u8
-#EXTINF:-1 tvg-id="hubei" tvg-name="湖北卫视" group-title="卫视频道",湖北卫视
-http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226952/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EREB40lnZnCEwjRy7LZuhIQ%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND
+#EXTINF:-1 tvg-id="tianjin" tvg-name="天津卫视" group-title="卫视频道",天津卫视
+http://120.76.248.139/live/bfgd/4200000084.m3u8
 #EXTINF:-1 tvg-id="tianjin" tvg-name="天津卫视" group-title="卫视频道",天津卫视
 http://222.169.85.8:9901/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 tvg-id="tianjin" tvg-name="天津卫视" group-title="卫视频道",天津卫视
@@ -258,21 +272,23 @@ migu://hd/738906901
 #EXTINF:-1 tvg-id="heilongjiang" tvg-name="黑龙江卫视" group-title="卫视频道",黑龙江卫视
 migu://sd/738906901
 #EXTINF:-1 tvg-id="heilongjiang" tvg-name="黑龙江卫视" group-title="卫视频道",黑龙江卫视
+http://120.76.248.139/live/bfgd/4200000095.m3u8
+#EXTINF:-1 tvg-id="heilongjiang" tvg-name="黑龙江卫视" group-title="卫视频道",黑龙江卫视
 http://36.110.54.118:866/hls/25/index.m3u8
 #EXTINF:-1 tvg-id="heilongjiang" tvg-name="黑龙江卫视" group-title="卫视频道",黑龙江卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hljwshd
-#EXTINF:-1 tvg-id="heilongjiang" tvg-name="黑龙江卫视" group-title="卫视频道",黑龙江卫视
-https://idclive.hljtv.com:4430/live/hljws_own.m3u8
 #EXTINF:-1 tvg-id="liaoning" tvg-name="辽宁卫视" group-title="卫视频道",辽宁卫视
 migu://hd/630291707
 #EXTINF:-1 tvg-id="liaoning" tvg-name="辽宁卫视" group-title="卫视频道",辽宁卫视
 migu://sd/630291707
 #EXTINF:-1 tvg-id="liaoning" tvg-name="辽宁卫视" group-title="卫视频道",辽宁卫视
+http://120.76.248.139/live/bfgd/4200000058.m3u8
+#EXTINF:-1 tvg-id="liaoning" tvg-name="辽宁卫视" group-title="卫视频道",辽宁卫视
 http://198.204.228.26/live/lnwshd.m3u8
 #EXTINF:-1 tvg-id="liaoning" tvg-name="辽宁卫视" group-title="卫视频道",辽宁卫视
 http://192.151.150.154/live/lnwshd.m3u8
-#EXTINF:-1 tvg-id="liaoning" tvg-name="辽宁卫视" group-title="卫视频道",辽宁卫视
-http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226966/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E6qJH8Fd-zgCGx3P-Ce86cA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND
+#EXTINF:-1 tvg-id="jiangxi" tvg-name="江西卫视" group-title="卫视频道",江西卫视
+http://120.76.248.139/live/bfgd/4200000098.m3u8
 #EXTINF:-1 tvg-id="jiangxi" tvg-name="江西卫视" group-title="卫视频道",江西卫视
 http://198.204.228.26/live/jxwshd.m3u8
 #EXTINF:-1 tvg-id="jiangxi" tvg-name="江西卫视" group-title="卫视频道",江西卫视
@@ -284,15 +300,21 @@ migu://hd/790187291
 #EXTINF:-1 tvg-id="henan" tvg-name="河南卫视" group-title="卫视频道",河南卫视
 migu://sd/790187291
 #EXTINF:-1 tvg-id="henan" tvg-name="河南卫视" group-title="卫视频道",河南卫视
+http://120.76.248.139/live/bfgd/4200000339.m3u8
+#EXTINF:-1 tvg-id="henan" tvg-name="河南卫视" group-title="卫视频道",河南卫视
 http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="dongnan" tvg-name="东南卫视" group-title="卫视频道",东南卫视
 http://live.zohi.tv/video/s10001-fztv-3/index.m3u8
+#EXTINF:-1 tvg-id="dongnan" tvg-name="东南卫视" group-title="卫视频道",东南卫视
+http://120.76.248.139/live/bfgd/4200000483.m3u8
 #EXTINF:-1 tvg-id="dongnan" tvg-name="东南卫视" group-title="卫视频道",东南卫视
 http://173.208.212.130:8181/1080p/dnwshd.m3u8
 #EXTINF:-1 tvg-id="dongnan" tvg-name="东南卫视" group-title="卫视频道",东南卫视
 http://192.151.150.154/live/dnwshd.m3u8
 #EXTINF:-1 tvg-id="dongnan" tvg-name="东南卫视" group-title="卫视频道",东南卫视
 http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226991/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EQ6F5Mjgs0tJyEArWFL3vQA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND
+#EXTINF:-1 tvg-id="chongqing" tvg-name="重庆卫视" group-title="卫视频道",重庆卫视
+http://120.76.248.139/live/bfgd/4200000107.m3u8
 #EXTINF:-1 tvg-id="chongqing" tvg-name="重庆卫视" group-title="卫视频道",重庆卫视
 http://38.75.136.137:98/gslb/dsdqbv/cqwshd.m3u8?auth=test20251009
 #EXTINF:-1 tvg-id="chongqing" tvg-name="重庆卫视" group-title="卫视频道",重庆卫视
@@ -306,21 +328,21 @@ migu://hd/962042070
 #EXTINF:-1 tvg-id="hebei" tvg-name="河北卫视" group-title="卫视频道",河北卫视
 migu://sd/962042070
 #EXTINF:-1 tvg-id="hebei" tvg-name="河北卫视" group-title="卫视频道",河北卫视
+http://120.76.248.139/live/bfgd/4200000108.m3u8
+#EXTINF:-1 tvg-id="hebei" tvg-name="河北卫视" group-title="卫视频道",河北卫视
 https://event.pull.hebtv.com/live/live101.m3u8
 #EXTINF:-1 tvg-id="hebei" tvg-name="河北卫视" group-title="卫视频道",河北卫视
 http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8
-#EXTINF:-1 tvg-id="hebei" tvg-name="河北卫视" group-title="卫视频道",河北卫视
-http://38.75.136.137:98/gslb/dsdqpub/hewshd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="jilin" tvg-name="吉林卫视" group-title="卫视频道",吉林卫视
 migu://hd/947472500
 #EXTINF:-1 tvg-id="jilin" tvg-name="吉林卫视" group-title="卫视频道",吉林卫视
 migu://sd/947472500
 #EXTINF:-1 tvg-id="jilin" tvg-name="吉林卫视" group-title="卫视频道",吉林卫视
+http://120.76.248.139/live/bfgd/4200000097.m3u8
+#EXTINF:-1 tvg-id="jilin" tvg-name="吉林卫视" group-title="卫视频道",吉林卫视
 https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708844.m3u8
 #EXTINF:-1 tvg-id="jilin" tvg-name="吉林卫视" group-title="卫视频道",吉林卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=jlwshd
-#EXTINF:-1 tvg-id="jilin" tvg-name="吉林卫视" group-title="卫视频道",吉林卫视
-http://38.75.136.137:98/gslb/dsdqpub/jlwshd.m3u8?auth=testpub
 #EXTINF:-1 tvg-id="drama_liangjian" tvg-name="亮剑" group-title="经典剧轮播",亮剑
 huya://30080238
 #EXTINF:-1 tvg-id="drama_liangjian" tvg-name="亮剑" group-title="经典剧轮播",亮剑

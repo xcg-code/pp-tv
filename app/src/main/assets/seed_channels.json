@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-24 20:08 CST",
+  "updated_at": "2026-12-24 20:58 CST",
   "groups": [
     {
       "id": "cctv",
@@ -146,6 +146,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000063.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://104.152.209.49:8181/720p/cctv4k.m3u8",
               "label": "高清 1.9M",
               "headers": {},
@@ -158,13 +165,6 @@
               "headers": {},
               "priority": 47,
               "is_ipv6": false
-            },
-            {
-              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226335/1.m3u8?",
-              "label": "IPv6 高清4",
-              "headers": {},
-              "priority": 46,
-              "is_ipv6": true
             }
           ]
         },
@@ -220,6 +220,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000246.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv5p.m3u8?auth=testpub",
               "label": "高清 1.8M",
               "headers": {},
@@ -231,13 +238,6 @@
               "label": "高清 1.7M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv5hd.m3u8?auth=testpub",
-              "label": "高清 1.5M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             }
           ]
@@ -308,6 +308,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000127.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226946/1.m3u8?",
               "label": "IPv6 高清1",
               "headers": {},
@@ -338,6 +345,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000066.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://206.187.210.30/sf/yt.php?l=1&type=play&id=cctv8k",
               "label": "高清 1.8M",
               "headers": {},
@@ -349,13 +363,6 @@
               "label": "高清 1.5M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv8k.m3u8?auth=testpub",
-              "label": "高清 1.3M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             }
           ]
@@ -382,6 +389,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000128.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv9hd",
               "label": "高清 1.9M",
               "headers": {},
@@ -394,13 +408,6 @@
               "headers": {},
               "priority": 47,
               "is_ipv6": false
-            },
-            {
-              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226944/1.m3u8?",
-              "label": "IPv6 高清4",
-              "headers": {},
-              "priority": 46,
-              "is_ipv6": true
             }
           ]
         },
@@ -460,6 +467,13 @@
               "label": "咪咕极速",
               "headers": {},
               "priority": 85,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000129.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
               "is_ipv6": false
             },
             {
@@ -537,6 +551,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000067.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8",
               "label": "高清 36.5M",
               "headers": {},
@@ -548,13 +569,6 @@
               "label": "高清 18.4M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv13hd",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             }
           ]
@@ -706,6 +720,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000204.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv17hd.m3u8?auth=test20251009",
               "label": "高清 1.9M",
               "headers": {},
@@ -718,13 +739,6 @@
               "headers": {},
               "priority": 48,
               "is_ipv6": false
-            },
-            {
-              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226318/1.m3u8?",
-              "label": "IPv6 高清3",
-              "headers": {},
-              "priority": 47,
-              "is_ipv6": true
             }
           ]
         }
@@ -742,24 +756,17 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8",
-              "label": "高清 43.5M",
+              "url": "http://120.76.248.139/live/bfgd/4200000086.m3u8",
+              "label": "国内高清 1080p",
               "headers": {},
-              "priority": 49,
+              "priority": 90,
               "is_ipv6": false
             },
             {
-              "url": "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8",
-              "label": "高清 24.4M",
+              "url": "http://173.208.212.130:8181/720p/hnwshd.m3u8",
+              "label": "高清备用",
               "headers": {},
-              "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hnwshd",
-              "label": "高清 1.6M",
-              "headers": {},
-              "priority": 47,
+              "priority": 40,
               "is_ipv6": false
             },
             {
@@ -830,6 +837,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000085.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://8.138.7.223/tv/jsws4k.php",
               "label": "高清 12.8M",
               "headers": {
@@ -844,13 +858,6 @@
               "headers": {},
               "priority": 48,
               "is_ipv6": false
-            },
-            {
-              "url": "http://173.208.212.130:8181/1080p/jswshd.m3u8",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 47,
-              "is_ipv6": false
             }
           ]
         },
@@ -861,6 +868,20 @@
           "number": 22,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
+              "label": "官方高速",
+              "headers": {},
+              "priority": 95,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000093.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
             {
               "url": "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
               "label": "高清 55.7M",
@@ -875,13 +896,6 @@
                 "User-Agent": "aliplayer"
               },
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
-              "label": "高清 41.8M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             },
             {
@@ -915,6 +929,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000083.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://192.151.150.154/live/bjwshd.m3u8",
               "label": "高清 1.7M",
               "headers": {},
@@ -926,13 +947,6 @@
               "label": "高清 1.7M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/bjwshd.m3u8?auth=testpub",
-              "label": "高清 1.7M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             }
           ]
@@ -959,6 +973,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000092.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://198.204.228.26/live/gdwshd.m3u8",
               "label": "高清 2.0M",
               "headers": {},
@@ -971,13 +992,6 @@
               "headers": {},
               "priority": 48,
               "is_ipv6": false
-            },
-            {
-              "url": "http://173.208.212.130:8181/1080p/gdws4k.m3u8",
-              "label": "高清 1.2M",
-              "headers": {},
-              "priority": 47,
-              "is_ipv6": false
             }
           ]
         },
@@ -988,6 +1002,13 @@
           "number": 25,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000100.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 90,
+              "is_ipv6": false
+            },
             {
               "url": "http://173.208.212.130:8181/1080p/szwshd.m3u8",
               "label": "高清 2.0M",
@@ -1018,6 +1039,13 @@
           "number": 26,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000096.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 90,
+              "is_ipv6": false
+            },
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=ahwshd",
               "label": "高清 2.1M",
@@ -1056,6 +1084,13 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000099.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 90,
+              "is_ipv6": false
+            },
+            {
               "url": "http://218.13.139.26:9901/tsfile/live/0131_1.m3u8?key=txiptv&playlive=1&authid=0",
               "label": "高清 2.6M",
               "headers": {},
@@ -1078,6 +1113,13 @@
           "number": 28,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000103.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 90,
+              "is_ipv6": false
+            },
             {
               "url": "http://173.208.212.130:8181/720p/scws4k.m3u8",
               "label": "高清 1.4M",
@@ -1123,6 +1165,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000102.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://198.204.228.26/live/hbwshd.m3u8",
               "label": "高清 1.8M",
               "headers": {},
@@ -1135,13 +1184,6 @@
               "headers": {},
               "priority": 48,
               "is_ipv6": false
-            },
-            {
-              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226952/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EREB40lnZnCEwjRy7LZuhIQ%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
-              "label": "IPv6 高清3",
-              "headers": {},
-              "priority": 47,
-              "is_ipv6": true
             }
           ]
         },
@@ -1152,6 +1194,13 @@
           "number": 30,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000084.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 90,
+              "is_ipv6": false
+            },
             {
               "url": "http://222.169.85.8:9901/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0",
               "label": "高清 5.5M",
@@ -1197,6 +1246,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000095.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://36.110.54.118:866/hls/25/index.m3u8",
               "label": "高清 15.3M",
               "headers": {},
@@ -1208,13 +1264,6 @@
               "label": "高清 2.2M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "https://idclive.hljtv.com:4430/live/hljws_own.m3u8",
-              "label": "高清 2.1M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             }
           ]
@@ -1241,6 +1290,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000058.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://198.204.228.26/live/lnwshd.m3u8",
               "label": "高清 1.9M",
               "headers": {},
@@ -1253,13 +1309,6 @@
               "headers": {},
               "priority": 48,
               "is_ipv6": false
-            },
-            {
-              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226966/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E6qJH8Fd-zgCGx3P-Ce86cA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
-              "label": "IPv6 高清3",
-              "headers": {},
-              "priority": 47,
-              "is_ipv6": true
             }
           ]
         },
@@ -1270,6 +1319,13 @@
           "number": 33,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000098.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 90,
+              "is_ipv6": false
+            },
             {
               "url": "http://198.204.228.26/live/jxwshd.m3u8",
               "label": "高清 2.0M",
@@ -1315,6 +1371,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000339.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub",
               "label": "高清 1.8M",
               "headers": {},
@@ -1335,6 +1398,13 @@
               "label": "高清 19.8M",
               "headers": {},
               "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000483.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
               "is_ipv6": false
             },
             {
@@ -1367,6 +1437,13 @@
           "number": 36,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000107.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 90,
+              "is_ipv6": false
+            },
             {
               "url": "http://38.75.136.137:98/gslb/dsdqbv/cqwshd.m3u8?auth=test20251009",
               "label": "高清 2.5M",
@@ -1419,6 +1496,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "https://event.pull.hebtv.com/live/live101.m3u8",
               "label": "高清 69.8M",
               "headers": {},
@@ -1430,13 +1514,6 @@
               "label": "高清 60.4M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/hewshd.m3u8?auth=testpub",
-              "label": "高清 1.6M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             }
           ]
@@ -1463,6 +1540,13 @@
               "is_ipv6": false
             },
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000097.m3u8",
+              "label": "国内高清 1080p",
+              "headers": {},
+              "priority": 80,
+              "is_ipv6": false
+            },
+            {
               "url": "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708844.m3u8",
               "label": "高清 2.4M",
               "headers": {},
@@ -1474,13 +1558,6 @@
               "label": "高清 1.8M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/jlwshd.m3u8?auth=testpub",
-              "label": "高清 1.4M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             }
           ]
