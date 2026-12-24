@@ -90,3 +90,4 @@ git push origin main
 2. **Release 开启 R8 混淆必须保留序列化数据模型与枚举**：`app/proguard-rules.pro` 必须完整 `-keep class com.xcgcode.pptv.data.** { *; }`，否则 `ChannelMode` 枚举被裁剪会导致 JSON 反序列化静默失败。
 3. **无扩展名的 302 跳转直播流必须前置预解析**：Media3 `DefaultMediaSourceFactory` 对无 `.m3u8` 后缀的跳转链接容易误判格式；`TvPlayerController` 已内置 OkHttp 302 前置探测与 `#EXTM3U` 魔数识别，精准指定 `MimeTypes.APPLICATION_M3U8`。
 4. **本地推 GitHub 若 22 端口丢包**：`~/.ssh/config` 的 `github-xcg` 已配置通过 `ssh.github.com:443` + HTTP CONNECT 代理隧道推送。
+5. **纯音频流、Flash 与跨台同广告占位流清洗**：`sources/upstream-sources.json` 维护 `blacklist_patterns` 拉黑 `/audio/` 纯音频伴音、`.swf`、已知咪咕防盗链循环广告野站等；同时 `update_sources.py` 内置**跨频道同流自动封杀**——若 2 个及以上不同频道 302 跳转到了同一个终态 URL，自动判定为停播/插播广告占位片并全库剔除。

@@ -1,5 +1,21 @@
 {
   "description": "上游公开 IPTV 源池与经典剧全集 HLS 轮播接口，GitHub Actions 定时并发拉取并深度校验视频分片。",
+  "blacklist_patterns": [
+    "/audio/",
+    "_audio/",
+    "_audio.",
+    ".swf",
+    "101.35.240.114",
+    "miguvideo.com",
+    "173.208.234.146",
+    "204.12.234.154",
+    "kwimgs.com",
+    "guanggao",
+    "/ad/",
+    "ad_loop",
+    "notice.m3u8",
+    "expired.m3u8"
+  ],
   "feeds": [
     {
       "name": "ccsh-live",

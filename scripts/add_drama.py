@@ -97,7 +97,7 @@ def main() -> None:
     elif args.year:
         chosen = next((h for h in hits if h["year"] == args.year), chosen)
 
-    ok, latency = probe_stream({"url": chosen["sample_url"], "headers": {}}, timeout=5.0)
+    ok, latency, _ = probe_stream({"url": chosen["sample_url"], "headers": {}}, timeout=5.0)
     print(f"\n抽检目标：{chosen['name']} ({chosen['year']}, {chosen['episodes']}集)")
     print(f"切片测活：{'PASS' if ok else 'FAIL'} ({latency:.0f}ms) -> {chosen['sample_url']}")
 

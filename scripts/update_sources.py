@@ -141,19 +141,29 @@ def _first_media_uri_from_m3u8(m3u8_text: str, base_url: str) -> str | None:
     return None
 
 
-def probe_stream(item: dict[str, Any], timeout: float) -> tuple[bool, float]:
+def matches_blacklist(text: str, blacklist: list[str]) -> bool:
+    lower = text.lower()
+    return any(p in lower for p in blacklist)
+
+
+def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | None = None) -> tuple[bool, float, str]:
     """
     深度探测直播流真实可播性：
-    1. 过滤假 200 HTML/JSON 错误页；
-    2. 对 HLS (#EXTM3U) 继续跟踪嵌套 playlist 并实际拉取第一个媒体分片前 16KB 测速，
-       彻底淘汰“m3u8 200 但分片 404/卡死”的假活源；
-    3. 对 FLV/TS 连续流拉取前 16KB 校验有效负载。
+    1. 过滤黑名单（纯音频、Flash、已知循环广告野站）；
+    2. 过滤假 200 HTML/JSON 错误页；
+    3. 对 HLS (#EXTM3U) 继续跟踪嵌套 playlist 并实际拉取第一个媒体分片前 16KB 测速，
+       彻底淘汰“m3u8 200 但分片 404/卡死/纯音频/广告占位”的假活源；
+    4. 返回 (是否可用, 耗时ms, 跳转后去参路径key用于跨台同广告流去重)。
     """
+    bl = [p.lower() for p in (blacklist or [])]
     url = item["url"]
+    if matches_blacklist(url, bl):
+        return False, 99999.0, ""
     if url.startswith("huya://"):
-        return True, 120.0
+        return True, 120.0, url
     if is_ipv6_url(url) and os.getenv("RUNNER_HAS_IPV6", "0") != "1":
-        return True, 350.0
+        parsed = urllib.parse.urlsplit(url)
+        return True, 350.0, f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
 
     headers = {"User-Agent": USER_AGENT}
     headers.update(item.get("headers") or {})
@@ -163,55 +173,66 @@ def probe_stream(item: dict[str, Any], timeout: float) -> tuple[bool, float]:
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
             if getattr(resp, "status", 200) >= 400:
-                return False, 99999.0
+                return False, 99999.0, ""
             final_url = resp.geturl()
+            if matches_blacklist(final_url, bl):
+                return False, 99999.0, ""
             ctype = (resp.headers.get("Content-Type") or "").lower()
+            if "flash" in ctype or "audio/" in ctype:
+                return False, 99999.0, ""
             first_bytes = resp.read(8192)
             if not first_bytes:
-                return False, 99999.0
+                return False, 99999.0, ""
+
+        parsed_final = urllib.parse.urlsplit(final_url)
+        final_key = f"{parsed_final.scheme}://{parsed_final.netloc}{parsed_final.path}"
 
         head_text = first_bytes[:300].decode("utf-8", errors="ignore").lstrip()
         head_lower = head_text.lower()
         if "text/html" in ctype or head_lower.startswith(
             ("<!doctype", "<html", "<head", "<body", '{"code":', '{"error"')
         ):
-            return False, 99999.0
+            return False, 99999.0, ""
 
         # 如果是 HLS playlist，深度探测到真实视频分片（最多嵌套 2 层）
         if head_text.startswith("#EXTM3U") or "mpegurl" in ctype or ".m3u8" in final_url.lower():
             if not head_text.startswith("#EXTM3U"):
-                return False, 99999.0
+                return False, 99999.0, ""
             cur_text = first_bytes.decode("utf-8", errors="ignore")
+            if matches_blacklist(cur_text, bl):
+                return False, 99999.0, ""
             cur_base = final_url
             for _ in range(2):
                 next_uri = _first_media_uri_from_m3u8(cur_text, cur_base)
-                if not next_uri:
-                    return False, 99999.0
+                if not next_uri or matches_blacklist(next_uri, bl):
+                    return False, 99999.0, ""
                 seg_req = urllib.request.Request(next_uri, headers={**headers, "Range": "bytes=0-16383"})
                 with urllib.request.urlopen(seg_req, timeout=timeout, context=SSL_CTX) as seg_resp:
                     if getattr(seg_resp, "status", 200) >= 400:
-                        return False, 99999.0
+                        return False, 99999.0, ""
+                    if matches_blacklist(seg_resp.geturl(), bl):
+                        return False, 99999.0, ""
                     seg_chunk = seg_resp.read(8192)
                     if len(seg_chunk) < 64:
-                        return False, 99999.0
+                        return False, 99999.0, ""
                     seg_head = seg_chunk[:128].decode("utf-8", errors="ignore").lstrip()
                     if seg_head.startswith("#EXTM3U"):
                         cur_text = seg_chunk.decode("utf-8", errors="ignore")
                         cur_base = seg_resp.geturl()
                         continue
                     if seg_head.lower().startswith(("<!doctype", "<html")):
-                        return False, 99999.0
+                        return False, 99999.0, ""
                     break
             elapsed_ms = (time.monotonic() - start) * 1000.0
-            return True, elapsed_ms
+            return True, elapsed_ms, final_key
 
         # 非 HLS（如 FLV / MPEG-TS），校验有足够字节且非纯文本错误
         if len(first_bytes) < 128:
-            return False, 99999.0
+            return False, 99999.0, ""
         elapsed_ms = (time.monotonic() - start) * 1000.0
-        return True, elapsed_ms
+        return True, elapsed_ms, final_key
     except Exception:
-        return False, 99999.0
+        return False, 99999.0, ""
 
 
 def match_channel_id(
@@ -319,7 +340,7 @@ def fetch_vod_virtual_loop(
         sample_indices = sorted({0, len(ordered_eps) // 2})
         all_ok = True
         for s_idx in sample_indices:
-            ok, latency = probe_stream({"url": ordered_eps[s_idx][1], "headers": {}}, timeout=max(timeout, 4.5))
+            ok, latency, _ = probe_stream({"url": ordered_eps[s_idx][1], "headers": {}}, timeout=max(timeout, 4.5))
             if not ok:
                 all_ok = False
                 break
@@ -351,6 +372,7 @@ def main() -> None:
     probe_timeout = float(template.get("probe_timeout_sec", 3.2))
     worker_base = os.getenv("PP_TV_WORKER_URL", "").strip().rstrip("/")
     vod_apis = upstream.get("vod_apis", [])
+    blacklist = [str(p).lower() for p in upstream.get("blacklist_patterns", [])]
 
     # 建立名称映射索引
     alias_to_id: dict[str, str] = {}
@@ -421,18 +443,34 @@ def main() -> None:
         for x in ipv4_items + ipv6_items:
             to_probe.append((ch_id, x))
 
-    print(f"[INFO] deep-probing {len(to_probe)} candidate streams...")
+    print(f"[INFO] deep-probing {len(to_probe)} candidate streams (blacklist={len(blacklist)})...")
     alive_by_id: dict[str, list[dict[str, Any]]] = {}
+    final_key_channels: dict[str, set[str]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=36) as pool:
-        fut_map = {pool.submit(probe_stream, item, probe_timeout): (ch_id, item) for ch_id, item in to_probe}
+        fut_map = {
+            pool.submit(probe_stream, item, probe_timeout, blacklist): (ch_id, item)
+            for ch_id, item in to_probe
+        }
         for fut in concurrent.futures.as_completed(fut_map):
             ch_id, item = fut_map[fut]
-            ok, latency_ms = fut.result()
+            ok, latency_ms, final_key = fut.result()
             if ok:
                 enriched = dict(item)
                 enriched["latency_ms"] = round(latency_ms, 1)
                 enriched["is_ipv6"] = is_ipv6_url(item["url"])
+                enriched["final_key"] = final_key
                 alive_by_id.setdefault(ch_id, []).append(enriched)
+                if final_key:
+                    final_key_channels.setdefault(final_key, set()).add(ch_id)
+
+    # 跨频道同流自动封杀：若不同频道 302 指向同一个终态流地址，判定为统一广告/停播占位视频并全库剔除
+    duplicate_ad_keys = {k for k, chs in final_key_channels.items() if len(chs) >= 2}
+    if duplicate_ad_keys:
+        print(f"[INFO] filtered {len(duplicate_ad_keys)} shared placeholder/ad stream targets: {list(duplicate_ad_keys)[:5]}")
+        for ch_id in list(alive_by_id.keys()):
+            alive_by_id[ch_id] = [
+                x for x in alive_by_id[ch_id] if x.get("final_key") not in duplicate_ad_keys
+            ]
 
     # 组装最终 channels.json 与 live.m3u
     updated_at = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M CST")
