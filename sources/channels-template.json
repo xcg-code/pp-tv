@@ -20,15 +20,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV1",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/608807420",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0001_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/608807420",
+              "label": "咪咕极速"
             },
             {
               "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226016/index.m3u8",
@@ -47,15 +44,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV2",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/631780532",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/631780532",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -70,15 +64,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV3",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/624878271",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/624878271",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -93,15 +84,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV4",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/631780421",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0004_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/631780421",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -116,15 +104,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV5",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/641886683",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0005_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/641886683",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -139,11 +124,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV5p",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/641886773",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/641886773",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -158,15 +144,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV6",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/624878396",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/624878396",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -181,15 +164,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV7",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/673168121",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0007_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/673168121",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -204,15 +184,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV8",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/624878356",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0008_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/624878356",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -227,15 +204,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV9",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/673168140",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/673168140",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -249,15 +223,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV10",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/624878405",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/624878405",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -271,8 +242,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0011_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://hd/667987558",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/667987558",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -286,8 +261,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://hd/673168185",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/673168185",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -302,15 +281,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV13",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/608807423",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0013_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/608807423",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -325,15 +301,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV14",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/624878440",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0014_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/624878440",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -347,15 +320,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV15",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/673168223",
+              "label": "咪咕高清"
             },
             {
-              "url": "http://124.165.251.82:85/tsfile/live/0015_1.m3u8?key=txiptv&playlive=1",
-              "label": "国内高速"
+              "url": "migu://sd/673168223",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -378,11 +348,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=CCTV17",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/673168256",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/673168256",
+              "label": "咪咕极速"
             }
           ]
         }
@@ -405,15 +376,6 @@
           "name": "浙江卫视",
           "aliases": [
             "浙江卫视"
-          ],
-          "extra_live_urls": [
-            {
-              "url": "http://101.35.240.114:88/live.php?id=%E6%B5%99%E6%B1%9F%E5%8D%AB%E8%A7%86",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
-            }
           ]
         },
         {
@@ -424,11 +386,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=%E6%B1%9F%E8%8B%8F%E5%8D%AB%E8%A7%86",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/623899368",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/623899368",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -438,15 +401,6 @@
           "aliases": [
             "东方卫视",
             "上海东方卫视"
-          ],
-          "extra_live_urls": [
-            {
-              "url": "http://101.35.240.114:88/live.php?id=%E4%B8%9C%E6%96%B9%E5%8D%AB%E8%A7%86",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
-            }
           ]
         },
         {
@@ -454,6 +408,16 @@
           "name": "北京卫视",
           "aliases": [
             "北京卫视"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "migu://hd/630287636",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/630287636",
+              "label": "咪咕极速"
+            }
           ]
         },
         {
@@ -464,11 +428,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=%E5%B9%BF%E4%B8%9C%E5%8D%AB%E8%A7%86",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/608831231",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/608831231",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -508,11 +473,12 @@
           ],
           "extra_live_urls": [
             {
-              "url": "http://101.35.240.114:88/live.php?id=%E6%B9%96%E5%8C%97%E5%8D%AB%E8%A7%86",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
+              "url": "migu://hd/947472496",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/947472496",
+              "label": "咪咕极速"
             }
           ]
         },
@@ -528,6 +494,16 @@
           "name": "黑龙江卫视",
           "aliases": [
             "黑龙江卫视"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "migu://hd/738906901",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/738906901",
+              "label": "咪咕极速"
+            }
           ]
         },
         {
@@ -535,6 +511,16 @@
           "name": "辽宁卫视",
           "aliases": [
             "辽宁卫视"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "migu://hd/630291707",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/630291707",
+              "label": "咪咕极速"
+            }
           ]
         },
         {
@@ -542,15 +528,6 @@
           "name": "江西卫视",
           "aliases": [
             "江西卫视"
-          ],
-          "extra_live_urls": [
-            {
-              "url": "http://101.35.240.114:88/live.php?id=%E6%B1%9F%E8%A5%BF%E5%8D%AB%E8%A7%86",
-              "label": "三网极速",
-              "headers": {
-                "User-Agent": "AptvPlayer-UA"
-              }
-            }
           ]
         },
         {
@@ -558,6 +535,16 @@
           "name": "河南卫视",
           "aliases": [
             "河南卫视"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "migu://hd/790187291",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/790187291",
+              "label": "咪咕极速"
+            }
           ]
         },
         {
@@ -580,6 +567,16 @@
           "name": "河北卫视",
           "aliases": [
             "河北卫视"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "migu://hd/962042070",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/962042070",
+              "label": "咪咕极速"
+            }
           ]
         },
         {
@@ -587,6 +584,16 @@
           "name": "吉林卫视",
           "aliases": [
             "吉林卫视"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "migu://hd/947472500",
+              "label": "咪咕高清"
+            },
+            {
+              "url": "migu://sd/947472500",
+              "label": "咪咕极速"
+            }
           ]
         }
       ]

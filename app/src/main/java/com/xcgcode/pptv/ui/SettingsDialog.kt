@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -43,6 +45,8 @@ fun SettingsDialog(
     onRefreshFeed: () -> Unit,
     onCycleAspectMode: () -> Unit,
     onCycleDramaCropLevel: () -> Unit,
+    onToggleDebugMode: () -> Unit,
+    onOpenDebugExport: () -> Unit,
     onCheckUpdate: () -> Unit,
     onSaveCustomSourceUrl: (String) -> Unit,
     onDismiss: () -> Unit
@@ -70,6 +74,7 @@ fun SettingsDialog(
                 .background(Color(0xF5111827))
                 .border(1.dp, Color(0xFF334155), RoundedCornerShape(16.dp))
                 .clickable(enabled = false) {}
+                .verticalScroll(rememberScrollState())
                 .padding(22.dp)
         ) {
             Text(
@@ -109,6 +114,18 @@ fun SettingsDialog(
                 title = "经典剧纯净裁边：${state.dramaCropLevel.label}",
                 subtitle = "点击切换 关闭 / 轻裁 1.08x / 标准 1.13x / 强裁 1.18x",
                 onClick = onCycleDramaCropLevel
+            )
+
+            SettingsActionItem(
+                title = "调试诊断浮窗：${if (state.debugMode) "已开启" else "已关闭"}",
+                subtitle = "左上角实时显示线路域名、缓冲时长、解码器与卡顿次数",
+                onClick = onToggleDebugMode
+            )
+
+            SettingsActionItem(
+                title = "导出 / 复制诊断日志",
+                subtitle = "支持手机一键复制，电视端扫码或局域网网页直接复制",
+                onClick = onOpenDebugExport
             )
 
             SettingsActionItem(

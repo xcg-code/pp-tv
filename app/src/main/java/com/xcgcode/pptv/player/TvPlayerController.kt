@@ -1,8 +1,11 @@
 package com.xcgcode.pptv.player
 
 import android.content.Context
+import android.net.Uri
+import android.os.SystemClock
 import android.util.Base64
 import androidx.annotation.OptIn
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -10,24 +13,39 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.extractor.DefaultExtractorsFactory
+import com.xcgcode.pptv.debug.DebugLogCollector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONObject
+import java.io.IOException
 import java.net.Inet6Address
 import java.net.NetworkInterface
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.random.Random
 
 private data class ResolvedStream(
     val finalUrl: String,
@@ -39,6 +57,7 @@ private data class ResolvedStream(
 class TvPlayerController(
     context: Context,
     private val scope: CoroutineScope,
+    private val debugCollector: DebugLogCollector,
     private val onReady: (width: Int, height: Int) -> Unit,
     private val onBuffering: () -> Unit,
     private val onStreamError: (reason: String) -> Unit,
@@ -49,15 +68,28 @@ class TvPlayerController(
     private var resolveJob: Job? = null
     private var watchdogJob: Job? = null
     private var rebufferStallJob: Job? = null
+    private var bufferMetricsJob: Job? = null
     private var hasRenderedFirstFrame: Boolean = false
+    private var playStartElapsedMs: Long = 0L
+    private var rebufferStartElapsedMs: Long = 0L
+    private var rebufferCountForStream: Int = 0
+    private var droppedFramesForStream: Int = 0
 
     private val defaultUa = "okhttp/3.15"
+    private val miguClientId: String = md5Hex(System.currentTimeMillis().toString())
 
     private val probeClient = OkHttpClient.Builder()
-        .connectTimeout(3200, TimeUnit.MILLISECONDS)
-        .readTimeout(3500, TimeUnit.MILLISECONDS)
+        .connectTimeout(3500, TimeUnit.MILLISECONDS)
+        .readTimeout(4000, TimeUnit.MILLISECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
+        .build()
+
+    private val noRedirectClient = OkHttpClient.Builder()
+        .connectTimeout(3500, TimeUnit.MILLISECONDS)
+        .readTimeout(4000, TimeUnit.MILLISECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     private val playerClient = OkHttpClient.Builder()
@@ -88,9 +120,9 @@ class TvPlayerController(
         .setLoadControl(
             DefaultLoadControl.Builder()
                 .setBufferDurationsMs(
-                    /* minBufferMs = */ 12000,
-                    /* maxBufferMs = */ 30000,
-                    /* bufferForPlaybackMs = */ 1000,
+                    /* minBufferMs = */ 15000,
+                    /* maxBufferMs = */ 35000,
+                    /* bufferForPlaybackMs = */ 1200,
                     /* bufferForPlaybackAfterRebufferMs = */ 2500
                 )
                 .build()
@@ -108,11 +140,25 @@ class TvPlayerController(
                     Player.STATE_BUFFERING -> {
                         onBuffering()
                         if (hasRenderedFirstFrame && exoPlayer.playWhenReady) {
+                            rebufferCountForStream++
+                            rebufferStartElapsedMs = SystemClock.elapsedRealtime()
+                            debugCollector.updateMetrics { it.copy(rebufferCount = rebufferCountForStream) }
+                            debugCollector.log("BUFFER", "中途缓冲第${rebufferCountForStream}次开始")
                             startRebufferStallWatchdog()
                         }
                     }
                     Player.STATE_READY -> {
-                        hasRenderedFirstFrame = true
+                        val now = SystemClock.elapsedRealtime()
+                        if (!hasRenderedFirstFrame) {
+                            hasRenderedFirstFrame = true
+                            val ffMs = (now - playStartElapsedMs).coerceAtLeast(0L)
+                            debugCollector.updateMetrics { it.copy(firstFrameMs = ffMs) }
+                            debugCollector.log("READY", "首帧出画耗时=${ffMs}ms")
+                        } else if (rebufferStartElapsedMs > 0L) {
+                            val dur = (now - rebufferStartElapsedMs).coerceAtLeast(0L)
+                            rebufferStartElapsedMs = 0L
+                            debugCollector.log("BUFFER", "缓冲恢复，耗时=${dur}ms")
+                        }
                         cancelWatchdog()
                         cancelRebufferWatchdog()
                         onReady(lastVideoWidth, lastVideoHeight)
@@ -120,6 +166,7 @@ class TvPlayerController(
                     Player.STATE_ENDED -> {
                         cancelWatchdog()
                         cancelRebufferWatchdog()
+                        debugCollector.log("STATE", "播放结束 STATE_ENDED")
                         onEnded()
                     }
                     Player.STATE_IDLE -> Unit
@@ -129,6 +176,9 @@ class TvPlayerController(
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 lastVideoWidth = videoSize.width
                 lastVideoHeight = videoSize.height
+                if (videoSize.width > 0 && videoSize.height > 0) {
+                    debugCollector.updateMetrics { it.copy(resolution = "${videoSize.width}x${videoSize.height}") }
+                }
                 if (exoPlayer.playbackState == Player.STATE_READY && videoSize.width > 0) {
                     onReady(videoSize.width, videoSize.height)
                 }
@@ -137,9 +187,91 @@ class TvPlayerController(
             override fun onPlayerError(error: PlaybackException) {
                 cancelWatchdog()
                 cancelRebufferWatchdog()
+                val cause = error.cause
+                val extra = if (cause is HttpDataSource.InvalidResponseCodeException) {
+                    "HTTP ${cause.responseCode}"
+                } else {
+                    cause?.javaClass?.simpleName ?: ""
+                }
+                debugCollector.log("ERROR", "ExoPlayer错误: ${error.errorCodeName} $extra ${error.message.orEmpty().take(80)}")
                 onStreamError(error.errorCodeName)
             }
         })
+
+        exoPlayer.addAnalyticsListener(object : AnalyticsListener {
+            override fun onVideoDecoderInitialized(
+                eventTime: AnalyticsListener.EventTime,
+                decoderName: String,
+                initializedTimestampMs: Long,
+                initializationDurationMs: Long
+            ) {
+                debugCollector.updateMetrics { it.copy(decoderName = decoderName) }
+                debugCollector.log("DECODER", "视频解码器: $decoderName (${initializationDurationMs}ms)")
+            }
+
+            override fun onVideoInputFormatChanged(
+                eventTime: AnalyticsListener.EventTime,
+                format: Format,
+                decoderReuseEvaluation: DecoderReuseEvaluation?
+            ) {
+                val codec = format.sampleMimeType.orEmpty().removePrefix("video/")
+                val kbps = if (format.bitrate > 0) format.bitrate / 1000 else 0
+                val res = if (format.width > 0 && format.height > 0) "${format.width}x${format.height}" else ""
+                debugCollector.updateMetrics {
+                    it.copy(
+                        videoCodec = codec,
+                        bitrateKbps = if (kbps > 0) kbps else it.bitrateKbps,
+                        resolution = if (res.isNotBlank()) res else it.resolution
+                    )
+                }
+                debugCollector.log("FORMAT", "codec=$codec ${res} fps=${format.frameRate} bitrate=${kbps}kbps")
+            }
+
+            override fun onDroppedVideoFrames(
+                eventTime: AnalyticsListener.EventTime,
+                droppedFrames: Int,
+                elapsedMs: Long
+            ) {
+                droppedFramesForStream += droppedFrames
+                debugCollector.updateMetrics { it.copy(droppedFrames = droppedFramesForStream) }
+                if (droppedFrames >= 5) {
+                    debugCollector.log("DROP", "丢帧+$droppedFrames (累计=$droppedFramesForStream)")
+                }
+            }
+
+            override fun onLoadError(
+                eventTime: AnalyticsListener.EventTime,
+                loadEventInfo: LoadEventInfo,
+                mediaLoadData: MediaLoadData,
+                error: IOException,
+                wasCanceled: Boolean
+            ) {
+                if (wasCanceled) return
+                val host = runCatching { Uri.parse(loadEventInfo.uri.toString()).host.orEmpty() }.getOrDefault("")
+                val detail = if (error is HttpDataSource.InvalidResponseCodeException) {
+                    "HTTP ${error.responseCode}"
+                } else {
+                    "${error.javaClass.simpleName}: ${error.message.orEmpty().take(60)}"
+                }
+                debugCollector.log("LOAD_ERR", "host=$host $detail")
+            }
+        })
+
+        startBufferMetricsTicker()
+    }
+
+    private fun startBufferMetricsTicker() {
+        bufferMetricsJob?.cancel()
+        bufferMetricsJob = scope.launch {
+            while (isActive) {
+                delay(1000L)
+                val st = exoPlayer.playbackState
+                if (st == Player.STATE_READY || st == Player.STATE_BUFFERING) {
+                    val bufMs = (exoPlayer.bufferedPosition - exoPlayer.currentPosition).coerceAtLeast(0L)
+                    debugCollector.updateMetrics { it.copy(bufferedSec = bufMs / 1000.0) }
+                }
+            }
+        }
     }
 
     /**
@@ -173,22 +305,27 @@ class TvPlayerController(
         url: String,
         headers: Map<String, String> = emptyMap(),
         startPositionMs: Long = 0L,
-        timeoutMs: Long = 4500L
+        timeoutMs: Long = 5500L
     ) {
         val token = playToken.incrementAndGet()
         resolveJob?.cancel()
         cancelWatchdog()
         cancelRebufferWatchdog()
         hasRenderedFirstFrame = false
+        playStartElapsedMs = SystemClock.elapsedRealtime()
+        rebufferStartElapsedMs = 0L
+        rebufferCountForStream = 0
+        droppedFramesForStream = 0
         lastVideoWidth = 0
         lastVideoHeight = 0
         onBuffering()
 
+        val shortUrl = if (url.length > 72) url.take(72) + "..." else url
+        debugCollector.log("PLAY", "开始加载: $shortUrl (timeout=${timeoutMs}ms)")
+
         resolveJob = scope.launch {
             val directMime = inferDirectMimeType(url)
             val resolved = if (directMime != null) {
-                // 标准 .m3u8 / .mpd（含三大运营商官方 IPv6 / PLTV 源）直接交给 ExoPlayer 播放，
-                // 不发多余的前置 Range 预检，避免被运营商 OTT 节点误拒并省去一次 RTT！
                 ResolvedStream(finalUrl = url, mimeType = directMime, headers = headers)
             } else {
                 withContext(Dispatchers.IO) {
@@ -197,9 +334,14 @@ class TvPlayerController(
             }
             if (token != playToken.get()) return@launch
             if (resolved == null) {
+                debugCollector.log("RESOLVE_FAIL", "前置解析失败: $shortUrl")
                 onStreamError("probe_failed")
                 return@launch
             }
+
+            val finalHost = runCatching { Uri.parse(resolved.finalUrl).host.orEmpty() }.getOrDefault("")
+            debugCollector.updateMetrics { it.copy(finalHost = finalHost) }
+            debugCollector.log("RESOLVED", "终态域名=$finalHost mime=${resolved.mimeType ?: "auto"}")
 
             currentHeaders.set(resolved.headers)
             val builder = MediaItem.Builder().setUri(resolved.finalUrl)
@@ -216,6 +358,7 @@ class TvPlayerController(
             watchdogJob = scope.launch {
                 delay(timeoutMs)
                 if (token == playToken.get() && exoPlayer.playbackState != Player.STATE_READY) {
+                    debugCollector.log("TIMEOUT", "首帧超时(${timeoutMs}ms) host=$finalHost")
                     onStreamError("timeout")
                 }
             }
@@ -224,7 +367,7 @@ class TvPlayerController(
 
     private fun inferDirectMimeType(rawUrl: String): String? {
         val lower = rawUrl.lowercase()
-        if (lower.startsWith("huya://")) return null
+        if (lower.startsWith("huya://") || lower.startsWith("migu://")) return null
         return when {
             lower.contains(".m3u8") || lower.contains("/pltv/") -> MimeTypes.APPLICATION_M3U8
             lower.contains(".mpd") -> MimeTypes.APPLICATION_MPD
@@ -233,12 +376,29 @@ class TvPlayerController(
     }
 
     /**
-     * 仅对无扩展名代理地址或 huya:// 做前置 302 解析（不带 Range 头，避免直播节点拒流）。
+     * 对 migu://、huya:// 及无扩展名代理地址做前置解析（绝不缓存过期签名）。
      */
     private fun resolveAndProbeStream(
         rawUrl: String,
         baseHeaders: Map<String, String>
     ): ResolvedStream? {
+        // 1. 咪咕官方 H.264 实时直连协议：migu://hd/<pid> 或 migu://sd/<pid>
+        if (rawUrl.startsWith("migu://")) {
+            val rest = rawUrl.removePrefix("migu://").trim()
+            val (mode, pid) = if (rest.contains("/")) {
+                rest.substringBefore("/") to rest.substringAfter("/")
+            } else {
+                "hd" to rest
+            }
+            val preferHd = !mode.equals("sd", ignoreCase = true)
+            val resolvedUrl = resolveMiguDirectUrl(pid.trim(), preferHd) ?: return null
+            return ResolvedStream(
+                finalUrl = resolvedUrl,
+                mimeType = MimeTypes.APPLICATION_M3U8,
+                headers = baseHeaders
+            )
+        }
+
         val targetUrl: String
         val mergedHeaders = baseHeaders.toMutableMap()
 
@@ -262,7 +422,10 @@ class TvPlayerController(
             }
 
             probeClient.newCall(reqBuilder.build()).execute().use { resp ->
-                if (!resp.isSuccessful) return@runCatching null
+                if (!resp.isSuccessful) {
+                    debugCollector.log("PROBE", "HTTP ${resp.code} on ${resp.request.url.host}")
+                    return@runCatching null
+                }
                 val finalUrl = resp.request.url.toString()
                 val ctype = (resp.header("Content-Type") ?: "").lowercase()
                 val buf = ByteArray(512)
@@ -295,6 +458,133 @@ class TvPlayerController(
                 )
             }
         }.getOrNull()
+    }
+
+    /**
+     * 客户端直接向咪咕官方接口实时签发 H.264 播放地址（零代理、永不过期、纯硬解 H.264、三网直连）。
+     */
+    private fun resolveMiguDirectUrl(pid: String, preferHd: Boolean): String? {
+        if (pid.length < 7) return null
+        val t0 = SystemClock.elapsedRealtime()
+        val signedUrl = if (preferHd) {
+            requestMiguPlayUrl(pid, useHd720p = true) ?: requestMiguPlayUrl(pid, useHd720p = false)
+        } else {
+            requestMiguPlayUrl(pid, useHd720p = false)
+        } ?: return null
+
+        // 跟随一次 302 获取真实 CDN 边缘 m3u8 地址（避开 http://bofang 占位）
+        var current = signedUrl
+        for (hop in 0 until 3) {
+            val req = Request.Builder()
+                .url(current)
+                .header("User-Agent", defaultUa)
+                .build()
+            val redirectResult = runCatching {
+                noRedirectClient.newCall(req).execute().use { resp ->
+                    val loc = resp.header("Location")
+                    if (resp.code in 300..399 && !loc.isNullOrBlank()) {
+                        if (loc.startsWith("http://bofang")) null else loc
+                    } else if (resp.isSuccessful) {
+                        current
+                    } else {
+                        debugCollector.log("MIGU", "CDN 返回 HTTP ${resp.code} pid=$pid")
+                        null
+                    }
+                }
+            }.getOrNull() ?: return null
+
+            if (redirectResult == current) break
+            current = redirectResult
+        }
+
+        val elapsed = SystemClock.elapsedRealtime() - t0
+        val host = runCatching { Uri.parse(current).host.orEmpty() }.getOrDefault("")
+        debugCollector.log("MIGU", "直连成功 pid=$pid mode=${if (preferHd) "HD" else "SD"} ${elapsed}ms -> $host")
+        return current
+    }
+
+    private fun requestMiguPlayUrl(pid: String, useHd720p: Boolean): String? {
+        return runCatching {
+            val ts = System.currentTimeMillis().toString()
+            val apiUrl: String
+            val reqBuilder = Request.Builder().header("User-Agent", defaultUa)
+
+            if (useHd720p) {
+                val appVer = "2600034600"
+                val salt = String.format(Locale.US, "%06d25", Random.nextInt(1_000_000))
+                val md5Part = md5Hex(ts + pid + appVer.substring(0, 8))
+                val sign = md5Hex(md5Part + "2cac4f2c6c3346a5b34e085725ef7e33migu" + salt.substring(0, 4))
+                apiUrl = "https://play.miguvideo.com/playurl/v1/play/playurl" +
+                    "?sign=$sign&rateType=3&contId=$pid&timestamp=$ts&salt=$salt&flvEnable=true"
+                reqBuilder
+                    .url(apiUrl)
+                    .header("AppVersion", appVer)
+                    .header("TerminalId", "android")
+                    .header("X-UP-CLIENT-CHANNEL-ID", "$appVer-99000-201600010010028")
+                    .header("ClientId", miguClientId)
+            } else {
+                val appVer = "26000370"
+                val salt = "1230024"
+                val md5Part = md5Hex(ts + pid + appVer)
+                val sign = md5Hex(md5Part + "3ce941cc3cbc40528bfd1c64f9fdf6c0migu0123")
+                apiUrl = "https://play.miguvideo.com/playurl/v1/play/playurl" +
+                    "?sign=$sign&rateType=2&contId=$pid&timestamp=$ts&salt=$salt&flvEnable=true"
+                reqBuilder
+                    .url(apiUrl)
+                    .header("AppVersion", "2600037000")
+                    .header("TerminalId", "android")
+                    .header("X-UP-CLIENT-CHANNEL-ID", "2600037000-99000-200300220100002")
+            }
+
+            probeClient.newCall(reqBuilder.build()).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    debugCollector.log("MIGU", "API HTTP ${resp.code} pid=$pid hd=$useHd720p")
+                    return@runCatching null
+                }
+                val bodyStr = resp.body?.string().orEmpty()
+                val root = JSONObject(bodyStr)
+                val body = root.optJSONObject("body")
+                val rawUrl = body?.optJSONObject("urlInfo")?.optString("url").orEmpty()
+                if (rawUrl.isBlank() || !rawUrl.contains("&puData=")) {
+                    val rid = root.optString("rid", "")
+                    debugCollector.log("MIGU", "无播放地址 pid=$pid hd=$useHd720p rid=$rid")
+                    return@runCatching null
+                }
+                val contId = body?.optJSONObject("content")?.optString("contId")
+                    ?.takeIf { it.length >= 7 } ?: pid
+                buildMiguDdCalcuUrl(rawUrl, contId, dateDigitIndex = if (useHd720p) 2 else 0)
+            }
+        }.getOrNull()
+    }
+
+    private fun buildMiguDdCalcuUrl(rawUrl: String, programId: String, dateDigitIndex: Int): String? {
+        val puData = rawUrl.substringAfter("&puData=", "").substringBefore("&")
+        if (puData.length < 10 || programId.length < 7) return null
+        val keys = "cdabyzwxkl"
+        val dateStr = SimpleDateFormat("yyyyMMdd", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Shanghai")
+        }.format(Date())
+        val dateDigit = dateStr.getOrNull(dateDigitIndex)?.digitToIntOrNull() ?: return null
+        val pidDigit = programId.getOrNull(6)?.digitToIntOrNull() ?: return null
+
+        val sb = StringBuilder(puData.length + 8)
+        val half = puData.length / 2
+        for (i in 0 until half) {
+            sb.append(puData[puData.length - i - 1])
+            sb.append(puData[i])
+            when (i) {
+                1 -> sb.append('v')
+                2 -> sb.append(keys[dateDigit])
+                3 -> sb.append(keys[pidDigit])
+                4 -> sb.append('a')
+            }
+        }
+        return "$rawUrl&ddCalcu=$sb&sv=10004&ct=android"
+    }
+
+    private fun md5Hex(input: String): String {
+        val digest = MessageDigest.getInstance("MD5").digest(input.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }
     }
 
     private fun resolveHuyaDirectUrl(roomId: String): String? {
@@ -331,6 +621,7 @@ class TvPlayerController(
     fun release() {
         playToken.incrementAndGet()
         resolveJob?.cancel()
+        bufferMetricsJob?.cancel()
         cancelWatchdog()
         cancelRebufferWatchdog()
         exoPlayer.release()
@@ -340,12 +631,12 @@ class TvPlayerController(
         if (rebufferStallJob?.isActive == true) return
         val token = playToken.get()
         rebufferStallJob = scope.launch {
-            // 播放中途若连续缓冲卡死超过 6.5 秒，自动静默触发切换下一条备用线路
             delay(6500L)
             if (token == playToken.get() &&
                 exoPlayer.playbackState == Player.STATE_BUFFERING &&
                 exoPlayer.playWhenReady
             ) {
+                debugCollector.log("STALL", "中途持续缓冲超6.5s，自动切换备用线路")
                 onStreamError("rebuffer_stall")
             }
         }

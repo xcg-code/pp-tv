@@ -39,19 +39,5 @@ object DefaultSeedConfig {
         }
     }
 
-    val epgUrls: List<String> by lazy {
-        buildList {
-            val worker = BuildConfig.WORKER_BASE_URL.trim().trimEnd('/')
-            if (worker.isNotBlank()) {
-                add("$worker/epg.json")
-            }
-            val repo = BuildConfig.GITHUB_REPO
-            val rawEpg = "https://raw.githubusercontent.com/$repo/main/sources/dist/epg.json"
-            add("https://ghproxy.net/$rawEpg")
-            add("https://gh-proxy.com/$rawEpg")
-            add(rawEpg)
-        }
-    }
-
     fun fallbackSeedFeed(): ChannelFeed = ChannelFeed()
 }

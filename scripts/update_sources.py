@@ -174,6 +174,9 @@ def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | No
     url = item["url"]
     if matches_blacklist(url, bl):
         return False, 0.0, ""
+    if url.startswith("migu://"):
+        # 客户端直接向咪咕官方接口实时签发 H.264 直连流（无过期代理、三网互通）
+        return True, (6500.0 if "/hd/" in url else 5800.0), url
     if url.startswith("huya://"):
         return True, 1200.0, url
     if is_ipv6_url(url) and os.getenv("RUNNER_HAS_IPV6", "0") != "1":
@@ -587,7 +590,9 @@ def main() -> None:
                     selected.extend(leftover[: remaining - len(selected)])
 
                 for idx, item in enumerate(selected, start=1):
-                    if item["is_ipv6"]:
+                    if item["url"].startswith("migu://"):
+                        label = item.get("tag") or ("咪咕高清" if "/hd/" in item["url"] else "咪咕极速")
+                    elif item["is_ipv6"]:
                         label = f"IPv6 高清{idx}"
                     else:
                         mbps = item["speed_kbps"] * 8.0 / 1024.0

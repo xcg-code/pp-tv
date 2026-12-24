@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 
 @Composable
 fun PlayerOsdOverlay(
@@ -40,6 +41,59 @@ fun PlayerOsdOverlay(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
+        // 左上角调试诊断实时监控条（仅在设置中开启「调试诊断模式」后显示）
+        AnimatedVisibility(
+            visible = state.debugMode && !state.showSplash && !state.showDrawer,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 18.dp, start = 20.dp)
+        ) {
+            val m = state.debugMetrics
+            val bufText = String.format(Locale.US, "%.1fs", m.bufferedSec)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xB8090D16))
+                    .border(1.dp, Color(0x6638BDF8), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = "DEBUG · ${state.networkBadge} · ${m.sourceLabel.ifBlank { "-" }}",
+                    color = Color(0xFF38BDF8),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "域名: ${m.finalHost.ifBlank { "-" }}  |  首帧: ${m.firstFrameMs}ms  |  缓冲: $bufText",
+                    color = Color(0xFFE2E8F0),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "编码: ${m.videoCodec.ifBlank { "-" }} ${m.resolution.ifBlank { "-" }}  |  卡顿: ${m.rebufferCount}次  |  丢帧: ${m.droppedFrames}",
+                    color = Color(0xFFCBD5E1),
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (m.lastEvent.isNotBlank()) {
+                    Text(
+                        text = m.lastEvent,
+                        color = Color(0xFFFDE68A),
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
         // 顶部简洁提示 Toast
         AnimatedVisibility(
             visible = state.toastMessage != null,
@@ -194,29 +248,6 @@ fun PlayerOsdOverlay(
                             }
 
                             Spacer(modifier = Modifier.height(6.dp))
-
-                            if (!isVirtualLoop && (state.currentProgramTitle.isNotBlank() || state.nextProgramTitle.isNotBlank())) {
-                                val epgLine = buildString {
-                                    if (state.currentProgramTitle.isNotBlank()) {
-                                        append("正在播放：")
-                                        append(state.currentProgramTitle)
-                                    }
-                                    if (state.nextProgramTitle.isNotBlank()) {
-                                        if (isNotEmpty()) append("   ·   ")
-                                        append("稍后：")
-                                        append(state.nextProgramTitle)
-                                    }
-                                }
-                                Text(
-                                    text = epgLine,
-                                    color = Color(0xFFFDE6C4),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                            }
 
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),

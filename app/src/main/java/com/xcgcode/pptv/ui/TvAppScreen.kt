@@ -44,8 +44,8 @@ fun TvAppScreen(
     val rootFocusRequester = remember { FocusRequester() }
     var lastBackPressMs by remember { mutableLongStateOf(0L) }
 
-    LaunchedEffect(state.showDrawer, state.showSettings, state.availableUpdate) {
-        if (!state.showDrawer && !state.showSettings && state.availableUpdate == null) {
+    LaunchedEffect(state.showDrawer, state.showSettings, state.showDebugExport, state.availableUpdate) {
+        if (!state.showDrawer && !state.showSettings && !state.showDebugExport && state.availableUpdate == null) {
             runCatching { rootFocusRequester.requestFocus() }
         }
     }
@@ -71,6 +71,10 @@ fun TvAppScreen(
                     return@onPreviewKeyEvent when {
                         state.availableUpdate != null && !state.updateDownloading -> {
                             viewModel.dismissUpdate()
+                            true
+                        }
+                        state.showDebugExport -> {
+                            viewModel.closeDebugExport()
                             true
                         }
                         state.showSettings -> {
@@ -99,7 +103,7 @@ fun TvAppScreen(
                 }
 
                 // 弹窗打开时交由弹窗内部组件处理方向键
-                if (state.showDrawer || state.showSettings || state.availableUpdate != null) {
+                if (state.showDrawer || state.showSettings || state.showDebugExport || state.availableUpdate != null) {
                     if (keyCode == AndroidKeyEvent.KEYCODE_MENU) {
                         viewModel.openSettings()
                         return@onPreviewKeyEvent true
@@ -223,9 +227,21 @@ fun TvAppScreen(
                 onRefreshFeed = { viewModel.refreshRemoteFeed() },
                 onCycleAspectMode = { viewModel.cycleAspectMode() },
                 onCycleDramaCropLevel = { viewModel.cycleDramaCropLevel() },
+                onToggleDebugMode = { viewModel.toggleDebugMode() },
+                onOpenDebugExport = { viewModel.openDebugExport() },
                 onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) },
                 onSaveCustomSourceUrl = { url -> viewModel.saveCustomSourceUrl(url) },
                 onDismiss = { viewModel.closeSettings() }
+            )
+        }
+
+        // 诊断日志导出弹窗（含二维码 + 局域网地址 + 剪贴板一键复制）
+        if (state.showDebugExport) {
+            DebugExportDialog(
+                lanUrl = state.debugLanUrl,
+                onCopyToClipboard = { viewModel.copyDebugLogsToClipboard() },
+                onClearLogs = { viewModel.clearDebugLogs() },
+                onDismiss = { viewModel.closeDebugExport() }
             )
         }
 

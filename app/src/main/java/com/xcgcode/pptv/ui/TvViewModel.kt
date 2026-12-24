@@ -1,6 +1,9 @@
 package com.xcgcode.pptv.ui
 
 import android.app.Application
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.xcgcode.pptv.data.AppVersionInfo
@@ -12,11 +15,11 @@ import com.xcgcode.pptv.data.ChannelMode
 import com.xcgcode.pptv.data.ChannelRepository
 import com.xcgcode.pptv.data.DefaultSeedConfig
 import com.xcgcode.pptv.data.DramaCropLevel
-import com.xcgcode.pptv.data.EpgFeed
-import com.xcgcode.pptv.data.EpgProgram
-import com.xcgcode.pptv.data.EpgRepository
 import com.xcgcode.pptv.data.PreferencesStore
 import com.xcgcode.pptv.data.StreamSource
+import com.xcgcode.pptv.debug.DebugLanServer
+import com.xcgcode.pptv.debug.DebugLiveMetrics
+import com.xcgcode.pptv.debug.DebugLogCollector
 import com.xcgcode.pptv.player.TvPlayerController
 import com.xcgcode.pptv.player.VirtualLoopEngine
 import com.xcgcode.pptv.updater.AppUpdater
@@ -38,9 +41,6 @@ data class TvUiState(
     val currentSourceTotal: Int = 0,
     val currentSourceLabel: String = "",
     val currentEpisodeTitle: String = "",
-    val currentProgramTitle: String = "",
-    val nextProgramTitle: String = "",
-    val epgNowMap: Map<String, String> = emptyMap(),
     val digitInput: String = "",
     val digitMatchedName: String = "",
     val showLoadingSpinner: Boolean = false,
@@ -48,6 +48,10 @@ data class TvUiState(
     val videoResolution: String = "",
     val networkBadge: String = "IPv4",
     val dramaCropLevel: DramaCropLevel = DramaCropLevel.STANDARD,
+    val debugMode: Boolean = false,
+    val showDebugExport: Boolean = false,
+    val debugLanUrl: String? = null,
+    val debugMetrics: DebugLiveMetrics = DebugLiveMetrics(),
     val toastMessage: String? = null,
     val showDrawer: Boolean = false,
     val showOsd: Boolean = true,
@@ -65,14 +69,13 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     private val preferencesStore = PreferencesStore(application)
     private val repository = ChannelRepository(application, preferencesStore)
-    private val epgRepository = EpgRepository(application)
     private val appUpdater = AppUpdater(application)
+    private val debugCollector = DebugLogCollector()
 
     private val _uiState = MutableStateFlow(TvUiState())
     val uiState: StateFlow<TvUiState> = _uiState.asStateFlow()
 
     private var rawFeed: ChannelFeed = ChannelFeed()
-    private var epgChannels: Map<String, List<EpgProgram>> = emptyMap()
     private var orderedSourcesForCurrentChannel: List<StreamSource> = emptyList()
     private var currentVirtualEpisodeIndex: Int = 0
     private var triedFallbackLiveForVirtualLoop: Boolean = false
@@ -85,9 +88,15 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private var playDebounceJob: Job? = null
     private var digitCommitJob: Job? = null
 
+    private val debugLanServer = DebugLanServer(
+        scope = viewModelScope,
+        reportProvider = { buildDiagnosticReport() }
+    )
+
     val playerController: TvPlayerController = TvPlayerController(
         context = application,
         scope = viewModelScope,
+        debugCollector = debugCollector,
         onReady = { width, height ->
             consecutiveFailures = 0
             cancelLoadingSpinner()
@@ -111,8 +120,8 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         onBuffering = {
             scheduleLoadingSpinner()
         },
-        onStreamError = { _ ->
-            // 100% 静默切下一条线路，绝不在页面上弹出技术错误码
+        onStreamError = { reason ->
+            debugCollector.log("FAILOVER", "触发静默切线 reason=$reason")
             handlePlaybackFailureSilently()
         },
         onEnded = {
@@ -123,9 +132,8 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     init {
         refreshNetworkStatus()
         observePreferences()
+        observeDebugMetrics()
         bootstrapFeed()
-        bootstrapEpg()
-        startEpgTicker()
         checkUpdateSilently()
     }
 
@@ -143,12 +151,24 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             null -> "IPv4"
             else -> "IPv6"
         }
+        val changed = _uiState.value.networkBadge != badge
         _uiState.update { it.copy(networkBadge = badge) }
+        if (changed) {
+            debugCollector.log("NET", "网络状态=$badge ipv6Prefix=${prefix ?: "none"}")
+        }
     }
 
     fun dismissSplash() {
         _uiState.update { it.copy(showSplash = false) }
         scheduleOsdHide()
+    }
+
+    private fun observeDebugMetrics() {
+        viewModelScope.launch {
+            debugCollector.metrics.collect { m ->
+                _uiState.update { it.copy(debugMetrics = m) }
+            }
+        }
     }
 
     private fun observePreferences() {
@@ -173,89 +193,43 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(customSourceUrl = url) }
             }
         }
+        viewModelScope.launch {
+            preferencesStore.debugModeFlow.collect { enabled ->
+                _uiState.update { it.copy(debugMode = enabled) }
+            }
+        }
     }
 
     private fun bootstrapFeed() {
         viewModelScope.launch {
-            // 1. 优先读本地缓存，没有缓存则立即读取 APK 内置全量源（0 延迟开箱即用，绝不空屏）
-            val local = repository.loadCachedFeed() ?: repository.loadBundledSeedFeed()
+            val local = repository.loadBestLocalFeed()
             if (local != null) {
+                debugCollector.log("FEED", "本地加载: ${local.sourceUrl} updatedAt=${local.feed.updatedAt}")
                 applyFeed(local.feed, local.sourceUrl, autoStart = true)
             }
 
-            // 2. 后台静默拉取云端最新实时源，平滑更新频道线路
             val remote = repository.fetchRemoteFeed(forceBustCache = false)
             if (remote != null) {
+                debugCollector.log("FEED", "云端同步: ${remote.sourceUrl} updatedAt=${remote.feed.updatedAt}")
                 applyFeed(remote.feed, remote.sourceUrl, autoStart = local == null)
+            } else {
+                debugCollector.log("FEED", "云端同步跳过/暂不可达，沿用本地源")
             }
-        }
-    }
-
-    private fun bootstrapEpg() {
-        viewModelScope.launch {
-            val local = epgRepository.loadLocalEpg()
-            if (local != null) {
-                applyEpg(local)
-            }
-            val remote = epgRepository.fetchRemoteEpg(forceBustCache = false)
-            if (remote != null) {
-                applyEpg(remote)
-            }
-        }
-    }
-
-    private fun startEpgTicker() {
-        viewModelScope.launch {
-            while (true) {
-                delay(60_000L)
-                refreshEpgDisplay()
-            }
-        }
-    }
-
-    private fun applyEpg(feed: EpgFeed) {
-        epgChannels = feed.channels
-        refreshEpgDisplay()
-    }
-
-    private fun refreshEpgDisplay() {
-        if (epgChannels.isEmpty()) return
-        val nowSec = System.currentTimeMillis() / 1000L
-        val nowMap = buildMap {
-            for ((cid, progs) in epgChannels) {
-                val cur = EpgRepository.findNowNext(progs, nowSec).current
-                if (cur != null) put(cid, cur.t)
-            }
-        }
-        val curCh = _uiState.value.currentChannel
-        val nowNext = if (curCh != null && curCh.mode == ChannelMode.LIVE) {
-            EpgRepository.findNowNext(epgChannels[curCh.id], nowSec)
-        } else {
-            null
-        }
-        _uiState.update {
-            it.copy(
-                epgNowMap = nowMap,
-                currentProgramTitle = nowNext?.current?.t.orEmpty(),
-                nextProgramTitle = nowNext?.next?.t.orEmpty()
-            )
         }
     }
 
     fun refreshRemoteFeed() {
         viewModelScope.launch {
-            showToast("正在同步最新频道源与节目单...")
+            showToast("正在同步最新频道源...")
             refreshNetworkStatus()
             preferencesStore.clearPreferredSources()
             val remote = repository.fetchRemoteFeed(forceBustCache = true)
-            val remoteEpg = epgRepository.fetchRemoteEpg(forceBustCache = true)
-            if (remoteEpg != null) {
-                applyEpg(remoteEpg)
-            }
             if (remote != null) {
+                debugCollector.log("FEED", "手动刷新成功: ${remote.sourceUrl} updatedAt=${remote.feed.updatedAt}")
                 applyFeed(remote.feed, remote.sourceUrl, autoStart = _uiState.value.currentChannel == null)
-                showToast("频道源与节目单已更新")
+                showToast("频道源已更新")
             } else {
+                debugCollector.log("FEED", "手动刷新失败")
                 showToast("暂无法连接更新服务，请稍后再试")
             }
         }
@@ -310,7 +284,6 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private fun isCrossCarrierIpv6(url: String): Boolean {
         val prefix = deviceIpv6Prefix ?: return true
         val lower = url.lowercase()
-        // 联通(2408:) / 电信(240e:) 跨网连中国移动专网(2409:)会被限死成几帧，必须避开
         if (lower.contains("://[2409:") && prefix != "2409:") return true
         if (lower.contains("://[2408:") && prefix != "2408:") return true
         if (lower.contains("://[240e:") && prefix != "240e:") return true
@@ -325,11 +298,11 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val sameCarrierV6 = raw.filter { it.isIpv6 && !isCrossCarrierIpv6(it.url) }
         val crossCarrierV6 = raw.filter { it.isIpv6 && isCrossCarrierIpv6(it.url) }
 
-        // 运营商感知智能排序：
-        // 1. 优先三网高速实测 IPv4 与同运营商 IPv6；
-        // 2. 跨运营商专网 IPv6（如联通连移动 2409:）绝不优先，仅在无其他线路时做最后兜底。
         val ordered = if (deviceIpv6Prefix == "2409:" && sameCarrierV6.isNotEmpty()) {
-            sameCarrierV6 + v4
+            // 移动 IPv6 环境下优先本地移动 IPv6 + 咪咕直连
+            val miguFirst = v4.filter { it.url.startsWith("migu://") }
+            val otherV4 = v4.filter { !it.url.startsWith("migu://") }
+            miguFirst + sameCarrierV6 + otherV4
         } else {
             val primary = v4 + sameCarrierV6
             if (primary.isNotEmpty()) primary else crossCarrierV6
@@ -355,12 +328,6 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             }?.id.orEmpty()
         }
 
-        // 立即更新 OSD（含当前 EPG 节目信息），让连续上下翻台零卡顿
-        val nowNext = if (channel.mode == ChannelMode.LIVE) {
-            EpgRepository.findNowNext(epgChannels[channel.id])
-        } else {
-            null
-        }
         _uiState.update {
             it.copy(
                 currentChannel = channel,
@@ -369,8 +336,6 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                 currentSourceTotal = channel.sources.size,
                 currentSourceLabel = channel.sources.firstOrNull()?.label.orEmpty(),
                 currentEpisodeTitle = "",
-                currentProgramTitle = nowNext?.current?.t.orEmpty(),
-                nextProgramTitle = nowNext?.next?.t.orEmpty(),
                 playbackUnavailableHint = null,
                 videoResolution = "",
                 showDrawer = false,
@@ -382,13 +347,18 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         playDebounceJob = viewModelScope.launch {
             if (debounceMs > 0L) delay(debounceMs)
 
-            // 每次切台动态刷新网络与运营商状态，按“当前运营商 + 频道”独立读取最优记忆源
             refreshNetworkStatus()
 
             consecutiveFailures = 0
             triedFallbackLiveForVirtualLoop = false
             val preferredUrl = preferencesStore.getPreferredSourceUrl(preferredSourceKey(channel.id))
             orderedSourcesForCurrentChannel = buildOrderedSources(channel, preferredUrl)
+
+            val summary = orderedSourcesForCurrentChannel.take(4).joinToString(" | ") { "${it.label}(${it.url.take(36)})" }
+            debugCollector.log(
+                "CHANNEL",
+                "切台 ${channel.name}(${channel.id}) net=${_uiState.value.networkBadge} pref=${preferredUrl != null} lines=[$summary]"
+            )
 
             preferencesStore.saveLastPlayed(channel.id, resolvedGroupId)
             startCurrentChannelPlayback(channel, 0)
@@ -400,6 +370,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             val pos = VirtualLoopEngine.resolveCurrentPosition(channel.virtualLoop)
             if (pos != null) {
                 currentVirtualEpisodeIndex = pos.episodeIndex
+                debugCollector.resetForNewStream(channel.name, "24h轮播 · ${pos.episode.title}")
                 _uiState.update {
                     it.copy(
                         currentEpisodeTitle = pos.episode.title,
@@ -412,7 +383,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                     url = pos.episode.url,
                     headers = pos.episode.headers,
                     startPositionMs = pos.positionMs,
-                    timeoutMs = 5500L
+                    timeoutMs = 6000L
                 )
                 return
             }
@@ -431,6 +402,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
+        debugCollector.resetForNewStream(channel.name, "${source.label} (${sourceIndex + 1}/${sources.size})")
         _uiState.update {
             it.copy(
                 currentSourceIndex = sourceIndex,
@@ -443,7 +415,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             url = source.url,
             headers = source.headers,
             startPositionMs = 0L,
-            timeoutMs = 4500L
+            timeoutMs = 5500L
         )
     }
 
@@ -451,15 +423,15 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val channel = state.currentChannel ?: return
 
-        // 1. 经典剧伪轮播模式：先尝试切下一集，再静默降级到备用直播源
         if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
             if (consecutiveFailures < 2) {
                 val next = VirtualLoopEngine.nextEpisode(channel.virtualLoop, currentVirtualEpisodeIndex)
                 if (next != null) {
                     consecutiveFailures++
                     currentVirtualEpisodeIndex = next.episodeIndex
+                    debugCollector.resetForNewStream(channel.name, "24h轮播 · ${next.episode.title}")
                     _uiState.update { it.copy(currentEpisodeTitle = next.episode.title) }
-                    playerController.playStream(next.episode.url, next.episode.headers, 0L, 5500L)
+                    playerController.playStream(next.episode.url, next.episode.headers, 0L, 6000L)
                     return
                 }
             }
@@ -471,13 +443,13 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-        // 2. 普通直播多线路：完全静默依次尝试下一条线路，绝不弹窗报技术错
         val sources = orderedSourcesForCurrentChannel
         val totalSources = sources.size
         if (totalSources > 1 && consecutiveFailures < totalSources - 1) {
             consecutiveFailures++
             val nextIndex = (state.currentSourceIndex + 1) % totalSources
             val nextSource = sources[nextIndex]
+            debugCollector.resetForNewStream(channel.name, "${nextSource.label} (${nextIndex + 1}/$totalSources)")
             _uiState.update {
                 it.copy(
                     currentSourceIndex = nextIndex,
@@ -486,9 +458,10 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                     playbackUnavailableHint = null
                 )
             }
-            playerController.playStream(nextSource.url, nextSource.headers, 0L, 4500L)
+            playerController.playStream(nextSource.url, nextSource.headers, 0L, 5500L)
         } else {
             cancelLoadingSpinner()
+            debugCollector.log("FAILOVER", "频道 ${channel.name} 全部线路均失败")
             _uiState.update {
                 it.copy(
                     showLoadingSpinner = false,
@@ -504,13 +477,14 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             val next = VirtualLoopEngine.nextEpisode(channel.virtualLoop, currentVirtualEpisodeIndex)
             if (next != null) {
                 currentVirtualEpisodeIndex = next.episodeIndex
+                debugCollector.resetForNewStream(channel.name, "24h轮播 · ${next.episode.title}")
                 _uiState.update {
                     it.copy(
                         currentEpisodeTitle = next.episode.title,
                         showOsd = true
                     )
                 }
-                playerController.playStream(next.episode.url, next.episode.headers, 0L, 5500L)
+                playerController.playStream(next.episode.url, next.episode.headers, 0L, 6000L)
                 scheduleOsdHide()
             }
         } else {
@@ -535,7 +509,6 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
         val channel = state.currentChannel ?: return
 
-        // 经典剧轮播支持左右键切换上下集
         if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
             val eps = channel.virtualLoop.episodes
             if (eps.isNotEmpty()) {
@@ -543,6 +516,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                 val nextIdx = ((currentVirtualEpisodeIndex + delta) % eps.size + eps.size) % eps.size
                 val targetEp = eps[nextIdx]
                 currentVirtualEpisodeIndex = nextIdx
+                debugCollector.resetForNewStream(channel.name, "24h轮播 · ${targetEp.title}")
                 _uiState.update {
                     it.copy(
                         currentEpisodeTitle = targetEp.title,
@@ -550,7 +524,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                         showOsd = true
                     )
                 }
-                playerController.playStream(targetEp.url, targetEp.headers, 0L, 5500L)
+                playerController.playStream(targetEp.url, targetEp.headers, 0L, 6000L)
                 scheduleOsdHide()
                 return
             }
@@ -560,6 +534,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         if (sources.isEmpty()) return
         consecutiveFailures = 0
         val nextIdx = ((state.currentSourceIndex + delta) % sources.size + sources.size) % sources.size
+        debugCollector.log("USER", "手动切换线路 -> ${nextIdx + 1}/${sources.size} (${sources[nextIdx].label})")
         _uiState.update { it.copy(showOsd = true, playbackUnavailableHint = null) }
         startCurrentChannelPlayback(channel, nextIdx)
         scheduleOsdHide()
@@ -577,7 +552,6 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openDrawer() {
-        refreshEpgDisplay()
         _uiState.update { it.copy(showDrawer = true, showSettings = false) }
     }
 
@@ -591,6 +565,58 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeSettings() {
         _uiState.update { it.copy(showSettings = false) }
+    }
+
+    fun toggleDebugMode() {
+        val next = !_uiState.value.debugMode
+        viewModelScope.launch {
+            preferencesStore.setDebugMode(next)
+            debugCollector.log("DEBUG", "调试诊断浮窗=${if (next) "开启" else "关闭"}")
+            showToast(if (next) "已开启调试诊断浮窗" else "已关闭调试诊断浮窗")
+        }
+    }
+
+    fun openDebugExport() {
+        val lanUrl = debugLanServer.start()
+        _uiState.update {
+            it.copy(
+                showSettings = false,
+                showDrawer = false,
+                showDebugExport = true,
+                debugLanUrl = lanUrl
+            )
+        }
+    }
+
+    fun closeDebugExport() {
+        debugLanServer.stop()
+        _uiState.update { it.copy(showDebugExport = false, debugLanUrl = null) }
+    }
+
+    fun copyDebugLogsToClipboard() {
+        val report = buildDiagnosticReport()
+        val cm = getApplication<Application>().getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("pp-tv-debug-log", report))
+            showToast("诊断日志已复制到剪贴板")
+        } else {
+            showToast("当前设备不支持剪贴板，请扫码打开局域网地址复制")
+        }
+    }
+
+    fun clearDebugLogs() {
+        debugCollector.clear()
+        showToast("已清空历史诊断日志")
+    }
+
+    private fun buildDiagnosticReport(): String {
+        val st = _uiState.value
+        return debugCollector.buildReport(
+            networkBadge = st.networkBadge,
+            ipv6Prefix = deviceIpv6Prefix,
+            feedUpdatedAt = st.feedUpdatedAt,
+            feedSource = st.feedSourceLabel
+        )
     }
 
     fun cycleAspectMode() {
@@ -737,6 +763,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        debugLanServer.stop()
         playerController.release()
     }
 }

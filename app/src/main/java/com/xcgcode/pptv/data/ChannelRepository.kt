@@ -28,6 +28,18 @@ class ChannelRepository(
     private val cacheFile: File
         get() = File(context.filesDir, "cached_channels_feed.raw")
 
+    /**
+     * 对比本地缓存与 APK 内置种子源的 updatedAt，自动选用更新的一份。
+     * 避免 OTA 升级新版本后仍沿用旧版磁盘缓存源。
+     */
+    suspend fun loadBestLocalFeed(): FeedLoadResult? {
+        val cached = loadCachedFeed()
+        val bundled = loadBundledSeedFeed()
+        if (cached == null) return bundled
+        if (bundled == null) return cached
+        return if (bundled.feed.updatedAt > cached.feed.updatedAt) bundled else cached
+    }
+
     suspend fun loadCachedFeed(): FeedLoadResult? = withContext(Dispatchers.IO) {
         if (!cacheFile.exists()) return@withContext null
         val text = runCatching { cacheFile.readText() }.getOrNull().orEmpty()

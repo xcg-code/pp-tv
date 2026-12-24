@@ -91,22 +91,3 @@ enum class DramaCropLevel(val label: String, val scale: Float) {
     STANDARD("标准 1.13x", 1.13f),
     STRONG("强裁 1.18x", 1.18f)
 }
-
-@Serializable
-data class EpgFeed(
-    @SerialName("updated_at")
-    val updatedAt: String = "",
-    val channels: Map<String, List<EpgProgram>> = emptyMap()
-)
-
-@Serializable
-data class EpgProgram(
-    val s: Long,
-    val e: Long,
-    val t: String
-)
-
-data class EpgNowNext(
-    val current: EpgProgram? = null,
-    val next: EpgProgram? = null
-)

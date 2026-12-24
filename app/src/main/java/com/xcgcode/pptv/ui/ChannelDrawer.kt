@@ -300,11 +300,10 @@ fun ChannelDrawer(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    val epgNow = state.epgNowMap[channel.id].orEmpty()
-                                    val lineInfo = when {
-                                        channel.virtualLoop != null -> "24h经典轮播"
-                                        epgNow.isNotBlank() -> epgNow
-                                        else -> "${channel.sources.size} 条线路"
+                                    val lineInfo = if (channel.virtualLoop != null) {
+                                        "24h经典轮播"
+                                    } else {
+                                        "${channel.sources.size} 条线路"
                                     }
                                     Text(
                                         text = if (isPlaying) "正在播放 · $lineInfo" else lineInfo,

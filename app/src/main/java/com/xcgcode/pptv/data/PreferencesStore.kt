@@ -27,6 +27,7 @@ class PreferencesStore(private val context: Context) {
         private val KEY_PREFERRED_SOURCES = stringPreferencesKey("preferred_source_map")
         private val KEY_DRAMA_CROP_CLEAN = booleanPreferencesKey("drama_crop_clean")
         private val KEY_DRAMA_CROP_LEVEL = stringPreferencesKey("drama_crop_level")
+        private val KEY_DEBUG_MODE = booleanPreferencesKey("debug_mode")
     }
 
     val favoriteIdsFlow: Flow<Set<String>> = context.ppTvDataStore.data.map { prefs ->
@@ -50,6 +51,10 @@ class PreferencesStore(private val context: Context) {
 
     val customSourceUrlFlow: Flow<String> = context.ppTvDataStore.data.map { prefs ->
         prefs[KEY_CUSTOM_SOURCE_URL] ?: ""
+    }
+
+    val debugModeFlow: Flow<Boolean> = context.ppTvDataStore.data.map { prefs ->
+        prefs[KEY_DEBUG_MODE] ?: false
     }
 
     suspend fun toggleFavorite(channelId: String): Boolean {
@@ -89,6 +94,12 @@ class PreferencesStore(private val context: Context) {
     suspend fun setDramaCropLevel(level: DramaCropLevel) {
         context.ppTvDataStore.edit { prefs ->
             prefs[KEY_DRAMA_CROP_LEVEL] = level.name
+        }
+    }
+
+    suspend fun setDebugMode(enabled: Boolean) {
+        context.ppTvDataStore.edit { prefs ->
+            prefs[KEY_DEBUG_MODE] = enabled
         }
     }
 
