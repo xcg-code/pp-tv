@@ -2,19 +2,24 @@
   "description": "上游公开 IPTV 与轮播源池，GitHub Actions 定时并发拉取并测活过滤。可随时按需增删。",
   "feeds": [
     {
-      "name": "fanmingming-ipv6",
-      "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
-      "tag": "IPv6"
-    },
-    {
-      "name": "yuechan-iptv",
-      "url": "https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u",
+      "name": "guovin-result-m3u",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
       "tag": "综合"
     },
     {
-      "name": "guovin-result-m3u",
-      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
-      "tag": "聚合"
+      "name": "guovin-ipv4",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "tag": "IPv4"
+    },
+    {
+      "name": "guovin-ipv6",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
+      "tag": "IPv6"
+    },
+    {
+      "name": "suxuang-ipv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+      "tag": "IPv4"
     },
     {
       "name": "suxuang-ipv6",
@@ -22,9 +27,29 @@
       "tag": "IPv6"
     },
     {
-      "name": "suxuang-ipv4",
-      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+      "name": "vbskycn-tv-ipv4",
+      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
       "tag": "IPv4"
+    },
+    {
+      "name": "vbskycn-tv-ipv6",
+      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u",
+      "tag": "IPv6"
+    },
+    {
+      "name": "kimentanm-aptv",
+      "url": "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "tag": "APTV"
+    },
+    {
+      "name": "joevess-iptv",
+      "url": "https://raw.githubusercontent.com/joevess/IPTV/main/m3u/iptv.m3u",
+      "tag": "综合"
+    },
+    {
+      "name": "fanmingming-ipv6",
+      "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
+      "tag": "IPv6"
     },
     {
       "name": "yanG-gather",

@@ -129,15 +129,15 @@ def parse_feed_items(content: str, feed_tag: str) -> list[dict[str, Any]]:
 
 def probe_stream(item: dict[str, Any], timeout: float) -> tuple[bool, float]:
     """
-    检查 HTTP/HTTPS 直播流是否可响应，返回 (是否可用, 首包耗时 ms)。
-    注意：GitHub Actions runner 通常只有 IPv4 出口，对 IPv6 线路做格式放行并标记较低探测权重，
-    由客户端在实际家庭 IPv6 网络环境下优先播放并记忆最优线路。
+    检查 HTTP/HTTPS 直播流是否真实可播，过滤返回 HTML 报错页的假 200 死链。
+    注意：GitHub Actions runner 通常只有 IPv4 出口，对 IPv6 线路做格式放行，
+    但在排序时优先把实测可用的 IPv4 排前面，确保无 IPv6 设备也能秒播。
     """
     url = item["url"]
     if is_ipv6_url(url) and os.getenv("RUNNER_HAS_IPV6", "0") != "1":
-        return True, 180.0
+        return True, 300.0
 
-    headers = {"User-Agent": USER_AGENT, "Range": "bytes=0-1024"}
+    headers = {"User-Agent": USER_AGENT, "Range": "bytes=0-2048"}
     headers.update(item.get("headers") or {})
     req = urllib.request.Request(url, headers=headers)
     start = time.monotonic()
@@ -146,9 +146,18 @@ def probe_stream(item: dict[str, Any], timeout: float) -> tuple[bool, float]:
             code = getattr(resp, "status", 200)
             if code >= 400:
                 return False, 99999.0
-            chunk = resp.read(512)
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            chunk = resp.read(1024)
             elapsed_ms = (time.monotonic() - start) * 1000.0
             if not chunk:
+                return False, 99999.0
+
+            head_text = chunk[:256].decode("utf-8", errors="ignore").lstrip().lower()
+            # 过滤 HTML 错误页与 JSON 错误返回
+            if "text/html" in ctype or head_text.startswith(("<!doctype", "<html", "<head", "<body", "{\"code\":", "{\"error\"")):
+                return False, 99999.0
+            # m3u8 链接必须返回 #EXTM3U
+            if ".m3u8" in url.lower() and not head_text.startswith("#extm3u"):
                 return False, 99999.0
             return True, elapsed_ms
     except Exception:
@@ -231,14 +240,14 @@ def main() -> None:
     # 限制每个频道待测候选数，提高巡检效率
     to_probe: list[tuple[str, dict[str, Any]]] = []
     for ch_id, items in candidates_by_id.items():
-        ipv6_items = [x for x in items if is_ipv6_url(x["url"])][:8]
-        ipv4_items = [x for x in items if not is_ipv6_url(x["url"])][:12]
-        for x in ipv6_items + ipv4_items:
+        ipv4_items = [x for x in items if not is_ipv6_url(x["url"])][:30]
+        ipv6_items = [x for x in items if is_ipv6_url(x["url"])][:6]
+        for x in ipv4_items + ipv6_items:
             to_probe.append((ch_id, x))
 
     print(f"[INFO] probing {len(to_probe)} candidate streams...")
     alive_by_id: dict[str, list[dict[str, Any]]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=32) as pool:
         fut_map = {pool.submit(probe_stream, item, probe_timeout): (ch_id, item) for ch_id, item in to_probe}
         for fut in concurrent.futures.as_completed(fut_map):
             ch_id, item = fut_map[fut]
@@ -277,27 +286,30 @@ def main() -> None:
                             }
                         )
 
-            # 2. 追加测活通过的上游源，按 IPv6 偏好与测速延迟排序
+            # 2. 追加测活通过的上游源：优先保留最快的 IPv4 实测线路（兼容无 IPv6 设备），再补充 IPv6 高清备用线路
             alive = alive_by_id.get(ch_id, [])
-            alive.sort(
-                key=lambda x: (
-                    0 if (prefer_ipv6 and x["is_ipv6"]) else 1,
-                    x["latency_ms"],
-                )
-            )
-            for idx, item in enumerate(alive, start=1):
-                if len(sources) >= max_per_channel:
-                    break
-                prefix = "IPv6" if item["is_ipv6"] else item.get("tag", "线路")
-                sources.append(
-                    {
-                        "url": item["url"],
-                        "label": f"{prefix} 线路{idx}",
-                        "headers": item.get("headers") or {},
-                        "priority": max(1, 50 - idx),
-                        "is_ipv6": item["is_ipv6"],
-                    }
-                )
+            v4_alive = sorted([x for x in alive if not x["is_ipv6"]], key=lambda x: x["latency_ms"])
+            v6_alive = sorted([x for x in alive if x["is_ipv6"]], key=lambda x: x["latency_ms"])
+
+            remaining = max_per_channel - len(sources)
+            if remaining > 0:
+                v4_quota = max(1, remaining - 2) if v6_alive else remaining
+                selected = v4_alive[:v4_quota] + v6_alive[: max(0, remaining - min(len(v4_alive), v4_quota))]
+                if len(selected) < remaining:
+                    leftover = [x for x in v4_alive + v6_alive if x not in selected]
+                    selected.extend(leftover[: remaining - len(selected)])
+
+                for idx, item in enumerate(selected, start=1):
+                    prefix = "IPv6" if item["is_ipv6"] else item.get("tag", "线路")
+                    sources.append(
+                        {
+                            "url": item["url"],
+                            "label": f"{prefix} 线路{idx}",
+                            "headers": item.get("headers") or {},
+                            "priority": max(1, 50 - idx),
+                            "is_ipv6": item["is_ipv6"],
+                        }
+                    )
 
             if not sources:
                 continue
