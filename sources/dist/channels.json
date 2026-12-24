@@ -14,6 +14,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV1",
+              "label": "三网极速 45M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0001_1.m3u8?key=txiptv&playlive=1",
               "label": "高清 2.8M",
               "headers": {},
@@ -44,6 +53,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV2",
+              "label": "三网极速 32M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1",
               "label": "线路1",
               "headers": {},
@@ -73,6 +91,15 @@
           "number": 3,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV3",
+              "label": "三网极速 41M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1",
               "label": "高清 1.3M",
@@ -111,6 +138,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV4",
+              "label": "三网极速 39M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0004_1.m3u8?key=txiptv&playlive=1",
               "label": "高清 3.2M",
               "headers": {},
@@ -137,13 +173,6 @@
               "headers": {},
               "priority": 46,
               "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/8/3221226007/index.m3u8",
-              "label": "IPv6 高清5",
-              "headers": {},
-              "priority": 45,
-              "is_ipv6": true
             }
           ]
         },
@@ -154,6 +183,15 @@
           "number": 5,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV5",
+              "label": "三网极速 51M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0005_1.m3u8?key=txiptv&playlive=1",
               "label": "高清 2.7M",
@@ -177,6 +215,15 @@
           "number": 6,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV5p",
+              "label": "三网极速 51M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv5p.m3u8?auth=testpub",
               "label": "高清 1.8M",
@@ -204,13 +251,6 @@
               "headers": {},
               "priority": 95,
               "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226019/index.m3u8",
-              "label": "IPv6 高清4",
-              "headers": {},
-              "priority": 46,
-              "is_ipv6": true
             }
           ]
         },
@@ -221,6 +261,15 @@
           "number": 7,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV6",
+              "label": "三网极速 44M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv6hd",
               "label": "高清 1.9M",
@@ -259,6 +308,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV7",
+              "label": "三网极速 16M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
               "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226946/1.m3u8?",
               "label": "IPv6 高清1",
               "headers": {},
@@ -274,6 +332,15 @@
           "number": 9,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV8",
+              "label": "三网极速 37M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://206.187.210.30/sf/yt.php?l=1&type=play&id=cctv8k",
               "label": "高清 1.8M",
@@ -312,6 +379,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV9",
+              "label": "三网极速 44M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1",
               "label": "高清 15.3M",
               "headers": {},
@@ -338,13 +414,6 @@
               "headers": {},
               "priority": 46,
               "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225734/index.m3u8",
-              "label": "IPv6 高清5",
-              "headers": {},
-              "priority": 45,
-              "is_ipv6": true
             }
           ]
         },
@@ -355,6 +424,15 @@
           "number": 11,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV10",
+              "label": "三网极速 33M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1",
               "label": "线路1",
@@ -453,6 +531,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV13",
+              "label": "三网极速 34M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
               "url": "http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8",
               "label": "高清 36.5M",
               "headers": {},
@@ -490,6 +577,15 @@
           "mode": "live",
           "sources": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV14",
+              "label": "三网极速 38M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
               "url": "https://event.pull.hebtv.com/jishi/cp2.m3u8",
               "label": "高清 14.1M",
               "headers": {},
@@ -526,6 +622,15 @@
           "number": 16,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV15",
+              "label": "三网极速 37M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0015_1.m3u8?key=txiptv&playlive=1",
               "label": "高清 15.6M",
@@ -600,6 +705,15 @@
           "number": 18,
           "mode": "live",
           "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV17",
+              "label": "三网极速 44M",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 100,
+              "is_ipv6": false
+            },
             {
               "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv17hd.m3u8?auth=test20251009",
               "label": "高清 1.9M",

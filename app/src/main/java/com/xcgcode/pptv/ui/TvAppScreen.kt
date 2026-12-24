@@ -1,8 +1,10 @@
 package com.xcgcode.pptv.ui
 
 import android.view.KeyEvent as AndroidKeyEvent
+import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.OptIn
+import com.xcgcode.pptv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -17,9 +19,11 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -28,6 +32,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.xcgcode.pptv.data.AspectMode
+import com.xcgcode.pptv.data.ChannelMode
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -132,38 +137,49 @@ fun TvAppScreen(
                 }
             }
     ) {
-        // 全屏视频播放层
-        AndroidView(
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    useController = false
-                    keepScreenOn = true
-                    player = viewModel.playerController.exoPlayer
-                    layoutParams = ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT
-                    )
-                }
-            },
-            update = { playerView ->
-                playerView.resizeMode = when (state.aspectMode) {
-                    AspectMode.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-                    AspectMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-                    AspectMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                }
-            },
+        // 全屏视频播放层（经典剧开启纯净裁边时轻度等比放大 1.13x 并裁剪边缘，隐藏顶部/角落跑马灯）
+        val applyCleanCrop = state.dramaCropClean && state.currentChannel?.mode == ChannelMode.VIRTUAL_LOOP
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                ) {
-                    // 兼容手机/触屏测试：点屏幕打开选台抽屉
-                    if (!state.showDrawer && !state.showSettings) {
-                        viewModel.openDrawer()
+                .clipToBounds()
+        ) {
+            AndroidView(
+                factory = { ctx ->
+                    (LayoutInflater.from(ctx).inflate(R.layout.view_tv_player, null) as PlayerView).apply {
+                        useController = false
+                        keepScreenOn = true
+                        player = viewModel.playerController.exoPlayer
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
                     }
-                }
-        )
+                },
+                update = { playerView ->
+                    playerView.resizeMode = when (state.aspectMode) {
+                        AspectMode.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        AspectMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                        AspectMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer(
+                        scaleX = if (applyCleanCrop) 1.13f else 1f,
+                        scaleY = if (applyCleanCrop) 1.13f else 1f
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        // 兼容手机/触屏测试：点屏幕打开选台抽屉
+                        if (!state.showDrawer && !state.showSettings) {
+                            viewModel.openDrawer()
+                        }
+                    }
+            )
+        }
 
         // OSD 信息层
         PlayerOsdOverlay(state = state)
@@ -186,6 +202,7 @@ fun TvAppScreen(
                 onToggleCurrentFavorite = { viewModel.toggleCurrentChannelFavorite() },
                 onRefreshFeed = { viewModel.refreshRemoteFeed() },
                 onCycleAspectMode = { viewModel.cycleAspectMode() },
+                onToggleDramaCropClean = { viewModel.toggleDramaCropClean() },
                 onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) },
                 onSaveCustomSourceUrl = { url -> viewModel.saveCustomSourceUrl(url) },
                 onDismiss = { viewModel.closeSettings() }

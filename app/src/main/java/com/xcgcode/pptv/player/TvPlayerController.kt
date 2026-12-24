@@ -131,9 +131,13 @@ class TvPlayerController(
         })
     }
 
-    fun hasGlobalIpv6(): Boolean {
+    /**
+     * 检测本机公网 IPv6 地址并返回运营商前缀（如 "2408:" 联通、"2409:" 移动、"240e:" 电信），
+     * 无公网 IPv6 时返回 null。用于精准规避跨运营商专网 IPv6 限速。
+     */
+    fun detectGlobalIpv6Prefix(): String? {
         return runCatching {
-            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return false
+            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return null
             while (interfaces.hasMoreElements()) {
                 val iface = interfaces.nextElement()
                 if (!iface.isUp || iface.isLoopback) continue
@@ -141,16 +145,18 @@ class TvPlayerController(
                 while (addrs.hasMoreElements()) {
                     val addr = addrs.nextElement()
                     if (addr is Inet6Address && !addr.isLoopbackAddress && !addr.isLinkLocalAddress && !addr.isSiteLocalAddress) {
-                        val host = addr.hostAddress.orEmpty().lowercase()
-                        if (!host.startsWith("fc") && !host.startsWith("fd")) {
-                            return true
+                        val host = addr.hostAddress.orEmpty().lowercase().substringBefore('%')
+                        if (!host.startsWith("fc") && !host.startsWith("fd") && host.contains(":")) {
+                            return host.substringBefore(":") + ":"
                         }
                     }
                 }
             }
-            false
-        }.getOrDefault(false)
+            null
+        }.getOrNull()
     }
+
+    fun hasGlobalIpv6(): Boolean = detectGlobalIpv6Prefix() != null
 
     fun playStream(
         url: String,

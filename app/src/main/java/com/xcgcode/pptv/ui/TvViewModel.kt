@@ -37,7 +37,8 @@ data class TvUiState(
     val showLoadingSpinner: Boolean = false,
     val playbackUnavailableHint: String? = null,
     val videoResolution: String = "",
-    val ipv6Enabled: Boolean = false,
+    val networkBadge: String = "IPv4",
+    val dramaCropClean: Boolean = true,
     val toastMessage: String? = null,
     val showDrawer: Boolean = false,
     val showOsd: Boolean = true,
@@ -65,7 +66,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private var currentVirtualEpisodeIndex: Int = 0
     private var triedFallbackLiveForVirtualLoop: Boolean = false
     private var consecutiveFailures: Int = 0
-    private var deviceHasIpv6: Boolean = false
+    private var deviceIpv6Prefix: String? = null
 
     private var osdHideJob: Job? = null
     private var toastHideJob: Job? = null
@@ -108,11 +109,23 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     init {
-        deviceHasIpv6 = playerController.hasGlobalIpv6()
-        _uiState.update { it.copy(ipv6Enabled = deviceHasIpv6) }
+        refreshNetworkStatus()
         observePreferences()
         bootstrapFeed()
         checkUpdateSilently()
+    }
+
+    private fun refreshNetworkStatus() {
+        val prefix = playerController.detectGlobalIpv6Prefix()
+        deviceIpv6Prefix = prefix
+        val badge = when (prefix) {
+            "2408:" -> "联通IPv6"
+            "2409:" -> "移动IPv6"
+            "240e:" -> "电信IPv6"
+            null -> "IPv4"
+            else -> "IPv6"
+        }
+        _uiState.update { it.copy(networkBadge = badge) }
     }
 
     fun dismissSplash() {
@@ -130,6 +143,11 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             preferencesStore.aspectModeFlow.collect { mode ->
                 _uiState.update { it.copy(aspectMode = mode) }
+            }
+        }
+        viewModelScope.launch {
+            preferencesStore.dramaCropCleanFlow.collect { enabled ->
+                _uiState.update { it.copy(dramaCropClean = enabled) }
             }
         }
         viewModelScope.launch {
@@ -158,8 +176,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshRemoteFeed() {
         viewModelScope.launch {
             showToast("正在同步最新频道源...")
-            deviceHasIpv6 = playerController.hasGlobalIpv6()
-            _uiState.update { it.copy(ipv6Enabled = deviceHasIpv6) }
+            refreshNetworkStatus()
             preferencesStore.clearPreferredSources()
             val remote = repository.fetchRemoteFeed(forceBustCache = true)
             if (remote != null) {
@@ -217,26 +234,36 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(groups = merged) }
     }
 
+    private fun isCrossCarrierIpv6(url: String): Boolean {
+        val prefix = deviceIpv6Prefix ?: return true
+        val lower = url.lowercase()
+        // 联通(2408:) / 电信(240e:) 跨网连中国移动专网(2409:)会被限死成几帧，必须避开
+        if (lower.contains("://[2409:") && prefix != "2409:") return true
+        if (lower.contains("://[2408:") && prefix != "2408:") return true
+        if (lower.contains("://[240e:") && prefix != "240e:") return true
+        return false
+    }
+
     private fun buildOrderedSources(channel: Channel, preferredUrl: String?): List<StreamSource> {
         val raw = channel.sources
         if (raw.isEmpty()) return emptyList()
 
-        // 智能双栈调度：
-        // - 有公网 IPv6（家庭宽带/5G）：优先三大运营商官方大带宽 IPv6 源（20~50Mbps 零广告秒开），IPv4 做兜底；
-        // - 无公网 IPv6：自动跳过 IPv6 零等待，直接走实测吞吐最高的 IPv4 源。
-        val ordered = if (deviceHasIpv6) {
-            val v6 = raw.filter { it.isIpv6 }
-            val v4 = raw.filter { !it.isIpv6 }
-            v6 + v4
+        val v4 = raw.filter { !it.isIpv6 }
+        val sameCarrierV6 = raw.filter { it.isIpv6 && !isCrossCarrierIpv6(it.url) }
+        val crossCarrierV6 = raw.filter { it.isIpv6 && isCrossCarrierIpv6(it.url) }
+
+        // 运营商感知智能排序：
+        // 1. 优先三网高速实测 IPv4 与同运营商 IPv6；
+        // 2. 跨运营商专网 IPv6（如联通连移动 2409:）绝不优先，仅在无其他线路时做最后兜底。
+        val ordered = if (deviceIpv6Prefix == "2409:" && sameCarrierV6.isNotEmpty()) {
+            sameCarrierV6 + v4
         } else {
-            val v4Only = raw.filter { !it.isIpv6 }
-            if (v4Only.isNotEmpty()) v4Only else raw
+            val primary = v4 + sameCarrierV6
+            if (primary.isNotEmpty()) primary else crossCarrierV6
         }
 
-        // 若本机已具备 IPv6 且频道有 IPv6 源，不再被旧版缓存的慢速 IPv4 粘滞覆盖
         val pref = ordered.firstOrNull { it.url == preferredUrl }
-        val allowPref = pref != null && (!deviceHasIpv6 || pref.isIpv6 || ordered.none { it.isIpv6 })
-        return if (allowPref && pref != null) {
+        return if (pref != null) {
             listOf(pref) + ordered.filter { it.url != preferredUrl }
         } else {
             ordered
@@ -275,12 +302,8 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         playDebounceJob = viewModelScope.launch {
             if (debounceMs > 0L) delay(debounceMs)
 
-            // 每次切台动态刷新一次 IPv6 状态，切换 Wi-Fi / 5G 流量后无需重启 App 即可立刻生效
-            val nowIpv6 = playerController.hasGlobalIpv6()
-            if (nowIpv6 != deviceHasIpv6) {
-                deviceHasIpv6 = nowIpv6
-                _uiState.update { it.copy(ipv6Enabled = nowIpv6) }
-            }
+            // 每次切台动态刷新网络与运营商状态
+            refreshNetworkStatus()
 
             consecutiveFailures = 0
             triedFallbackLiveForVirtualLoop = false
@@ -495,6 +518,14 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             preferencesStore.setAspectMode(next)
             showToast("画面比例：${next.label}")
+        }
+    }
+
+    fun toggleDramaCropClean() {
+        val next = !_uiState.value.dramaCropClean
+        viewModelScope.launch {
+            preferencesStore.setDramaCropClean(next)
+            showToast(if (next) "已开启经典剧纯净裁边（隐藏边缘横幅）" else "已关闭经典剧纯净裁边")
         }
     }
 

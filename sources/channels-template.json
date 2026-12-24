@@ -20,6 +20,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV1",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0001_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             },
@@ -40,6 +47,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV2",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             }
@@ -55,6 +69,13 @@
             "CCTV-3综艺"
           ],
           "extra_live_urls": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV3",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
@@ -72,6 +93,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV4",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0004_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             }
@@ -88,6 +116,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV5",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0005_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             }
@@ -101,6 +136,15 @@
             "CCTV-5+",
             "CCTV5PLUS",
             "CCTV5+体育赛事"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV5p",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            }
           ]
         },
         {
@@ -113,6 +157,13 @@
             "CCTV-6电影"
           ],
           "extra_live_urls": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV6",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
@@ -130,6 +181,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV7",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0007_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             }
@@ -145,6 +203,13 @@
             "CCTV-8电视剧"
           ],
           "extra_live_urls": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV8",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0008_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
@@ -162,6 +227,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV9",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             }
@@ -176,6 +248,13 @@
             "CCTV10科教"
           ],
           "extra_live_urls": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV10",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
@@ -223,6 +302,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV13",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0013_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             }
@@ -239,6 +325,13 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV14",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
+            {
               "url": "http://124.165.251.82:85/tsfile/live/0014_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
             }
@@ -253,6 +346,13 @@
             "CCTV15音乐"
           ],
           "extra_live_urls": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV15",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            },
             {
               "url": "http://124.165.251.82:85/tsfile/live/0015_1.m3u8?key=txiptv&playlive=1",
               "label": "国内高速"
@@ -275,6 +375,15 @@
             "CCTV17",
             "CCTV-17",
             "CCTV17农业农村"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV17",
+              "label": "三网极速",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              }
+            }
           ]
         }
       ]

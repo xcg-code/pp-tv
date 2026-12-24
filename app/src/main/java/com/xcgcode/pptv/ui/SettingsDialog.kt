@@ -42,6 +42,7 @@ fun SettingsDialog(
     onToggleCurrentFavorite: () -> Unit,
     onRefreshFeed: () -> Unit,
     onCycleAspectMode: () -> Unit,
+    onToggleDramaCropClean: () -> Unit,
     onCheckUpdate: () -> Unit,
     onSaveCustomSourceUrl: (String) -> Unit,
     onDismiss: () -> Unit
@@ -102,6 +103,12 @@ fun SettingsDialog(
                 title = "画面比例：${state.aspectMode.label}",
                 subtitle = "点击在 自适应 / 全屏铺满 / 裁剪放大 间切换",
                 onClick = onCycleAspectMode
+            )
+
+            SettingsActionItem(
+                title = "经典剧纯净裁边：${if (state.dramaCropClean) "已开启" else "已关闭"}",
+                subtitle = "轻度裁去最外圈边缘，隐藏顶部和角落滚动横幅",
+                onClick = onToggleDramaCropClean
             )
 
             SettingsActionItem(

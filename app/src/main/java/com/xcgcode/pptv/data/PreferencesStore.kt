@@ -1,6 +1,7 @@
 package com.xcgcode.pptv.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -24,6 +25,7 @@ class PreferencesStore(private val context: Context) {
         private val KEY_CUSTOM_SOURCE_URL = stringPreferencesKey("custom_source_url")
         private val KEY_ASPECT_MODE = stringPreferencesKey("aspect_mode")
         private val KEY_PREFERRED_SOURCES = stringPreferencesKey("preferred_source_map")
+        private val KEY_DRAMA_CROP_CLEAN = booleanPreferencesKey("drama_crop_clean")
     }
 
     val favoriteIdsFlow: Flow<Set<String>> = context.ppTvDataStore.data.map { prefs ->
@@ -33,6 +35,10 @@ class PreferencesStore(private val context: Context) {
     val aspectModeFlow: Flow<AspectMode> = context.ppTvDataStore.data.map { prefs ->
         runCatching { AspectMode.valueOf(prefs[KEY_ASPECT_MODE] ?: AspectMode.FIT.name) }
             .getOrDefault(AspectMode.FIT)
+    }
+
+    val dramaCropCleanFlow: Flow<Boolean> = context.ppTvDataStore.data.map { prefs ->
+        prefs[KEY_DRAMA_CROP_CLEAN] ?: true
     }
 
     val customSourceUrlFlow: Flow<String> = context.ppTvDataStore.data.map { prefs ->
@@ -70,6 +76,12 @@ class PreferencesStore(private val context: Context) {
     suspend fun setAspectMode(mode: AspectMode) {
         context.ppTvDataStore.edit { prefs ->
             prefs[KEY_ASPECT_MODE] = mode.name
+        }
+    }
+
+    suspend fun setDramaCropClean(enabled: Boolean) {
+        context.ppTvDataStore.edit { prefs ->
+            prefs[KEY_DRAMA_CROP_CLEAN] = enabled
         }
     }
 
