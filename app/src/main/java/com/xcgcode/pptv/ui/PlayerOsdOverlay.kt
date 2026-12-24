@@ -251,9 +251,9 @@ fun PlayerOsdOverlay(
 
                         Text(
                             text = if (isVirtualLoop) {
-                                "上下换台 · 左右选集 · 数字直达 · 菜单设置"
+                                "上下滑/键换台 · 左右滑/键选集 · 点屏/确定选台"
                             } else {
-                                "上下换台 · 左右切线 · 数字直达 · 确定选台"
+                                "上下滑/键换台 · 左右滑/键换源 · 点屏/确定选台"
                             },
                             color = Color(0xFFD6C7D9),
                             fontSize = 13.sp

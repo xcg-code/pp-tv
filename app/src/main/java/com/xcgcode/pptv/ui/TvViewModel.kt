@@ -646,6 +646,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
                 playerController.playStream(targetEp.url, targetEp.headers, 0L, 6000L)
+                showToast("切换至：${targetEp.title}")
                 scheduleOsdHide()
                 return
             }
@@ -653,10 +654,18 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
         val sources = orderedSourcesForCurrentChannel
         if (sources.isEmpty()) return
+        if (sources.size == 1) {
+            _uiState.update { it.copy(showOsd = true) }
+            showToast("当前频道仅 1 条可用线路")
+            scheduleOsdHide()
+            return
+        }
         consecutiveFailures = 0
         val nextIdx = ((state.currentSourceIndex + delta) % sources.size + sources.size) % sources.size
-        debugCollector.log("USER", "手动切换线路 -> ${nextIdx + 1}/${sources.size} (${sources[nextIdx].label})")
+        val nextSrc = sources[nextIdx]
+        debugCollector.log("USER", "手动切换线路 -> ${nextIdx + 1}/${sources.size} (${nextSrc.label})")
         _uiState.update { it.copy(showOsd = true, playbackUnavailableHint = null) }
+        showToast("切换线路：${nextSrc.label} (${nextIdx + 1}/${sources.size})")
         startCurrentChannelPlayback(channel, nextIdx)
         scheduleOsdHide()
     }

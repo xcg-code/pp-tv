@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -111,7 +112,9 @@ fun ChannelDrawer(
         Row(
             modifier = Modifier
                 .fillMaxHeight()
-                .width(560.dp)
+                .padding(end = 64.dp)
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
                 .background(Color(0xEB0B1120))
                 .pointerInput(Unit) { detectTapGestures { } }
                 .padding(vertical = 20.dp, horizontal = 14.dp)

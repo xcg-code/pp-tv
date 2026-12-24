@@ -3,11 +3,13 @@ package com.xcgcode.pptv.ui
 import android.view.KeyEvent as AndroidKeyEvent
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import com.xcgcode.pptv.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -28,12 +31,14 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.xcgcode.pptv.data.AspectMode
 import com.xcgcode.pptv.data.ChannelMode
+import kotlin.math.abs
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -49,6 +54,33 @@ fun TvAppScreen(
     var swallowKeyUpCode by remember { mutableIntStateOf(-1) }
 
     val hasModalOpen = state.showDrawer || state.showSettings || state.showDebugExport || state.availableUpdate != null
+    val currentHasModalOpen by rememberUpdatedState(hasModalOpen)
+    val currentShowSplash by rememberUpdatedState(state.showSplash)
+
+    fun handleBackAction() {
+        when {
+            state.showSplash -> viewModel.dismissSplash()
+            state.availableUpdate != null && !state.updateDownloading -> viewModel.dismissUpdate()
+            state.showDebugExport -> viewModel.closeDebugExport()
+            state.showSettings -> viewModel.closeSettings()
+            state.showDrawer -> viewModel.closeDrawer()
+            state.digitInput.isNotBlank() -> viewModel.clearDigitInput()
+            else -> {
+                val now = System.currentTimeMillis()
+                if (now - lastBackPressMs < 2000L) {
+                    onRequestExit()
+                } else {
+                    lastBackPressMs = now
+                    viewModel.showToast("再按一次返回退出皮皮家族TV")
+                }
+            }
+        }
+    }
+
+    // 适配手机全面屏侧滑返回手势，确保逐层关闭抽屉/弹窗而非直接退出应用
+    BackHandler(enabled = true) {
+        handleBackAction()
+    }
 
     LaunchedEffect(hasModalOpen) {
         if (!hasModalOpen) {
@@ -85,38 +117,8 @@ fun TvAppScreen(
                 // 优先处理返回键
                 if (keyCode == AndroidKeyEvent.KEYCODE_BACK || keyCode == AndroidKeyEvent.KEYCODE_ESCAPE) {
                     swallowKeyUpCode = keyCode
-                    return@onPreviewKeyEvent when {
-                        state.availableUpdate != null && !state.updateDownloading -> {
-                            viewModel.dismissUpdate()
-                            true
-                        }
-                        state.showDebugExport -> {
-                            viewModel.closeDebugExport()
-                            true
-                        }
-                        state.showSettings -> {
-                            viewModel.closeSettings()
-                            true
-                        }
-                        state.showDrawer -> {
-                            viewModel.closeDrawer()
-                            true
-                        }
-                        state.digitInput.isNotBlank() -> {
-                            viewModel.clearDigitInput()
-                            true
-                        }
-                        else -> {
-                            val now = System.currentTimeMillis()
-                            if (now - lastBackPressMs < 2000L) {
-                                onRequestExit()
-                            } else {
-                                lastBackPressMs = now
-                                viewModel.showToast("再按一次返回键退出皮皮家族TV")
-                            }
-                            true
-                        }
-                    }
+                    handleBackAction()
+                    return@onPreviewKeyEvent true
                 }
 
                 // 弹窗打开时交由弹窗内部组件处理方向键
@@ -193,6 +195,8 @@ fun TvAppScreen(
                     (LayoutInflater.from(ctx).inflate(R.layout.view_tv_player, null) as PlayerView).apply {
                         useController = false
                         keepScreenOn = true
+                        isClickable = false
+                        isFocusable = false
                         player = viewModel.playerController.exoPlayer
                         layoutParams = ViewGroup.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -213,11 +217,70 @@ fun TvAppScreen(
                         scaleX = cropScale,
                         scaleY = cropScale
                     )
+            )
+
+            // 手机触屏手势捕获层（位于视频层之上、弹窗层之下，不抢占电视遥控器焦点）
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
                     .pointerInput(Unit) {
-                        detectTapGestures {
-                            // 兼容手机/触屏测试：点屏幕打开选台抽屉；电视端绝不抢占遥控器焦点
-                            if (!state.showDrawer && !state.showSettings && !state.showDebugExport) {
-                                viewModel.openDrawer()
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (currentHasModalOpen || currentShowSplash) return@awaitEachGesture
+
+                            val startPos = down.position
+                            val touchSlop = viewConfiguration.touchSlop
+                            val swipeThresholdPx = 48.dp.toPx()
+                            val edgeMarginPx = 24.dp.toPx()
+                            val startedAtEdge = startPos.x < edgeMarginPx ||
+                                startPos.x > size.width - edgeMarginPx ||
+                                startPos.y < edgeMarginPx ||
+                                startPos.y > size.height - edgeMarginPx
+
+                            var lastPos = startPos
+                            var moved = false
+                            var multiTouch = false
+
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                if (event.changes.count { it.pressed } > 1) {
+                                    multiTouch = true
+                                }
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                lastPos = change.position
+                                val dx = lastPos.x - startPos.x
+                                val dy = lastPos.y - startPos.y
+                                if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
+                                    moved = true
+                                }
+                                if (!change.pressed) {
+                                    if (!multiTouch && !currentHasModalOpen && !currentShowSplash) {
+                                        val absX = abs(dx)
+                                        val absY = abs(dy)
+                                        when {
+                                            !startedAtEdge && absY >= swipeThresholdPx && absY > absX * 1.2f -> {
+                                                // 上滑下一台，下滑上一台
+                                                if (dy < 0f) {
+                                                    viewModel.switchChannelOffset(1)
+                                                } else {
+                                                    viewModel.switchChannelOffset(-1)
+                                                }
+                                            }
+                                            !startedAtEdge && absX >= swipeThresholdPx && absX > absY * 1.2f -> {
+                                                // 左滑下一源/集，右滑上一源/集
+                                                if (dx < 0f) {
+                                                    viewModel.switchSourceOrEpisodeOffset(1)
+                                                } else {
+                                                    viewModel.switchSourceOrEpisodeOffset(-1)
+                                                }
+                                            }
+                                            !moved && absX < touchSlop && absY < touchSlop -> {
+                                                viewModel.openDrawer()
+                                            }
+                                        }
+                                    }
+                                    break
+                                }
                             }
                         }
                     }
