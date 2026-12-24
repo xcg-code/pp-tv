@@ -1,5 +1,6 @@
 package com.xcgcode.pptv.ui
 
+import android.os.SystemClock
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -7,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
@@ -44,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.xcgcode.pptv.data.Channel
 import com.xcgcode.pptv.data.ChannelGroup
 import com.xcgcode.pptv.data.DefaultSeedConfig
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -70,17 +75,24 @@ fun ChannelDrawer(
         )
     }
 
+    val openedAtMs = remember { SystemClock.elapsedRealtime() }
     val activeGroup: ChannelGroup? = groups.firstOrNull { it.id == selectedGroupId }
-    val firstChannelFocus = remember { FocusRequester() }
+    val activeChannels = activeGroup?.channels.orEmpty()
+    val initialFocusChannelIndex = remember(selectedGroupId, activeChannels, state.currentChannel?.id) {
+        activeChannels.indexOfFirst { it.id == state.currentChannel?.id }.takeIf { it >= 0 } ?: 0
+    }
+    val channelListState = rememberLazyListState()
+    val targetChannelFocus = remember { FocusRequester() }
     val firstGroupFocus = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
-        runCatching {
-            if (activeGroup?.channels?.isNotEmpty() == true) {
-                firstChannelFocus.requestFocus()
-            } else {
-                firstGroupFocus.requestFocus()
-            }
+        if (activeChannels.isNotEmpty()) {
+            runCatching { channelListState.scrollToItem(initialFocusChannelIndex) }
+            delay(40L)
+            runCatching { targetChannelFocus.requestFocus() }
+        } else {
+            delay(40L)
+            runCatching { firstGroupFocus.requestFocus() }
         }
     }
 
@@ -88,14 +100,20 @@ fun ChannelDrawer(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0x66000000))
-            .clickable { onDismiss() }
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onDismiss()
+                    }
+                }
+            }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxHeight()
                 .width(560.dp)
                 .background(Color(0xEB0B1120))
-                .clickable(enabled = false) {}
+                .pointerInput(Unit) { detectTapGestures { } }
                 .padding(vertical = 20.dp, horizontal = 14.dp)
         ) {
             // 左栏：分类列表
@@ -241,6 +259,7 @@ fun ChannelDrawer(
                     }
                 } else {
                     LazyColumn(
+                        state = channelListState,
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
@@ -266,7 +285,13 @@ fun ChannelDrawer(
                                         color = if (isFocused) Color(0xFF93C5FD) else Color(0xFF1E293B),
                                         shape = RoundedCornerShape(10.dp)
                                     )
-                                    .then(if (index == 0) Modifier.focusRequester(firstChannelFocus) else Modifier)
+                                    .then(
+                                        if (index == initialFocusChannelIndex) {
+                                            Modifier.focusRequester(targetChannelFocus)
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                                     .onFocusChanged { isFocused = it.isFocused }
                                     .onPreviewKeyEvent { keyEvent ->
                                         val code = keyEvent.nativeKeyEvent.keyCode
@@ -279,7 +304,12 @@ fun ChannelDrawer(
                                         }
                                     }
                                     .combinedClickable(
-                                        onClick = { onSelectChannel(channel, selectedGroupId) },
+                                        onClick = {
+                                            // 刚打开抽屉 280ms 内忽略残余确认键事件，彻底防止电视遥控器按确认键闪关
+                                            if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                                                onSelectChannel(channel, selectedGroupId)
+                                            }
+                                        },
                                         onLongClick = { onToggleFavorite(channel) }
                                     )
                                     .padding(horizontal = 12.dp, vertical = 12.dp)
@@ -319,7 +349,9 @@ fun ChannelDrawer(
                                     tint = if (isFav) Color(0xFFFBBF24) else Color(0xFF64748B),
                                     modifier = Modifier
                                         .size(22.dp)
-                                        .clickable { onToggleFavorite(channel) }
+                                        .pointerInput(channel.id) {
+                                            detectTapGestures { onToggleFavorite(channel) }
+                                        }
                                 )
                             }
                         }

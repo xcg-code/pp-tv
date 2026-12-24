@@ -6,15 +6,15 @@ import android.view.ViewGroup
 import androidx.annotation.OptIn
 import com.xcgcode.pptv.R
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -43,6 +44,9 @@ fun TvAppScreen(
     val state by viewModel.uiState.collectAsState()
     val rootFocusRequester = remember { FocusRequester() }
     var lastBackPressMs by remember { mutableLongStateOf(0L) }
+    // 记录在主界面触发“打开弹窗/跳过开屏”的按键码，连同对应的 KeyUp 一并吞噬，
+    // 防止电视遥控器松开确认键时 KeyUp 穿透到刚打开的选台抽屉/设置弹窗导致瞬间自动关闭。
+    var swallowKeyUpCode by remember { mutableIntStateOf(-1) }
 
     LaunchedEffect(state.showDrawer, state.showSettings, state.showDebugExport, state.availableUpdate) {
         if (!state.showDrawer && !state.showSettings && !state.showDebugExport && state.availableUpdate == null) {
@@ -57,17 +61,28 @@ fun TvAppScreen(
             .focusRequester(rootFocusRequester)
             .focusable()
             .onPreviewKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val keyCode = event.nativeKeyEvent.keyCode
+
+                // 吞噬由本次 KeyDown 打开抽屉/弹窗所产生的匹配 KeyUp，杜绝电视遥控器按确认键闪退
+                if (event.type == KeyEventType.KeyUp) {
+                    if (swallowKeyUpCode == keyCode) {
+                        swallowKeyUpCode = -1
+                        return@onPreviewKeyEvent true
+                    }
+                    return@onPreviewKeyEvent false
+                }
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
 
                 // 开屏页展示期间按任意键可提前跳过进入频道页
                 if (state.showSplash) {
+                    swallowKeyUpCode = keyCode
                     viewModel.dismissSplash()
                     return@onPreviewKeyEvent true
                 }
 
                 // 优先处理返回键
                 if (keyCode == AndroidKeyEvent.KEYCODE_BACK || keyCode == AndroidKeyEvent.KEYCODE_ESCAPE) {
+                    swallowKeyUpCode = keyCode
                     return@onPreviewKeyEvent when {
                         state.availableUpdate != null && !state.updateDownloading -> {
                             viewModel.dismissUpdate()
@@ -105,6 +120,7 @@ fun TvAppScreen(
                 // 弹窗打开时交由弹窗内部组件处理方向键
                 if (state.showDrawer || state.showSettings || state.showDebugExport || state.availableUpdate != null) {
                     if (keyCode == AndroidKeyEvent.KEYCODE_MENU) {
+                        swallowKeyUpCode = keyCode
                         viewModel.openSettings()
                         return@onPreviewKeyEvent true
                     }
@@ -133,6 +149,7 @@ fun TvAppScreen(
                     }
                     AndroidKeyEvent.KEYCODE_DPAD_CENTER,
                     AndroidKeyEvent.KEYCODE_ENTER -> {
+                        swallowKeyUpCode = keyCode
                         if (state.digitInput.isNotBlank()) {
                             viewModel.commitDigitChannel()
                         } else {
@@ -150,6 +167,7 @@ fun TvAppScreen(
                     }
                     AndroidKeyEvent.KEYCODE_MENU,
                     AndroidKeyEvent.KEYCODE_INFO -> {
+                        swallowKeyUpCode = keyCode
                         viewModel.openSettings()
                         true
                     }
@@ -193,13 +211,12 @@ fun TvAppScreen(
                         scaleX = cropScale,
                         scaleY = cropScale
                     )
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) {
-                        // 兼容手机/触屏测试：点屏幕打开选台抽屉
-                        if (!state.showDrawer && !state.showSettings) {
-                            viewModel.openDrawer()
+                    .pointerInput(Unit) {
+                        detectTapGestures {
+                            // 兼容手机/触屏测试：点屏幕打开选台抽屉；电视端绝不抢占遥控器焦点
+                            if (!state.showDrawer && !state.showSettings && !state.showDebugExport) {
+                                viewModel.openDrawer()
+                            }
                         }
                     }
             )

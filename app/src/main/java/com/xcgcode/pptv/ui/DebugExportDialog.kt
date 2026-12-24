@@ -1,10 +1,12 @@
 package com.xcgcode.pptv.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +49,7 @@ fun DebugExportDialog(
     onClearLogs: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val openedAtMs = remember { SystemClock.elapsedRealtime() }
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         runCatching { firstFocus.requestFocus() }
@@ -55,7 +59,13 @@ fun DebugExportDialog(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xA6000000))
-            .clickable { onDismiss() },
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onDismiss()
+                    }
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -66,7 +76,7 @@ fun DebugExportDialog(
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(0xF5111827))
                 .border(1.dp, Color(0xFF334155), RoundedCornerShape(16.dp))
-                .clickable(enabled = false) {}
+                .pointerInput(Unit) { detectTapGestures { } }
                 .padding(24.dp)
         ) {
             Text(

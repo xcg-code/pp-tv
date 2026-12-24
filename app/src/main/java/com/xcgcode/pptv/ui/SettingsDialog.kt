@@ -1,9 +1,11 @@
 package com.xcgcode.pptv.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +56,7 @@ fun SettingsDialog(
 ) {
     var customUrlInput by remember(state.customSourceUrl) { mutableStateOf(state.customSourceUrl) }
     var showCustomInput by remember { mutableStateOf(false) }
+    val openedAtMs = remember { SystemClock.elapsedRealtime() }
     val firstFocus = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
@@ -63,7 +67,13 @@ fun SettingsDialog(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0x99000000))
-            .clickable { onDismiss() },
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onDismiss()
+                    }
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -73,7 +83,7 @@ fun SettingsDialog(
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(0xF5111827))
                 .border(1.dp, Color(0xFF334155), RoundedCornerShape(16.dp))
-                .clickable(enabled = false) {}
+                .pointerInput(Unit) { detectTapGestures { } }
                 .verticalScroll(rememberScrollState())
                 .padding(22.dp)
         ) {
@@ -90,8 +100,10 @@ fun SettingsDialog(
                 subtitle = state.currentChannel?.name ?: "无正在播放频道",
                 modifier = Modifier.focusRequester(firstFocus),
                 onClick = {
-                    onToggleCurrentFavorite()
-                    onDismiss()
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onToggleCurrentFavorite()
+                        onDismiss()
+                    }
                 }
             )
 
