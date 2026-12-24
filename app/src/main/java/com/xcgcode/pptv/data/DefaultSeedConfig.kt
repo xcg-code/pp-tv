@@ -19,9 +19,9 @@ object DefaultSeedConfig {
             }
             val repo = BuildConfig.GITHUB_REPO
             val rawChannels = "https://raw.githubusercontent.com/$repo/main/sources/dist/channels.json"
+            add("https://ghproxy.net/$rawChannels")
             add("https://gh-proxy.com/$rawChannels")
             add(rawChannels)
-            add("https://ghproxy.net/$rawChannels")
         }
     }
 
@@ -33,9 +33,9 @@ object DefaultSeedConfig {
             }
             val repo = BuildConfig.GITHUB_REPO
             val rawVersion = "https://raw.githubusercontent.com/$repo/main/sources/dist/version.json"
+            add("https://ghproxy.net/$rawVersion")
             add("https://gh-proxy.com/$rawVersion")
             add(rawVersion)
-            add("https://ghproxy.net/$rawVersion")
         }
     }
 

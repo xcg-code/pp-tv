@@ -18,6 +18,13 @@ class AppUpdater(private val context: Context) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    private val checkClient = OkHttpClient.Builder()
+        .connectTimeout(4, TimeUnit.SECONDS)
+        .readTimeout(5, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .build()
+
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -38,7 +45,7 @@ class AppUpdater(private val context: Context) {
                     .header("User-Agent", "PpFamilyTV/${BuildConfig.VERSION_NAME}")
                     .header("Cache-Control", "no-cache")
                     .build()
-                client.newCall(request).execute().use { resp ->
+                checkClient.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) return@use null
                     resp.body?.string()
                 }
@@ -63,8 +70,8 @@ class AppUpdater(private val context: Context) {
     ): File? = withContext(Dispatchers.IO) {
         val candidates = buildList {
             if (apkUrl.startsWith("https://github.com/")) {
+                add("https://ghproxy.net/$apkUrl")
                 add("https://gh-proxy.com/$apkUrl")
-                add("https://ghfast.top/$apkUrl")
             }
             add(apkUrl)
         }.distinct()
