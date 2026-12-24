@@ -5,9 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.Inet4Address
+import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
@@ -15,7 +17,7 @@ import java.net.Socket
 /**
  * 极轻量局域网只读 HTTP 导出服务：
  * 电视端扫码或手机浏览器打开 http://<电视局域网IP>:19527/debug 即可一键全选复制诊断日志。
- * 仅在导出弹窗打开时启动，关闭弹窗自动停止，不经过任何外部服务器。
+ * 仅在导出弹窗打开时在 IO 线程启动，完整读完 HTTP 请求头后再响应，杜绝 TCP RST 导致手机浏览器打不开。
  */
 class DebugLanServer(
     private val scope: CoroutineScope,
@@ -24,12 +26,10 @@ class DebugLanServer(
     private var serverSocket: ServerSocket? = null
     private var acceptJob: Job? = null
 
-    fun start(): String? {
+    suspend fun start(): String? = withContext(Dispatchers.IO) {
         stop()
-        val ip = detectLanIpv4() ?: return null
-        val socket = runCatching { ServerSocket(19527) }
-            .recoverCatching { ServerSocket(0) }
-            .getOrNull() ?: return null
+        val ip = detectLanIpv4() ?: return@withContext null
+        val socket = bindSocket(19527) ?: bindSocket(0) ?: return@withContext null
         serverSocket = socket
         val port = socket.localPort
 
@@ -41,7 +41,16 @@ class DebugLanServer(
                 }
             }
         }
-        return "http://$ip:$port/debug"
+        "http://$ip:$port/debug"
+    }
+
+    private fun bindSocket(port: Int): ServerSocket? {
+        return runCatching {
+            ServerSocket().apply {
+                reuseAddress = true
+                bind(InetSocketAddress("0.0.0.0", port))
+            }
+        }.getOrNull()
     }
 
     fun stop() {
@@ -53,10 +62,18 @@ class DebugLanServer(
 
     private fun handleClient(client: Socket) {
         runCatching {
-            client.soTimeout = 4000
+            client.soTimeout = 5000
             client.use { sock ->
                 val reader = BufferedReader(InputStreamReader(sock.getInputStream(), Charsets.UTF_8))
                 val requestLine = reader.readLine().orEmpty()
+                // 必须读完所有请求头直到空行，避免关闭 socket 时内核发送 TCP RST 导致手机浏览器报错打不开
+                var headerCount = 0
+                while (headerCount < 64) {
+                    val line = reader.readLine() ?: break
+                    if (line.isEmpty()) break
+                    headerCount++
+                }
+
                 val path = requestLine.split(" ").getOrNull(1).orEmpty().substringBefore("?")
                 val report = reportProvider()
 
@@ -71,6 +88,7 @@ class DebugLanServer(
                     append("Content-Type: $contentType\r\n")
                     append("Content-Length: ${bodyBytes.size}\r\n")
                     append("Cache-Control: no-store\r\n")
+                    append("Access-Control-Allow-Origin: *\r\n")
                     append("Connection: close\r\n\r\n")
                 }.toByteArray(Charsets.UTF_8)
 
@@ -78,6 +96,7 @@ class DebugLanServer(
                 out.write(header)
                 out.write(bodyBytes)
                 out.flush()
+                runCatching { sock.shutdownOutput() }
             }
         }
     }
@@ -139,24 +158,40 @@ class DebugLanServer(
     companion object {
         fun detectLanIpv4(): String? {
             return runCatching {
-                val candidates = mutableListOf<String>()
+                val lanCandidates = mutableListOf<Pair<Int, String>>()
                 val ifaces = NetworkInterface.getNetworkInterfaces() ?: return null
                 while (ifaces.hasMoreElements()) {
                     val iface = ifaces.nextElement()
                     if (!iface.isUp || iface.isLoopback) continue
+                    val name = iface.name.orEmpty().lowercase()
+                    if (name.startsWith("tun") || name.startsWith("ppp") ||
+                        name.startsWith("rmnet") || name.startsWith("ccmni") ||
+                        name.startsWith("p2p") || name.startsWith("dummy") ||
+                        name.startsWith("v4-")
+                    ) {
+                        continue
+                    }
+                    val ifaceScore = when {
+                        name.startsWith("eth") || name.startsWith("wlan") -> 100
+                        else -> 50
+                    }
                     val addrs = iface.inetAddresses
                     while (addrs.hasMoreElements()) {
                         val addr = addrs.nextElement()
                         if (addr is Inet4Address && !addr.isLoopbackAddress) {
                             val ip = addr.hostAddress.orEmpty()
-                            if (ip.isNotBlank()) candidates.add(ip)
+                            if (ip.isBlank()) continue
+                            val ipScore = when {
+                                ip.startsWith("192.168.") -> 30
+                                ip.startsWith("10.") -> 20
+                                ip.startsWith("172.") -> 15
+                                else -> 5
+                            }
+                            lanCandidates.add((ifaceScore + ipScore) to ip)
                         }
                     }
                 }
-                candidates.firstOrNull { it.startsWith("192.168.") }
-                    ?: candidates.firstOrNull { it.startsWith("10.") }
-                    ?: candidates.firstOrNull { it.startsWith("172.") }
-                    ?: candidates.firstOrNull()
+                lanCandidates.maxByOrNull { it.first }?.second
             }.getOrNull()
         }
     }

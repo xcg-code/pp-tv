@@ -142,7 +142,6 @@ private fun UpdateButton(
                 shape = RoundedCornerShape(10.dp)
             )
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable { onClick() }
             .padding(vertical = 12.dp)
     ) {

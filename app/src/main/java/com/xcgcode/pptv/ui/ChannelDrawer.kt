@@ -160,7 +160,6 @@ fun ChannelDrawer(
                                     isFocused = it.isFocused
                                     if (it.isFocused) selectedGroupId = group.id
                                 }
-                                .focusable()
                                 .clickable { selectedGroupId = group.id }
                                 .padding(horizontal = 12.dp, vertical = 12.dp)
                         ) {
@@ -192,7 +191,6 @@ fun ChannelDrawer(
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (settingsFocused) Color(0xFF334155) else Color(0xFF111827))
                         .onFocusChanged { settingsFocused = it.isFocused }
-                        .focusable()
                         .clickable { onOpenSettings() }
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {

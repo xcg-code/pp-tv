@@ -102,7 +102,6 @@ fun SettingsDialog(
                 onClick = {
                     if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
                         onToggleCurrentFavorite()
-                        onDismiss()
                     }
                 }
             )
@@ -111,41 +110,59 @@ fun SettingsDialog(
                 title = "立即刷新云端直播源",
                 subtitle = "当前源更新时间：${state.feedUpdatedAt.ifBlank { "未知" }}",
                 onClick = {
-                    onRefreshFeed()
-                    onDismiss()
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onRefreshFeed()
+                    }
                 }
             )
 
             SettingsActionItem(
                 title = "画面比例：${state.aspectMode.label}",
-                subtitle = "点击在 自适应 / 全屏铺满 / 裁剪放大 间切换",
-                onClick = onCycleAspectMode
+                subtitle = "按确认键在 自适应 / 全屏铺满 / 裁剪放大 间切换，按返回键关闭设置",
+                onClick = {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onCycleAspectMode()
+                    }
+                }
             )
 
             SettingsActionItem(
                 title = "经典剧纯净裁边：${state.dramaCropLevel.label}",
-                subtitle = "点击切换 关闭 / 轻裁 1.08x / 标准 1.13x / 强裁 1.18x",
-                onClick = onCycleDramaCropLevel
+                subtitle = "按确认键切换 关闭 / 轻裁 1.08x / 标准 1.13x / 强裁 1.18x",
+                onClick = {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onCycleDramaCropLevel()
+                    }
+                }
             )
 
             SettingsActionItem(
                 title = "调试诊断浮窗：${if (state.debugMode) "已开启" else "已关闭"}",
                 subtitle = "左上角实时显示线路域名、缓冲时长、解码器与卡顿次数",
-                onClick = onToggleDebugMode
+                onClick = {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onToggleDebugMode()
+                    }
+                }
             )
 
             SettingsActionItem(
                 title = "导出 / 复制诊断日志",
                 subtitle = "支持手机一键复制，电视端扫码或局域网网页直接复制",
-                onClick = onOpenDebugExport
+                onClick = {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onOpenDebugExport()
+                    }
+                }
             )
 
             SettingsActionItem(
                 title = "检查应用更新（v${BuildConfig.VERSION_NAME}）",
                 subtitle = "自动检测 GitHub Release 新版本并一键安装",
                 onClick = {
-                    onCheckUpdate()
-                    onDismiss()
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onCheckUpdate()
+                    }
                 }
             )
 
@@ -205,7 +222,6 @@ private fun SettingsActionItem(
                 shape = RoundedCornerShape(10.dp)
             )
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
@@ -233,7 +249,6 @@ private fun SettingsSmallButton(text: String, onClick: () -> Unit) {
             .clip(RoundedCornerShape(8.dp))
             .background(if (focused) Color(0xFFF43F5E) else Color(0xFFE11D48))
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {

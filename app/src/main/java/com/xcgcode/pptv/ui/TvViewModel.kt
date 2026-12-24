@@ -686,14 +686,17 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openDebugExport() {
-        val lanUrl = debugLanServer.start()
-        _uiState.update {
-            it.copy(
-                showSettings = false,
-                showDrawer = false,
-                showDebugExport = true,
-                debugLanUrl = lanUrl
-            )
+        viewModelScope.launch {
+            val lanUrl = debugLanServer.start()
+            debugCollector.log("DEBUG", "导出局域网服务: ${lanUrl ?: "未获取到局域网IP"}")
+            _uiState.update {
+                it.copy(
+                    showSettings = false,
+                    showDrawer = false,
+                    showDebugExport = true,
+                    debugLanUrl = lanUrl
+                )
+            }
         }
     }
 

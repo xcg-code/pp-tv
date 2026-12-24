@@ -129,7 +129,7 @@ fun DebugExportDialog(
                             )
                         }
                         Text(
-                            text = "打开后点「一键复制全部日志」发给我即可；关闭本弹窗后局域网服务自动停止。",
+                            text = "请确保手机与电视连接同一个 Wi-Fi，扫码打不开时可直接在手机浏览器输入上方地址；关闭弹窗后服务自动停止。",
                             color = Color(0xFF94A3B8),
                             fontSize = 12.sp
                         )
@@ -227,7 +227,6 @@ private fun DebugDialogButton(
                 shape = RoundedCornerShape(10.dp)
             )
             .onFocusChanged { focused = it.isFocused }
-            .focusable()
             .clickable { onClick() }
             .padding(vertical = 11.dp)
     ) {
