@@ -7,50 +7,425 @@
       "id": "cctv",
       "name": "央视频道",
       "channels": [
-        { "id": "cctv1", "name": "CCTV-1 综合", "aliases": ["CCTV1", "CCTV-1", "CCTV1综合", "CCTV-1综合", "中央一台", "央视一套"] },
-        { "id": "cctv2", "name": "CCTV-2 财经", "aliases": ["CCTV2", "CCTV-2", "CCTV2财经", "CCTV-2财经"] },
-        { "id": "cctv3", "name": "CCTV-3 综艺", "aliases": ["CCTV3", "CCTV-3", "CCTV3综艺", "CCTV-3综艺"] },
-        { "id": "cctv4", "name": "CCTV-4 中文国际", "aliases": ["CCTV4", "CCTV-4", "CCTV4中文国际", "CCTV4亚洲"] },
-        { "id": "cctv5", "name": "CCTV-5 体育", "aliases": ["CCTV5", "CCTV-5", "CCTV5体育", "CCTV-5体育"] },
-        { "id": "cctv5p", "name": "CCTV-5+ 体育赛事", "aliases": ["CCTV5+", "CCTV-5+", "CCTV5PLUS", "CCTV5+体育赛事"] },
-        { "id": "cctv6", "name": "CCTV-6 电影", "aliases": ["CCTV6", "CCTV-6", "CCTV6电影", "CCTV-6电影"] },
-        { "id": "cctv7", "name": "CCTV-7 国防军事", "aliases": ["CCTV7", "CCTV-7", "CCTV7国防军事", "CCTV7军事"] },
-        { "id": "cctv8", "name": "CCTV-8 电视剧", "aliases": ["CCTV8", "CCTV-8", "CCTV8电视剧", "CCTV-8电视剧"] },
-        { "id": "cctv9", "name": "CCTV-9 纪录", "aliases": ["CCTV9", "CCTV-9", "CCTV9纪录", "CCTV9记录"] },
-        { "id": "cctv10", "name": "CCTV-10 科教", "aliases": ["CCTV10", "CCTV-10", "CCTV10科教"] },
-        { "id": "cctv11", "name": "CCTV-11 戏曲", "aliases": ["CCTV11", "CCTV-11", "CCTV11戏曲"] },
-        { "id": "cctv12", "name": "CCTV-12 社会与法", "aliases": ["CCTV12", "CCTV-12", "CCTV12社会与法"] },
-        { "id": "cctv13", "name": "CCTV-13 新闻", "aliases": ["CCTV13", "CCTV-13", "CCTV13新闻", "CCTV新闻"] },
-        { "id": "cctv14", "name": "CCTV-14 少儿", "aliases": ["CCTV14", "CCTV-14", "CCTV14少儿", "CCTV少儿"] },
-        { "id": "cctv15", "name": "CCTV-15 音乐", "aliases": ["CCTV15", "CCTV-15", "CCTV15音乐"] },
-        { "id": "cctv16", "name": "CCTV-16 奥林匹克", "aliases": ["CCTV16", "CCTV-16", "CCTV16奥林匹克"] },
-        { "id": "cctv17", "name": "CCTV-17 农业农村", "aliases": ["CCTV17", "CCTV-17", "CCTV17农业农村"] }
+        {
+          "id": "cctv1",
+          "name": "CCTV-1 综合",
+          "aliases": [
+            "CCTV1",
+            "CCTV-1",
+            "CCTV1综合",
+            "CCTV-1综合",
+            "中央一台",
+            "央视一套"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0001_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            },
+            {
+              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226016/index.m3u8",
+              "label": "IPv6 官方"
+            }
+          ]
+        },
+        {
+          "id": "cctv2",
+          "name": "CCTV-2 财经",
+          "aliases": [
+            "CCTV2",
+            "CCTV-2",
+            "CCTV2财经",
+            "CCTV-2财经"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0002_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv3",
+          "name": "CCTV-3 综艺",
+          "aliases": [
+            "CCTV3",
+            "CCTV-3",
+            "CCTV3综艺",
+            "CCTV-3综艺"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv4",
+          "name": "CCTV-4 中文国际",
+          "aliases": [
+            "CCTV4",
+            "CCTV-4",
+            "CCTV4中文国际",
+            "CCTV4亚洲"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0004_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv5",
+          "name": "CCTV-5 体育",
+          "aliases": [
+            "CCTV5",
+            "CCTV-5",
+            "CCTV5体育",
+            "CCTV-5体育"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0005_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv5p",
+          "name": "CCTV-5+ 体育赛事",
+          "aliases": [
+            "CCTV5+",
+            "CCTV-5+",
+            "CCTV5PLUS",
+            "CCTV5+体育赛事"
+          ]
+        },
+        {
+          "id": "cctv6",
+          "name": "CCTV-6 电影",
+          "aliases": [
+            "CCTV6",
+            "CCTV-6",
+            "CCTV6电影",
+            "CCTV-6电影"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv7",
+          "name": "CCTV-7 国防军事",
+          "aliases": [
+            "CCTV7",
+            "CCTV-7",
+            "CCTV7国防军事",
+            "CCTV7军事"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0007_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv8",
+          "name": "CCTV-8 电视剧",
+          "aliases": [
+            "CCTV8",
+            "CCTV-8",
+            "CCTV8电视剧",
+            "CCTV-8电视剧"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0008_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv9",
+          "name": "CCTV-9 纪录",
+          "aliases": [
+            "CCTV9",
+            "CCTV-9",
+            "CCTV9纪录",
+            "CCTV9记录"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv10",
+          "name": "CCTV-10 科教",
+          "aliases": [
+            "CCTV10",
+            "CCTV-10",
+            "CCTV10科教"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv11",
+          "name": "CCTV-11 戏曲",
+          "aliases": [
+            "CCTV11",
+            "CCTV-11",
+            "CCTV11戏曲"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0011_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv12",
+          "name": "CCTV-12 社会与法",
+          "aliases": [
+            "CCTV12",
+            "CCTV-12",
+            "CCTV12社会与法"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv13",
+          "name": "CCTV-13 新闻",
+          "aliases": [
+            "CCTV13",
+            "CCTV-13",
+            "CCTV13新闻",
+            "CCTV新闻"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0013_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv14",
+          "name": "CCTV-14 少儿",
+          "aliases": [
+            "CCTV14",
+            "CCTV-14",
+            "CCTV14少儿",
+            "CCTV少儿"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0014_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv15",
+          "name": "CCTV-15 音乐",
+          "aliases": [
+            "CCTV15",
+            "CCTV-15",
+            "CCTV15音乐"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0015_1.m3u8?key=txiptv&playlive=1",
+              "label": "国内高速"
+            }
+          ]
+        },
+        {
+          "id": "cctv16",
+          "name": "CCTV-16 奥林匹克",
+          "aliases": [
+            "CCTV16",
+            "CCTV-16",
+            "CCTV16奥林匹克"
+          ]
+        },
+        {
+          "id": "cctv17",
+          "name": "CCTV-17 农业农村",
+          "aliases": [
+            "CCTV17",
+            "CCTV-17",
+            "CCTV17农业农村"
+          ]
+        }
       ]
     },
     {
       "id": "satellite",
       "name": "卫视频道",
       "channels": [
-        { "id": "hunan", "name": "湖南卫视", "aliases": ["湖南卫视", "芒果台"] },
-        { "id": "zhejiang", "name": "浙江卫视", "aliases": ["浙江卫视"] },
-        { "id": "jiangsu", "name": "江苏卫视", "aliases": ["江苏卫视"] },
-        { "id": "dongfang", "name": "东方卫视", "aliases": ["东方卫视", "上海东方卫视"] },
-        { "id": "beijing", "name": "北京卫视", "aliases": ["北京卫视"] },
-        { "id": "guangdong", "name": "广东卫视", "aliases": ["广东卫视"] },
-        { "id": "shenzhen", "name": "深圳卫视", "aliases": ["深圳卫视"] },
-        { "id": "anhui", "name": "安徽卫视", "aliases": ["安徽卫视"] },
-        { "id": "shandong", "name": "山东卫视", "aliases": ["山东卫视"] },
-        { "id": "sichuan", "name": "四川卫视", "aliases": ["四川卫视"] },
-        { "id": "hubei", "name": "湖北卫视", "aliases": ["湖北卫视"] },
-        { "id": "tianjin", "name": "天津卫视", "aliases": ["天津卫视"] },
-        { "id": "heilongjiang", "name": "黑龙江卫视", "aliases": ["黑龙江卫视"] },
-        { "id": "liaoning", "name": "辽宁卫视", "aliases": ["辽宁卫视"] },
-        { "id": "jiangxi", "name": "江西卫视", "aliases": ["江西卫视"] },
-        { "id": "henan", "name": "河南卫视", "aliases": ["河南卫视"] },
-        { "id": "dongnan", "name": "东南卫视", "aliases": ["东南卫视", "福建东南卫视"] },
-        { "id": "chongqing", "name": "重庆卫视", "aliases": ["重庆卫视"] },
-        { "id": "hebei", "name": "河北卫视", "aliases": ["河北卫视"] },
-        { "id": "jilin", "name": "吉林卫视", "aliases": ["吉林卫视"] }
+        {
+          "id": "hunan",
+          "name": "湖南卫视",
+          "aliases": [
+            "湖南卫视",
+            "芒果台"
+          ]
+        },
+        {
+          "id": "zhejiang",
+          "name": "浙江卫视",
+          "aliases": [
+            "浙江卫视"
+          ]
+        },
+        {
+          "id": "jiangsu",
+          "name": "江苏卫视",
+          "aliases": [
+            "江苏卫视"
+          ]
+        },
+        {
+          "id": "dongfang",
+          "name": "东方卫视",
+          "aliases": [
+            "东方卫视",
+            "上海东方卫视"
+          ]
+        },
+        {
+          "id": "beijing",
+          "name": "北京卫视",
+          "aliases": [
+            "北京卫视"
+          ]
+        },
+        {
+          "id": "guangdong",
+          "name": "广东卫视",
+          "aliases": [
+            "广东卫视"
+          ]
+        },
+        {
+          "id": "shenzhen",
+          "name": "深圳卫视",
+          "aliases": [
+            "深圳卫视"
+          ]
+        },
+        {
+          "id": "anhui",
+          "name": "安徽卫视",
+          "aliases": [
+            "安徽卫视"
+          ]
+        },
+        {
+          "id": "shandong",
+          "name": "山东卫视",
+          "aliases": [
+            "山东卫视"
+          ]
+        },
+        {
+          "id": "sichuan",
+          "name": "四川卫视",
+          "aliases": [
+            "四川卫视"
+          ]
+        },
+        {
+          "id": "hubei",
+          "name": "湖北卫视",
+          "aliases": [
+            "湖北卫视"
+          ]
+        },
+        {
+          "id": "tianjin",
+          "name": "天津卫视",
+          "aliases": [
+            "天津卫视"
+          ]
+        },
+        {
+          "id": "heilongjiang",
+          "name": "黑龙江卫视",
+          "aliases": [
+            "黑龙江卫视"
+          ]
+        },
+        {
+          "id": "liaoning",
+          "name": "辽宁卫视",
+          "aliases": [
+            "辽宁卫视"
+          ]
+        },
+        {
+          "id": "jiangxi",
+          "name": "江西卫视",
+          "aliases": [
+            "江西卫视"
+          ]
+        },
+        {
+          "id": "henan",
+          "name": "河南卫视",
+          "aliases": [
+            "河南卫视"
+          ]
+        },
+        {
+          "id": "dongnan",
+          "name": "东南卫视",
+          "aliases": [
+            "东南卫视",
+            "福建东南卫视"
+          ]
+        },
+        {
+          "id": "chongqing",
+          "name": "重庆卫视",
+          "aliases": [
+            "重庆卫视"
+          ]
+        },
+        {
+          "id": "hebei",
+          "name": "河北卫视",
+          "aliases": [
+            "河北卫视"
+          ]
+        },
+        {
+          "id": "jilin",
+          "name": "吉林卫视",
+          "aliases": [
+            "吉林卫视"
+          ]
+        }
       ]
     },
     {
@@ -60,8 +435,14 @@
         {
           "id": "drama_liangjian",
           "name": "亮剑",
-          "aliases": ["亮剑", "亮剑轮播", "经典亮剑"],
-          "keywords": ["亮剑"],
+          "aliases": [
+            "亮剑",
+            "亮剑轮播",
+            "经典亮剑"
+          ],
+          "keywords": [
+            "亮剑"
+          ],
           "vod_loop": {
             "query": "亮剑",
             "must_contain": "亮剑",
@@ -69,16 +450,28 @@
             "default_episode_sec": 2700
           },
           "extra_live_urls": [
-            { "url": "huya://30080238", "label": "虎牙直连" },
-            { "url": "https://live.metshop.top/huya/30080238", "label": "轮播备用" }
+            {
+              "url": "huya://30080238",
+              "label": "虎牙直连"
+            },
+            {
+              "url": "https://live.metshop.top/huya/30080238",
+              "label": "轮播备用"
+            }
           ],
           "worker_rooms": []
         },
         {
           "id": "drama_zhifou",
           "name": "知否知否",
-          "aliases": ["知否", "知否知否", "知否知否应是绿肥红瘦"],
-          "keywords": ["知否"],
+          "aliases": [
+            "知否",
+            "知否知否",
+            "知否知否应是绿肥红瘦"
+          ],
+          "keywords": [
+            "知否"
+          ],
           "vod_loop": {
             "query": "知否知否应是绿肥红瘦",
             "must_contain": "绿肥红瘦",
@@ -86,15 +479,25 @@
             "default_episode_sec": 2700
           },
           "extra_live_urls": [
-            { "url": "https://live.metshop.top/yy/21881901", "label": "轮播备用" }
+            {
+              "url": "https://live.metshop.top/yy/21881901",
+              "label": "轮播备用"
+            }
           ],
           "worker_rooms": []
         },
         {
           "id": "drama_zhenhuan",
           "name": "甄嬛传",
-          "aliases": ["甄嬛传", "后宫甄嬛传", "甄嬛传轮播"],
-          "keywords": ["甄嬛传", "甄嬛"],
+          "aliases": [
+            "甄嬛传",
+            "后宫甄嬛传",
+            "甄嬛传轮播"
+          ],
+          "keywords": [
+            "甄嬛传",
+            "甄嬛"
+          ],
           "vod_loop": {
             "query": "甄嬛传",
             "must_contain": "甄嬛",
@@ -107,8 +510,12 @@
         {
           "id": "drama_fumuaqing",
           "name": "父母爱情",
-          "aliases": ["父母爱情"],
-          "keywords": ["父母爱情"],
+          "aliases": [
+            "父母爱情"
+          ],
+          "keywords": [
+            "父母爱情"
+          ],
           "vod_loop": {
             "query": "父母爱情",
             "exact_name": "父母爱情",
@@ -118,23 +525,39 @@
             "default_episode_sec": 2700
           },
           "extra_live_urls": [
-            { "url": "http://173.208.234.146/live/lbfumuaiqing.m3u8", "label": "高清轮播" },
-            { "url": "huya://11602071", "label": "虎牙直连" },
-            { "url": "https://live.metshop.top/yy/1354926650", "label": "轮播备用" }
+            {
+              "url": "http://173.208.234.146/live/lbfumuaiqing.m3u8",
+              "label": "高清轮播"
+            },
+            {
+              "url": "huya://11602071",
+              "label": "虎牙直连"
+            },
+            {
+              "url": "https://live.metshop.top/yy/1354926650",
+              "label": "轮播备用"
+            }
           ],
           "worker_rooms": []
         },
         {
           "id": "drama_wulin",
           "name": "武林外传",
-          "aliases": ["武林外传", "武林外传轮播"],
-          "keywords": ["武林外传"],
+          "aliases": [
+            "武林外传",
+            "武林外传轮播"
+          ],
+          "keywords": [
+            "武林外传"
+          ],
           "vod_loop": {
             "query": "武林外传",
             "exact_name": "武林外传",
             "prefer_year": "2006",
             "must_contain": "武林外传",
-            "must_not_contain": ["话剧"],
+            "must_not_contain": [
+              "话剧"
+            ],
             "min_episodes": 75,
             "default_episode_sec": 2700
           },
@@ -144,14 +567,20 @@
         {
           "id": "drama_jimao",
           "name": "鸡毛飞上天",
-          "aliases": ["鸡毛飞上天"],
-          "keywords": ["鸡毛飞上天"],
+          "aliases": [
+            "鸡毛飞上天"
+          ],
+          "keywords": [
+            "鸡毛飞上天"
+          ],
           "vod_loop": {
             "query": "鸡毛飞上天",
             "exact_name": "鸡毛飞上天",
             "prefer_year": "2017",
             "must_contain": "鸡毛飞上天",
-            "must_not_contain": ["狂飙"],
+            "must_not_contain": [
+              "狂飙"
+            ],
             "min_episodes": 50,
             "default_episode_sec": 2700
           },
@@ -161,14 +590,21 @@
         {
           "id": "drama_xuebao",
           "name": "雪豹",
-          "aliases": ["雪豹"],
-          "keywords": ["雪豹"],
+          "aliases": [
+            "雪豹"
+          ],
+          "keywords": [
+            "雪豹"
+          ],
           "vod_loop": {
             "query": "雪豹",
             "exact_name": "雪豹",
             "prefer_year": "2010",
             "must_contain": "雪豹",
-            "must_not_contain": ["坚强岁月", "突击队"],
+            "must_not_contain": [
+              "坚强岁月",
+              "突击队"
+            ],
             "min_episodes": 35,
             "default_episode_sec": 2700
           },
@@ -178,14 +614,21 @@
         {
           "id": "drama_qianfu",
           "name": "潜伏",
-          "aliases": ["潜伏"],
-          "keywords": ["潜伏"],
+          "aliases": [
+            "潜伏"
+          ],
+          "keywords": [
+            "潜伏"
+          ],
           "vod_loop": {
             "query": "潜伏",
             "exact_name": "潜伏",
             "prefer_year": "2009",
             "must_contain": "潜伏",
-            "must_not_contain": ["黎明之前", "恋爱"],
+            "must_not_contain": [
+              "黎明之前",
+              "恋爱"
+            ],
             "min_episodes": 28,
             "default_episode_sec": 2700
           },
@@ -195,14 +638,20 @@
         {
           "id": "drama_langyabang",
           "name": "琅琊榜",
-          "aliases": ["琅琊榜"],
-          "keywords": ["琅琊榜"],
+          "aliases": [
+            "琅琊榜"
+          ],
+          "keywords": [
+            "琅琊榜"
+          ],
           "vod_loop": {
             "query": "琅琊榜",
             "exact_name": "琅琊榜",
             "prefer_year": "2015",
             "must_contain": "琅琊榜",
-            "must_not_contain": ["风起长林"],
+            "must_not_contain": [
+              "风起长林"
+            ],
             "min_episodes": 50,
             "default_episode_sec": 2700
           },

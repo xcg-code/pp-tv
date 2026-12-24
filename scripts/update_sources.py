@@ -27,6 +27,10 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTM
 SSL_CTX = ssl.create_default_context()
 SSL_CTX.check_hostname = False
 SSL_CTX.verify_mode = ssl.CERT_NONE
+DIRECT_OPENER = urllib.request.build_opener(
+    urllib.request.ProxyHandler({}),
+    urllib.request.HTTPSHandler(context=SSL_CTX),
+)
 
 GROUP_RE = re.compile(r'group-title="([^"]*)"')
 UA_RE = re.compile(r'http-user-agent="([^"]*)"')
@@ -146,14 +150,24 @@ def matches_blacklist(text: str, blacklist: list[str]) -> bool:
     return any(p in lower for p in blacklist)
 
 
+def _open_stream(req: urllib.request.Request, timeout: float):
+    """
+    优先直连探测（不走海外 HTTP_PROXY），真实模拟中国大陆家庭电视网络环境；
+    在 GitHub Actions 无国内直连环境（环境变量 PROBE_USE_ENV_PROXY=1）时走默认网络。
+    """
+    if os.getenv("PROBE_USE_ENV_PROXY", "0") == "1":
+        return urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX)
+    return DIRECT_OPENER.open(req, timeout=timeout)
+
+
 def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | None = None) -> tuple[bool, float, str]:
     """
     深度探测直播流真实可播性：
     1. 过滤黑名单（纯音频、Flash、已知循环广告野站）；
-    2. 过滤假 200 HTML/JSON 错误页；
-    3. 对 HLS (#EXTM3U) 继续跟踪嵌套 playlist 并实际拉取第一个媒体分片前 16KB 测速，
-       彻底淘汰“m3u8 200 但分片 404/卡死/纯音频/广告占位”的假活源；
-    4. 返回 (是否可用, 耗时ms, 跳转后去参路径key用于跨台同广告流去重)。
+    2. 优先直连测活，真实反映国内电视网络；
+    3. 过滤假 200 HTML/JSON 错误页与静态 MP4 广告占位视频（ftyp）；
+    4. 对 HLS (#EXTM3U) 继续跟踪嵌套 playlist 并实际拉取第一个媒体分片前 16KB 测速；
+    5. 返回 (是否可用, 耗时ms, 跳转后去参路径key用于跨台同广告流去重)。
     """
     bl = [p.lower() for p in (blacklist or [])]
     url = item["url"]
@@ -171,18 +185,22 @@ def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | No
 
     try:
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
+        with _open_stream(req, timeout=timeout) as resp:
             if getattr(resp, "status", 200) >= 400:
                 return False, 99999.0, ""
             final_url = resp.geturl()
             if matches_blacklist(final_url, bl):
                 return False, 99999.0, ""
             ctype = (resp.headers.get("Content-Type") or "").lower()
-            if "flash" in ctype or "audio/" in ctype:
+            if "flash" in ctype or "audio/" in ctype or "video/mp4" in ctype:
                 return False, 99999.0, ""
             first_bytes = resp.read(8192)
             if not first_bytes:
                 return False, 99999.0, ""
+
+        # 过滤静态 MP4 占位/循环广告视频（魔数第 4~8 字节为 ftyp）
+        if len(first_bytes) >= 12 and first_bytes[4:8] == b"ftyp":
+            return False, 99999.0, ""
 
         parsed_final = urllib.parse.urlsplit(final_url)
         final_key = f"{parsed_final.scheme}://{parsed_final.netloc}{parsed_final.path}"
@@ -207,7 +225,7 @@ def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | No
                 if not next_uri or matches_blacklist(next_uri, bl):
                     return False, 99999.0, ""
                 seg_req = urllib.request.Request(next_uri, headers={**headers, "Range": "bytes=0-16383"})
-                with urllib.request.urlopen(seg_req, timeout=timeout, context=SSL_CTX) as seg_resp:
+                with _open_stream(seg_req, timeout=timeout) as seg_resp:
                     if getattr(seg_resp, "status", 200) >= 400:
                         return False, 99999.0, ""
                     if matches_blacklist(seg_resp.geturl(), bl):
@@ -226,8 +244,10 @@ def probe_stream(item: dict[str, Any], timeout: float, blacklist: list[str] | No
             elapsed_ms = (time.monotonic() - start) * 1000.0
             return True, elapsed_ms, final_key
 
-        # 非 HLS（如 FLV / MPEG-TS），校验有足够字节且非纯文本错误
-        if len(first_bytes) < 128:
+        # 非 HLS 直播流仅放行 FLV 或 MPEG-TS (sync byte 0x47)
+        is_flv = first_bytes[:3] == b"FLV"
+        is_ts = len(first_bytes) >= 377 and first_bytes[0] == 0x47 and first_bytes[188] == 0x47
+        if not (is_flv or is_ts):
             return False, 99999.0, ""
         elapsed_ms = (time.monotonic() - start) * 1000.0
         return True, elapsed_ms, final_key
@@ -399,13 +419,17 @@ def main() -> None:
             f = futures[fut]
             text = fut.result()
             parsed = parse_feed_items(text, f.get("tag", "默认"))
+            for p_item in parsed:
+                p_item["feed_name"] = f["name"]
             print(f"[INFO] feed={f['name']} parsed={len(parsed)}")
             all_raw_items.extend(parsed)
 
-    # 归类去重
+    # 归类去重（先过滤黑名单，避免黑名单链接挤占每频道候选名额）
     candidates_by_id: dict[str, list[dict[str, Any]]] = {}
     seen_urls_by_id: dict[str, set[str]] = {}
     for item in all_raw_items:
+        if matches_blacklist(item["url"], blacklist):
+            continue
         ch_id = match_channel_id(item["name"], alias_to_id, keyword_rules)
         if not ch_id:
             continue
@@ -422,7 +446,7 @@ def main() -> None:
             seen = seen_urls_by_id.setdefault(ch_id, set())
             for extra in ch.get("extra_live_urls", []):
                 u = extra.get("url", "").strip()
-                if u and u not in seen:
+                if u and u not in seen and not matches_blacklist(u, blacklist):
                     seen.add(u)
                     candidates_by_id.setdefault(ch_id, []).insert(
                         0,
@@ -432,21 +456,40 @@ def main() -> None:
                             "url": u,
                             "headers": extra.get("headers") or {},
                             "tag": extra.get("label") or "直连",
+                            "feed_name": "__extra__",
                         },
                     )
 
-    # 限制每个频道待测候选数
+    # 按来源池 Round-Robin 穿插选取每频道待测候选，避免单个大源池挤掉其他优质源
+    def round_robin_pick(items: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+        buckets: dict[str, list[dict[str, Any]]] = {}
+        for x in items:
+            buckets.setdefault(x.get("feed_name", "default"), []).append(x)
+        picked: list[dict[str, Any]] = []
+        keys = list(buckets.keys())
+        idx = 0
+        while len(picked) < limit and keys:
+            k = keys[idx % len(keys)]
+            bucket = buckets[k]
+            if bucket:
+                picked.append(bucket.pop(0))
+            if not bucket:
+                keys.remove(k)
+            else:
+                idx += 1
+        return picked
+
     to_probe: list[tuple[str, dict[str, Any]]] = []
     for ch_id, items in candidates_by_id.items():
-        ipv4_items = [x for x in items if not is_ipv6_url(x["url"])][:28]
-        ipv6_items = [x for x in items if is_ipv6_url(x["url"])][:4]
+        ipv4_items = round_robin_pick([x for x in items if not is_ipv6_url(x["url"])], 40)
+        ipv6_items = round_robin_pick([x for x in items if is_ipv6_url(x["url"])], 8)
         for x in ipv4_items + ipv6_items:
             to_probe.append((ch_id, x))
 
     print(f"[INFO] deep-probing {len(to_probe)} candidate streams (blacklist={len(blacklist)})...")
     alive_by_id: dict[str, list[dict[str, Any]]] = {}
     final_key_channels: dict[str, set[str]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=36) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
         fut_map = {
             pool.submit(probe_stream, item, probe_timeout, blacklist): (ch_id, item)
             for ch_id, item in to_probe
