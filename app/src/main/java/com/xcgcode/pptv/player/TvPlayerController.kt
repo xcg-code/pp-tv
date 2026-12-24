@@ -87,10 +87,10 @@ class TvPlayerController(
         .setLoadControl(
             DefaultLoadControl.Builder()
                 .setBufferDurationsMs(
-                    /* minBufferMs = */ 1500,
-                    /* maxBufferMs = */ 12000,
-                    /* bufferForPlaybackMs = */ 400,
-                    /* bufferForPlaybackAfterRebufferMs = */ 800
+                    /* minBufferMs = */ 12000,
+                    /* maxBufferMs = */ 30000,
+                    /* bufferForPlaybackMs = */ 1000,
+                    /* bufferForPlaybackAfterRebufferMs = */ 2500
                 )
                 .build()
         )

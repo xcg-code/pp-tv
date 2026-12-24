@@ -177,6 +177,10 @@ fun PlayerOsdOverlay(
                                 if (state.videoResolution.isNotBlank()) {
                                     OsChip(text = state.videoResolution, bg = Color(0xFF1A4331))
                                 }
+                                OsChip(
+                                    text = if (state.ipv6Enabled) "IPv6就绪" else "仅IPv4",
+                                    bg = if (state.ipv6Enabled) Color(0xFF164E63) else Color(0xFF3F3F46)
+                                )
                             }
                         }
 

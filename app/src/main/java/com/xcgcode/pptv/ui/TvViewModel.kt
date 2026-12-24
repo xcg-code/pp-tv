@@ -37,6 +37,7 @@ data class TvUiState(
     val showLoadingSpinner: Boolean = false,
     val playbackUnavailableHint: String? = null,
     val videoResolution: String = "",
+    val ipv6Enabled: Boolean = false,
     val toastMessage: String? = null,
     val showDrawer: Boolean = false,
     val showOsd: Boolean = true,
@@ -108,6 +109,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         deviceHasIpv6 = playerController.hasGlobalIpv6()
+        _uiState.update { it.copy(ipv6Enabled = deviceHasIpv6) }
         observePreferences()
         bootstrapFeed()
         checkUpdateSilently()
@@ -156,6 +158,9 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshRemoteFeed() {
         viewModelScope.launch {
             showToast("正在同步最新频道源...")
+            deviceHasIpv6 = playerController.hasGlobalIpv6()
+            _uiState.update { it.copy(ipv6Enabled = deviceHasIpv6) }
+            preferencesStore.clearPreferredSources()
             val remote = repository.fetchRemoteFeed(forceBustCache = true)
             if (remote != null) {
                 applyFeed(remote.feed, remote.sourceUrl, autoStart = _uiState.value.currentChannel == null)
@@ -228,8 +233,10 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             if (v4Only.isNotEmpty()) v4Only else raw
         }
 
+        // 若本机已具备 IPv6 且频道有 IPv6 源，不再被旧版缓存的慢速 IPv4 粘滞覆盖
         val pref = ordered.firstOrNull { it.url == preferredUrl }
-        return if (pref != null) {
+        val allowPref = pref != null && (!deviceHasIpv6 || pref.isIpv6 || ordered.none { it.isIpv6 })
+        return if (allowPref && pref != null) {
             listOf(pref) + ordered.filter { it.url != preferredUrl }
         } else {
             ordered

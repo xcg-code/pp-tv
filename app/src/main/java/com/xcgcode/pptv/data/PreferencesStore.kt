@@ -96,6 +96,12 @@ class PreferencesStore(private val context: Context) {
         return decodeMap(raw)[channelId]
     }
 
+    suspend fun clearPreferredSources() {
+        context.ppTvDataStore.edit { prefs ->
+            prefs.remove(KEY_PREFERRED_SOURCES)
+        }
+    }
+
     private fun decodeMap(raw: String?): Map<String, String> {
         if (raw.isNullOrBlank()) return emptyMap()
         return runCatching { json.decodeFromString<Map<String, String>>(raw) }.getOrDefault(emptyMap())

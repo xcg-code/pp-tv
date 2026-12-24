@@ -64,8 +64,13 @@
     },
     {
       "name": "fanmingming-ipv6",
-      "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
+      "url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u",
       "tag": "IPv6"
+    },
+    {
+      "name": "yuechan-iptv",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/refs/heads/main/IPTV.m3u",
+      "tag": "官方"
     }
   ],
   "vod_apis": [
