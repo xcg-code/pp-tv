@@ -145,4 +145,5 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore(release): update version.json to v${VER_NAME} [skip ci]"
             git push origin main
+            curl -s "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/sources/dist/version.json" || true
           fi

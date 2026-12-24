@@ -26,11 +26,17 @@ class AppUpdater(private val context: Context) {
         .build()
 
     suspend fun checkForUpdate(): AppVersionInfo? = withContext(Dispatchers.IO) {
-        for (url in DefaultSeedConfig.versionCheckUrls) {
+        var latestFound: AppVersionInfo? = null
+        val ts = System.currentTimeMillis()
+
+        for (rawUrl in DefaultSeedConfig.versionCheckUrls) {
+            val sep = if (rawUrl.contains("?")) "&" else "?"
+            val url = "${rawUrl}${sep}t=$ts"
             val text = runCatching {
                 val request = Request.Builder()
                     .url(url)
                     .header("User-Agent", "PpFamilyTV/${BuildConfig.VERSION_NAME}")
+                    .header("Cache-Control", "no-cache")
                     .build()
                 client.newCall(request).execute().use { resp ->
                     if (!resp.isSuccessful) return@use null
@@ -41,25 +47,48 @@ class AppUpdater(private val context: Context) {
             val info = runCatching { json.decodeFromString<AppVersionInfo>(text) }.getOrNull()
                 ?: continue
 
-            if (info.versionCode > BuildConfig.VERSION_CODE && info.apkUrl.isNotBlank()) {
-                return@withContext info
+            if (info.apkUrl.isNotBlank() &&
+                (latestFound == null || info.versionCode > latestFound.versionCode)
+            ) {
+                latestFound = info
             }
-            return@withContext null
         }
-        null
+
+        latestFound?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
     }
 
     suspend fun downloadApk(
         apkUrl: String,
         onProgress: (Float) -> Unit
     ): File? = withContext(Dispatchers.IO) {
-        runCatching {
+        val candidates = buildList {
+            if (apkUrl.startsWith("https://github.com/")) {
+                add("https://gh-proxy.com/$apkUrl")
+                add("https://ghfast.top/$apkUrl")
+            }
+            add(apkUrl)
+        }.distinct()
+
+        for (targetUrl in candidates) {
+            val downloaded = downloadSingleUrl(targetUrl, onProgress)
+            if (downloaded != null && downloaded.length() > 100_000L) {
+                return@withContext downloaded
+            }
+        }
+        null
+    }
+
+    private fun downloadSingleUrl(
+        url: String,
+        onProgress: (Float) -> Unit
+    ): File? {
+        return runCatching {
             val dir = File(context.cacheDir, "updates").apply { mkdirs() }
             val target = File(dir, "pp-tv-update.apk")
             if (target.exists()) target.delete()
 
             val request = Request.Builder()
-                .url(apkUrl)
+                .url(url)
                 .header("User-Agent", "PpFamilyTV/${BuildConfig.VERSION_NAME}")
                 .build()
 
