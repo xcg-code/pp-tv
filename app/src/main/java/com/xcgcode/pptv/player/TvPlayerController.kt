@@ -83,15 +83,15 @@ class TvPlayerController(
     private val miguClientId: String = md5Hex(System.currentTimeMillis().toString())
 
     private val probeClient = OkHttpClient.Builder()
-        .connectTimeout(3500, TimeUnit.MILLISECONDS)
-        .readTimeout(4000, TimeUnit.MILLISECONDS)
+        .connectTimeout(2200, TimeUnit.MILLISECONDS)
+        .readTimeout(3500, TimeUnit.MILLISECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .build()
 
     private val noRedirectClient = OkHttpClient.Builder()
-        .connectTimeout(3500, TimeUnit.MILLISECONDS)
-        .readTimeout(4000, TimeUnit.MILLISECONDS)
+        .connectTimeout(2200, TimeUnit.MILLISECONDS)
+        .readTimeout(3500, TimeUnit.MILLISECONDS)
         .followRedirects(false)
         .followSslRedirects(false)
         .build()
@@ -320,6 +320,22 @@ class TvPlayerController(
     }
 
     fun hasGlobalIpv6(): Boolean = detectGlobalIpv6Prefix() != null
+
+    /**
+     * 开屏期间后台预热咪咕接口 DNS/TLS，避免首个央视频道冷启动耗时 7 秒。
+     */
+    fun prewarmConnections() {
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                val req = Request.Builder()
+                    .url("https://play.miguvideo.com/")
+                    .head()
+                    .header("User-Agent", defaultUa)
+                    .build()
+                probeClient.newCall(req).execute().close()
+            }
+        }
+    }
 
     fun playStream(
         url: String,

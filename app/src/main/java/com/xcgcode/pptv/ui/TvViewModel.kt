@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.net.Uri
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.xcgcode.pptv.data.AppVersionInfo
@@ -82,6 +84,9 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private var triedFallbackLiveForVirtualLoop: Boolean = false
     private var consecutiveFailures: Int = 0
     private var deviceIpv6Prefix: String? = null
+    // 域名级短时熔断冷却表（host -> 冷却截止 elapsedRealtime ms），避免同一慢节点在连续换台时反复卡 4 秒
+    private val hostCooldownUntilMs = mutableMapOf<String, Long>()
+    private val hostCooldownDurationMs = 5 * 60 * 1000L
 
     private var osdHideJob: Job? = null
     private var toastHideJob: Job? = null
@@ -122,6 +127,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             scheduleLoadingSpinner()
         },
         onStreamError = { reason ->
+            markCurrentSourceHostCooldown(reason)
             debugCollector.log("FAILOVER", "触发静默切线 reason=$reason")
             handlePlaybackFailureSilently()
         },
@@ -134,8 +140,33 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         refreshNetworkStatus()
         observePreferences()
         observeDebugMetrics()
+        playerController.prewarmConnections()
         bootstrapFeed()
         checkUpdateSilently()
+    }
+
+    private fun extractSourceHost(url: String): String {
+        if (url.startsWith("migu://") || url.startsWith("huya://")) return ""
+        return runCatching { Uri.parse(url).host.orEmpty().lowercase() }.getOrDefault("")
+    }
+
+    private fun isHostInCooldown(url: String): Boolean {
+        val host = extractSourceHost(url)
+        if (host.isBlank()) return false
+        val until = hostCooldownUntilMs[host] ?: return false
+        if (SystemClock.elapsedRealtime() < until) return true
+        hostCooldownUntilMs.remove(host)
+        return false
+    }
+
+    private fun markCurrentSourceHostCooldown(reason: String) {
+        val ch = _uiState.value.currentChannel ?: return
+        if (ch.mode == ChannelMode.VIRTUAL_LOOP && !useOfficialLiveForDrama && !triedFallbackLiveForVirtualLoop) return
+        val src = orderedSourcesForCurrentChannel.getOrNull(_uiState.value.currentSourceIndex) ?: return
+        val host = extractSourceHost(src.url)
+        if (host.isBlank()) return
+        hostCooldownUntilMs[host] = SystemClock.elapsedRealtime() + hostCooldownDurationMs
+        debugCollector.log("COOLDOWN", "域名 $host 熔断降权5分钟 (reason=$reason)")
     }
 
     private fun preferredSourceKey(channelId: String): String {
@@ -155,6 +186,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val changed = _uiState.value.networkBadge != badge
         _uiState.update { it.copy(networkBadge = badge) }
         if (changed) {
+            hostCooldownUntilMs.clear()
             debugCollector.log("NET", "网络状态=$badge ipv6Prefix=${prefix ?: "none"}")
         }
     }
@@ -223,6 +255,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             showToast("正在同步最新频道源...")
             refreshNetworkStatus()
+            hostCooldownUntilMs.clear()
             preferencesStore.clearPreferredSources()
             val remote = repository.fetchRemoteFeed(forceBustCache = true)
             if (remote != null) {
@@ -328,16 +361,17 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val ordered = usable
             .withIndex()
             .sortedWith(
-                compareByDescending<IndexedValue<StreamSource>> { sourceQualityRank(it.value) }
+                compareBy<IndexedValue<StreamSource>> { isHostInCooldown(it.value.url) }
+                    .thenByDescending { sourceQualityRank(it.value) }
                     .thenByDescending { it.value.priority }
                     .thenBy { it.index }
             )
             .map { it.value }
 
-        // 仅当记忆源属于当前频道最高清晰度档位时才置顶；
-        // 避免某次临时降级到 480P 后永久锁死在低清线路，下次切台重新优先尝试最高清！
-        val maxRank = ordered.maxOfOrNull { sourceQualityRank(it) } ?: 0
-        val pref = ordered.firstOrNull { it.url == preferredUrl && sourceQualityRank(it) >= maxRank }
+        // 仅当记忆源未熔断且属于当前可用线路最高清晰度档位时才置顶；
+        val healthy = ordered.filterNot { isHostInCooldown(it.url) }.ifEmpty { ordered }
+        val maxRank = healthy.maxOfOrNull { sourceQualityRank(it) } ?: 0
+        val pref = healthy.firstOrNull { it.url == preferredUrl && sourceQualityRank(it) >= maxRank }
         return if (pref != null) {
             listOf(pref) + ordered.filter { it.url != preferredUrl }
         } else {
@@ -426,7 +460,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                     url = pos.episode.url,
                     headers = pos.episode.headers,
                     startPositionMs = pos.positionMs,
-                    timeoutMs = 6000L
+                    timeoutMs = 7500L
                 )
                 return
             }
