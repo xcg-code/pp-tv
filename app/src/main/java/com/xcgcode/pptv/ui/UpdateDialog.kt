@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xcgcode.pptv.data.AppVersionInfo
+import kotlinx.coroutines.delay
 
 @Composable
 fun UpdateDialog(
@@ -44,8 +45,11 @@ fun UpdateDialog(
     onDismiss: () -> Unit
 ) {
     val confirmFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        runCatching { confirmFocus.requestFocus() }
+    LaunchedEffect(info.versionCode, downloading) {
+        if (!downloading) {
+            delay(60L)
+            runCatching { confirmFocus.requestFocus() }
+        }
     }
 
     Box(

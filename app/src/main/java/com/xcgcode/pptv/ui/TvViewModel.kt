@@ -814,7 +814,16 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val update = appUpdater.checkForUpdate()
             if (update != null) {
-                _uiState.update { it.copy(availableUpdate = update) }
+                debugLanServer.stop()
+                _uiState.update {
+                    it.copy(
+                        showDrawer = false,
+                        showSettings = false,
+                        showDebugExport = false,
+                        debugLanUrl = null,
+                        availableUpdate = update
+                    )
+                }
             } else if (showNoUpdateToast) {
                 showToast("当前已是最新版本")
             }

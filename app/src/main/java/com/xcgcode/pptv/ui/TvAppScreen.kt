@@ -48,8 +48,10 @@ fun TvAppScreen(
     // 防止电视遥控器松开确认键时 KeyUp 穿透到刚打开的选台抽屉/设置弹窗导致瞬间自动关闭。
     var swallowKeyUpCode by remember { mutableIntStateOf(-1) }
 
-    LaunchedEffect(state.showDrawer, state.showSettings, state.showDebugExport, state.availableUpdate) {
-        if (!state.showDrawer && !state.showSettings && !state.showDebugExport && state.availableUpdate == null) {
+    val hasModalOpen = state.showDrawer || state.showSettings || state.showDebugExport || state.availableUpdate != null
+
+    LaunchedEffect(hasModalOpen) {
+        if (!hasModalOpen) {
             runCatching { rootFocusRequester.requestFocus() }
         }
     }
@@ -59,7 +61,7 @@ fun TvAppScreen(
             .fillMaxSize()
             .background(Color.Black)
             .focusRequester(rootFocusRequester)
-            .focusable()
+            .focusable(enabled = !hasModalOpen)
             .onPreviewKeyEvent { event ->
                 val keyCode = event.nativeKeyEvent.keyCode
 
@@ -225,8 +227,8 @@ fun TvAppScreen(
         // OSD 信息层
         PlayerOsdOverlay(state = state)
 
-        // 选台与收藏抽屉
-        if (state.showDrawer) {
+        // 选台与收藏抽屉（更新弹窗显示时互斥隐藏，防止焦点被底层列表抢走）
+        if (state.showDrawer && state.availableUpdate == null) {
             ChannelDrawer(
                 state = state,
                 onSelectChannel = { ch, gid -> viewModel.playChannel(ch, gid) },
@@ -237,7 +239,7 @@ fun TvAppScreen(
         }
 
         // 设置弹窗
-        if (state.showSettings) {
+        if (state.showSettings && state.availableUpdate == null) {
             SettingsDialog(
                 state = state,
                 onToggleCurrentFavorite = { viewModel.toggleCurrentChannelFavorite() },
@@ -253,7 +255,7 @@ fun TvAppScreen(
         }
 
         // 诊断日志导出弹窗（含二维码 + 局域网地址 + 剪贴板一键复制）
-        if (state.showDebugExport) {
+        if (state.showDebugExport && state.availableUpdate == null) {
             DebugExportDialog(
                 lanUrl = state.debugLanUrl,
                 onCopyToClipboard = { viewModel.copyDebugLogsToClipboard() },
