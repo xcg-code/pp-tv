@@ -94,30 +94,6 @@ fun PlayerOsdOverlay(
             }
         }
 
-        // 顶部简洁提示 Toast
-        AnimatedVisibility(
-            visible = state.toastMessage != null,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 28.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Color(0xCC181024))
-                    .padding(horizontal = 24.dp, vertical = 10.dp)
-            ) {
-                Text(
-                    text = state.toastMessage.orEmpty(),
-                    color = Color(0xFFFFF4E6),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-
         // 右上角遥控器数字键直达频道 HUD
         AnimatedVisibility(
             visible = state.digitInput.isNotBlank() && !state.showSplash,
@@ -284,6 +260,35 @@ fun PlayerOsdOverlay(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun TopToastOverlay(toastMessage: String?) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedVisibility(
+            visible = toastMessage != null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 28.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xE6181024))
+                    .border(1.dp, Color(0x88F6B987), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 24.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = toastMessage.orEmpty(),
+                    color = Color(0xFFFFF4E6),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }

@@ -7,7 +7,11 @@ import com.xcgcode.pptv.BuildConfig
 import com.xcgcode.pptv.data.AppVersionInfo
 import com.xcgcode.pptv.data.DefaultSeedConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -19,8 +23,8 @@ class AppUpdater(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
 
     private val checkClient = OkHttpClient.Builder()
-        .connectTimeout(4, TimeUnit.SECONDS)
-        .readTimeout(5, TimeUnit.SECONDS)
+        .connectTimeout(2500, TimeUnit.MILLISECONDS)
+        .readTimeout(3000, TimeUnit.MILLISECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .build()
@@ -32,36 +36,61 @@ class AppUpdater(private val context: Context) {
         .followSslRedirects(true)
         .build()
 
+    /**
+     * 并发竞速查询所有镜像节点的 version.json：
+     * 任意镜像一检测到新版本立即返回（通常 < 1 秒），彻底避免串行等待 raw.githubusercontent.com 超时。
+     */
     suspend fun checkForUpdate(): AppVersionInfo? = withContext(Dispatchers.IO) {
-        var latestFound: AppVersionInfo? = null
+        val urls = DefaultSeedConfig.versionCheckUrls
+        if (urls.isEmpty()) return@withContext null
         val ts = System.currentTimeMillis()
 
-        for (rawUrl in DefaultSeedConfig.versionCheckUrls) {
-            val sep = if (rawUrl.contains("?")) "&" else "?"
-            val url = "${rawUrl}${sep}t=$ts"
-            val text = runCatching {
-                val request = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", "PpFamilyTV/${BuildConfig.VERSION_NAME}")
-                    .header("Cache-Control", "no-cache")
-                    .build()
-                checkClient.newCall(request).execute().use { resp ->
-                    if (!resp.isSuccessful) return@use null
-                    resp.body?.string()
+        withTimeoutOrNull(4500L) {
+            coroutineScope {
+                val resultChan = Channel<AppVersionInfo?>(capacity = urls.size)
+                val jobs = urls.map { rawUrl ->
+                    launch(Dispatchers.IO) {
+                        val info = fetchSingleVersion(rawUrl, ts)
+                        resultChan.trySend(info)
+                    }
                 }
-            }.getOrNull() ?: continue
 
-            val info = runCatching { json.decodeFromString<AppVersionInfo>(text) }.getOrNull()
-                ?: continue
-
-            if (info.apkUrl.isNotBlank() &&
-                (latestFound == null || info.versionCode > latestFound.versionCode)
-            ) {
-                latestFound = info
+                var bestInfo: AppVersionInfo? = null
+                var received = 0
+                while (received < urls.size) {
+                    val info = resultChan.receive()
+                    received++
+                    if (info != null && info.apkUrl.isNotBlank()) {
+                        if (bestInfo == null || info.versionCode > bestInfo.versionCode) {
+                            bestInfo = info
+                        }
+                        // 任意节点查到新版本立即返回，取消其余慢节点请求
+                        if (info.versionCode > BuildConfig.VERSION_CODE) {
+                            jobs.forEach { it.cancel() }
+                            return@coroutineScope info
+                        }
+                    }
+                }
+                bestInfo?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
             }
         }
+    }
 
-        latestFound?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
+    private fun fetchSingleVersion(rawUrl: String, ts: Long): AppVersionInfo? {
+        val sep = if (rawUrl.contains("?")) "&" else "?"
+        val url = "${rawUrl}${sep}t=$ts"
+        val text = runCatching {
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", "PpFamilyTV/${BuildConfig.VERSION_NAME}")
+                .header("Cache-Control", "no-cache")
+                .build()
+            checkClient.newCall(request).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                resp.body?.string()
+            }
+        }.getOrNull() ?: return null
+        return runCatching { json.decodeFromString<AppVersionInfo>(text) }.getOrNull()
     }
 
     suspend fun downloadApk(

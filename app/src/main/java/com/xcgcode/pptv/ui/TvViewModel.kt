@@ -63,6 +63,8 @@ data class TvUiState(
     val feedUpdatedAt: String = "",
     val feedSourceLabel: String = "",
     val availableUpdate: AppVersionInfo? = null,
+    val checkingUpdate: Boolean = false,
+    val updateCheckHint: String = "",
     val updateDownloading: Boolean = false,
     val updateProgress: Float = 0f
 )
@@ -811,12 +813,23 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkUpdateSilently(showNoUpdateToast: Boolean = false) {
+        if (_uiState.value.checkingUpdate) return
         viewModelScope.launch {
+            if (showNoUpdateToast) {
+                _uiState.update {
+                    it.copy(
+                        checkingUpdate = true,
+                        updateCheckHint = "正在并发连接镜像检查最新版本..."
+                    )
+                }
+            }
             val update = appUpdater.checkForUpdate()
             if (update != null) {
                 debugLanServer.stop()
                 _uiState.update {
                     it.copy(
+                        checkingUpdate = false,
+                        updateCheckHint = "发现新版本 v${update.versionName}",
                         showDrawer = false,
                         showSettings = false,
                         showDebugExport = false,
@@ -824,8 +837,16 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                         availableUpdate = update
                     )
                 }
-            } else if (showNoUpdateToast) {
-                showToast("当前已是最新版本")
+            } else {
+                _uiState.update {
+                    it.copy(
+                        checkingUpdate = false,
+                        updateCheckHint = if (showNoUpdateToast) "检查完成：当前已是最新版本" else it.updateCheckHint
+                    )
+                }
+                if (showNoUpdateToast) {
+                    showToast("当前已是最新版本")
+                }
             }
         }
     }

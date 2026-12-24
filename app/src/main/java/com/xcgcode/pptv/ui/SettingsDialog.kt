@@ -157,8 +157,12 @@ fun SettingsDialog(
             )
 
             SettingsActionItem(
-                title = "检查应用更新（v${BuildConfig.VERSION_NAME}）",
-                subtitle = "自动检测 GitHub Release 新版本并一键安装",
+                title = if (state.checkingUpdate) {
+                    "正在检查更新...（当前 v${BuildConfig.VERSION_NAME}）"
+                } else {
+                    "检查应用更新（v${BuildConfig.VERSION_NAME}）"
+                },
+                subtitle = state.updateCheckHint.ifBlank { "并发检测 GitHub 高速镜像，发现新版一键安装" },
                 onClick = {
                     if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
                         onCheckUpdate()

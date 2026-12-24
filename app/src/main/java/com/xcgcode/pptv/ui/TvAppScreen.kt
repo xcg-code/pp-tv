@@ -275,6 +275,9 @@ fun TvAppScreen(
             )
         }
 
+        // 顶部 Toast 永远置顶于所有弹窗之上，确保在设置页操作时提示清晰可见
+        TopToastOverlay(toastMessage = state.toastMessage)
+
         // 方案 B「皮皮家族」开屏页（最多展示 2 秒，后台同步预播首台）
         SplashOverlay(
             visible = state.showSplash,
