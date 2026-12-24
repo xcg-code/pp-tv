@@ -12,6 +12,7 @@ import com.xcgcode.pptv.data.ChannelMode
 import com.xcgcode.pptv.data.ChannelRepository
 import com.xcgcode.pptv.data.DefaultSeedConfig
 import com.xcgcode.pptv.data.PreferencesStore
+import com.xcgcode.pptv.data.StreamSource
 import com.xcgcode.pptv.player.TvPlayerController
 import com.xcgcode.pptv.player.VirtualLoopEngine
 import com.xcgcode.pptv.updater.AppUpdater
@@ -24,15 +25,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class TvUiState(
+    val showSplash: Boolean = true,
     val groups: List<ChannelGroup> = emptyList(),
     val favoriteIds: Set<String> = emptySet(),
     val currentGroupId: String = "",
     val currentChannel: Channel? = null,
     val currentSourceIndex: Int = 0,
+    val currentSourceTotal: Int = 0,
+    val currentSourceLabel: String = "",
     val currentEpisodeTitle: String = "",
-    val isBuffering: Boolean = true,
+    val showLoadingSpinner: Boolean = false,
+    val playbackUnavailableHint: String? = null,
     val videoResolution: String = "",
-    val statusMessage: String = "正在加载频道...",
     val toastMessage: String? = null,
     val showDrawer: Boolean = false,
     val showOsd: Boolean = true,
@@ -56,27 +60,34 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<TvUiState> = _uiState.asStateFlow()
 
     private var rawFeed: ChannelFeed = ChannelFeed()
+    private var orderedSourcesForCurrentChannel: List<StreamSource> = emptyList()
     private var currentVirtualEpisodeIndex: Int = 0
+    private var triedFallbackLiveForVirtualLoop: Boolean = false
     private var consecutiveFailures: Int = 0
+    private var deviceHasIpv6: Boolean = false
+
     private var osdHideJob: Job? = null
     private var toastHideJob: Job? = null
+    private var loadingDelayJob: Job? = null
+    private var playDebounceJob: Job? = null
 
     val playerController: TvPlayerController = TvPlayerController(
         context = application,
         scope = viewModelScope,
         onReady = { width, height ->
             consecutiveFailures = 0
+            cancelLoadingSpinner()
             val res = if (width > 0 && height > 0) "${width}x${height}" else ""
             _uiState.update {
                 it.copy(
-                    isBuffering = false,
-                    videoResolution = res,
-                    statusMessage = ""
+                    showLoadingSpinner = false,
+                    playbackUnavailableHint = null,
+                    videoResolution = res
                 )
             }
             val ch = _uiState.value.currentChannel
-            val src = ch?.sources?.getOrNull(_uiState.value.currentSourceIndex)
-            if (ch != null && src != null) {
+            val src = orderedSourcesForCurrentChannel.getOrNull(_uiState.value.currentSourceIndex)
+            if (ch != null && src != null && ch.mode == ChannelMode.LIVE) {
                 viewModelScope.launch {
                     preferencesStore.savePreferredSourceUrl(ch.id, src.url)
                 }
@@ -84,10 +95,11 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             scheduleOsdHide()
         },
         onBuffering = {
-            _uiState.update { it.copy(isBuffering = true) }
+            scheduleLoadingSpinner()
         },
-        onStreamError = { reason ->
-            handlePlaybackFailure(reason)
+        onStreamError = { _ ->
+            // 100% 静默切下一条线路，绝不在页面上弹出技术错误码
+            handlePlaybackFailureSilently()
         },
         onEnded = {
             handleStreamEnded()
@@ -95,9 +107,15 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     init {
+        deviceHasIpv6 = playerController.hasGlobalIpv6()
         observePreferences()
         bootstrapFeed()
         checkUpdateSilently()
+    }
+
+    fun dismissSplash() {
+        _uiState.update { it.copy(showSplash = false) }
+        scheduleOsdHide()
     }
 
     private fun observePreferences() {
@@ -121,35 +139,29 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun bootstrapFeed() {
         viewModelScope.launch {
-            // 1. 优先读本地缓存，实现秒开
             val cached = repository.loadCachedFeed()
             if (cached != null) {
                 applyFeed(cached.feed, cached.sourceUrl, autoStart = true)
             }
 
-            // 2. 后台拉取最新云端源，更新频道与线路
-            val remote = repository.fetchRemoteFeed()
+            val remote = repository.fetchRemoteFeed(forceBustCache = false)
             if (remote != null) {
                 applyFeed(remote.feed, remote.sourceUrl, autoStart = cached == null)
-                if (cached != null) {
-                    showToast("频道源已同步至最新")
-                }
             } else if (cached == null) {
                 applyFeed(DefaultSeedConfig.fallbackSeedFeed(), "内置兜底源", autoStart = true)
-                showToast("云端源暂不可达，已启用内置兜底源")
             }
         }
     }
 
     fun refreshRemoteFeed() {
         viewModelScope.launch {
-            showToast("正在刷新最新直播源...")
-            val remote = repository.fetchRemoteFeed()
+            showToast("正在同步最新频道源...")
+            val remote = repository.fetchRemoteFeed(forceBustCache = true)
             if (remote != null) {
                 applyFeed(remote.feed, remote.sourceUrl, autoStart = _uiState.value.currentChannel == null)
-                showToast("直播源刷新成功")
+                showToast("频道源已更新")
             } else {
-                showToast("刷新失败，请检查网络连接")
+                showToast("暂无法连接更新服务，请稍后再试")
             }
         }
     }
@@ -178,7 +190,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                 val targetGroupId = groups.firstOrNull { it.id == lastGroupId }?.id
                     ?: groups.firstOrNull { g -> g.channels.any { it.id == targetChannel.id } }?.id
                     ?: ""
-                playChannel(targetChannel, targetGroupId)
+                playChannel(targetChannel, targetGroupId, debounceMs = 0L)
             }
         }
     }
@@ -200,65 +212,99 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(groups = merged) }
     }
 
-    fun playChannel(channel: Channel, groupId: String = _uiState.value.currentGroupId) {
-        viewModelScope.launch {
+    private fun buildOrderedSources(channel: Channel, preferredUrl: String?): List<StreamSource> {
+        val raw = channel.sources
+        if (raw.isEmpty()) return emptyList()
+
+        // 无 IPv6 环境的设备自动优先使用 IPv4，跳过无意义的 IPv6 超时等待
+        val filtered = if (!deviceHasIpv6) {
+            val v4Only = raw.filter { !it.isIpv6 }
+            if (v4Only.isNotEmpty()) v4Only else raw
+        } else {
+            raw
+        }
+
+        val pref = filtered.firstOrNull { it.url == preferredUrl }
+        return if (pref != null) {
+            listOf(pref) + filtered.filter { it.url != preferredUrl }
+        } else {
+            filtered
+        }
+    }
+
+    fun playChannel(
+        channel: Channel,
+        groupId: String = _uiState.value.currentGroupId,
+        debounceMs: Long = 0L
+    ) {
+        playDebounceJob?.cancel()
+        val resolvedGroupId = groupId.ifBlank {
+            _uiState.value.groups.firstOrNull { g ->
+                g.id != DefaultSeedConfig.FAVORITE_GROUP_ID && g.channels.any { it.id == channel.id }
+            }?.id.orEmpty()
+        }
+
+        // 立即更新 OSD，让连续上下翻台零卡顿
+        _uiState.update {
+            it.copy(
+                currentChannel = channel,
+                currentGroupId = resolvedGroupId,
+                currentSourceIndex = 0,
+                currentSourceTotal = channel.sources.size,
+                currentSourceLabel = channel.sources.firstOrNull()?.label.orEmpty(),
+                currentEpisodeTitle = "",
+                playbackUnavailableHint = null,
+                videoResolution = "",
+                showDrawer = false,
+                showOsd = true
+            )
+        }
+        scheduleOsdHide()
+
+        playDebounceJob = viewModelScope.launch {
+            if (debounceMs > 0L) delay(debounceMs)
+
             consecutiveFailures = 0
+            triedFallbackLiveForVirtualLoop = false
             val preferredUrl = preferencesStore.getPreferredSourceUrl(channel.id)
-            val startIndex = channel.sources.indexOfFirst { it.url == preferredUrl }
-                .takeIf { it >= 0 } ?: 0
+            orderedSourcesForCurrentChannel = buildOrderedSources(channel, preferredUrl)
 
-            val resolvedGroupId = groupId.ifBlank {
-                _uiState.value.groups.firstOrNull { g ->
-                    g.id != DefaultSeedConfig.FAVORITE_GROUP_ID && g.channels.any { it.id == channel.id }
-                }?.id.orEmpty()
-            }
-
-            _uiState.update {
-                it.copy(
-                    currentChannel = channel,
-                    currentGroupId = resolvedGroupId,
-                    currentSourceIndex = startIndex,
-                    currentEpisodeTitle = "",
-                    isBuffering = true,
-                    videoResolution = "",
-                    statusMessage = "正在连接 ${channel.name}...",
-                    showDrawer = false,
-                    showOsd = true
-                )
-            }
             preferencesStore.saveLastPlayed(channel.id, resolvedGroupId)
-            startCurrentChannelPlayback(channel, startIndex)
-            scheduleOsdHide()
+            startCurrentChannelPlayback(channel, 0)
         }
     }
 
     private fun startCurrentChannelPlayback(channel: Channel, sourceIndex: Int) {
-        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null) {
+        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
             val pos = VirtualLoopEngine.resolveCurrentPosition(channel.virtualLoop)
             if (pos != null) {
                 currentVirtualEpisodeIndex = pos.episodeIndex
                 _uiState.update {
                     it.copy(
                         currentEpisodeTitle = pos.episode.title,
-                        statusMessage = "正在同步轮播：${pos.episode.title}"
+                        currentSourceTotal = 0,
+                        currentSourceLabel = "24h高清轮播",
+                        playbackUnavailableHint = null
                     )
                 }
                 playerController.playStream(
                     url = pos.episode.url,
                     headers = pos.episode.headers,
                     startPositionMs = pos.positionMs,
-                    timeoutMs = 8000L
+                    timeoutMs = 5500L
                 )
                 return
             }
         }
 
-        val source = channel.sources.getOrNull(sourceIndex)
+        val sources = orderedSourcesForCurrentChannel
+        val source = sources.getOrNull(sourceIndex)
         if (source == null) {
+            cancelLoadingSpinner()
             _uiState.update {
                 it.copy(
-                    isBuffering = false,
-                    statusMessage = "该频道暂无可用线路，请按菜单刷新源"
+                    showLoadingSpinner = false,
+                    playbackUnavailableHint = "当前频道暂不可用，请按上下键换台"
                 )
             }
             return
@@ -267,57 +313,65 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             it.copy(
                 currentSourceIndex = sourceIndex,
-                statusMessage = "正在连接 ${channel.name}（${source.label}）..."
+                currentSourceTotal = sources.size,
+                currentSourceLabel = source.label,
+                playbackUnavailableHint = null
             )
         }
         playerController.playStream(
             url = source.url,
             headers = source.headers,
             startPositionMs = 0L,
-            timeoutMs = 6000L
+            timeoutMs = 4500L
         )
     }
 
-    private fun handlePlaybackFailure(reason: String) {
+    private fun handlePlaybackFailureSilently() {
         val state = _uiState.value
         val channel = state.currentChannel ?: return
 
-        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null) {
-            val next = VirtualLoopEngine.nextEpisode(channel.virtualLoop, currentVirtualEpisodeIndex)
-            if (next != null && consecutiveFailures < 2) {
-                consecutiveFailures++
-                currentVirtualEpisodeIndex = next.episodeIndex
-                _uiState.update {
-                    it.copy(
-                        currentEpisodeTitle = next.episode.title,
-                        statusMessage = "当前集异常($reason)，自动切下一集..."
-                    )
+        // 1. 经典剧伪轮播模式：先尝试切下一集，再静默降级到备用直播源
+        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
+            if (consecutiveFailures < 2) {
+                val next = VirtualLoopEngine.nextEpisode(channel.virtualLoop, currentVirtualEpisodeIndex)
+                if (next != null) {
+                    consecutiveFailures++
+                    currentVirtualEpisodeIndex = next.episodeIndex
+                    _uiState.update { it.copy(currentEpisodeTitle = next.episode.title) }
+                    playerController.playStream(next.episode.url, next.episode.headers, 0L, 5500L)
+                    return
                 }
-                playerController.playStream(next.episode.url, next.episode.headers, 0L, 8000L)
+            }
+            if (orderedSourcesForCurrentChannel.isNotEmpty()) {
+                triedFallbackLiveForVirtualLoop = true
+                consecutiveFailures = 0
+                startCurrentChannelPlayback(channel, 0)
                 return
             }
         }
 
-        val totalSources = channel.sources.size
+        // 2. 普通直播多线路：完全静默依次尝试下一条线路，绝不弹窗报技术错
+        val sources = orderedSourcesForCurrentChannel
+        val totalSources = sources.size
         if (totalSources > 1 && consecutiveFailures < totalSources - 1) {
             consecutiveFailures++
             val nextIndex = (state.currentSourceIndex + 1) % totalSources
-            val nextSource = channel.sources[nextIndex]
+            val nextSource = sources[nextIndex]
             _uiState.update {
                 it.copy(
                     currentSourceIndex = nextIndex,
-                    isBuffering = true,
-                    showOsd = true,
-                    statusMessage = "线路异常($reason)，自动切换 ${nextSource.label} (${nextIndex + 1}/$totalSources)"
+                    currentSourceTotal = totalSources,
+                    currentSourceLabel = nextSource.label,
+                    playbackUnavailableHint = null
                 )
             }
-            playerController.playStream(nextSource.url, nextSource.headers, 0L, 6000L)
+            playerController.playStream(nextSource.url, nextSource.headers, 0L, 4500L)
         } else {
+            cancelLoadingSpinner()
             _uiState.update {
                 it.copy(
-                    isBuffering = false,
-                    showOsd = true,
-                    statusMessage = "所有线路暂不可播($reason)，请按上下键换台或按菜单刷新源"
+                    showLoadingSpinner = false,
+                    playbackUnavailableHint = "当前信号较弱，按上下键换台或按右键重试"
                 )
             }
         }
@@ -325,7 +379,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun handleStreamEnded() {
         val channel = _uiState.value.currentChannel ?: return
-        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null) {
+        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
             val next = VirtualLoopEngine.nextEpisode(channel.virtualLoop, currentVirtualEpisodeIndex)
             if (next != null) {
                 currentVirtualEpisodeIndex = next.episodeIndex
@@ -335,12 +389,11 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                         showOsd = true
                     )
                 }
-                playerController.playStream(next.episode.url, next.episode.headers, 0L, 8000L)
+                playerController.playStream(next.episode.url, next.episode.headers, 0L, 5500L)
                 scheduleOsdHide()
             }
         } else {
-            // 直播流意外结束时自动尝试下一线路/重连
-            handlePlaybackFailure("流已中断")
+            handlePlaybackFailureSilently()
         }
     }
 
@@ -354,19 +407,39 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val list = activeGroup.channels
         val curIdx = list.indexOfFirst { it.id == state.currentChannel?.id }.takeIf { it >= 0 } ?: 0
         val nextIdx = ((curIdx + delta) % list.size + list.size) % list.size
-        playChannel(list[nextIdx], activeGroup.id)
+        playChannel(list[nextIdx], activeGroup.id, debounceMs = 200L)
     }
 
-    fun switchSourceOffset(delta: Int) {
+    fun switchSourceOrEpisodeOffset(delta: Int) {
         val state = _uiState.value
         val channel = state.currentChannel ?: return
-        if (channel.sources.size <= 1) {
-            showToast("当前频道仅有一条线路")
-            return
+
+        // 经典剧轮播支持左右键切换上下集
+        if (channel.mode == ChannelMode.VIRTUAL_LOOP && channel.virtualLoop != null && !triedFallbackLiveForVirtualLoop) {
+            val eps = channel.virtualLoop.episodes
+            if (eps.isNotEmpty()) {
+                consecutiveFailures = 0
+                val nextIdx = ((currentVirtualEpisodeIndex + delta) % eps.size + eps.size) % eps.size
+                val targetEp = eps[nextIdx]
+                currentVirtualEpisodeIndex = nextIdx
+                _uiState.update {
+                    it.copy(
+                        currentEpisodeTitle = targetEp.title,
+                        playbackUnavailableHint = null,
+                        showOsd = true
+                    )
+                }
+                playerController.playStream(targetEp.url, targetEp.headers, 0L, 5500L)
+                scheduleOsdHide()
+                return
+            }
         }
+
+        val sources = orderedSourcesForCurrentChannel
+        if (sources.isEmpty()) return
         consecutiveFailures = 0
-        val nextIdx = ((state.currentSourceIndex + delta) % channel.sources.size + channel.sources.size) % channel.sources.size
-        _uiState.update { it.copy(showOsd = true, isBuffering = true) }
+        val nextIdx = ((state.currentSourceIndex + delta) % sources.size + sources.size) % sources.size
+        _uiState.update { it.copy(showOsd = true, playbackUnavailableHint = null) }
         startCurrentChannelPlayback(channel, nextIdx)
         scheduleOsdHide()
     }
@@ -396,11 +469,6 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeSettings() {
         _uiState.update { it.copy(showSettings = false) }
-    }
-
-    fun showOsdTemporarily() {
-        _uiState.update { it.copy(showOsd = true) }
-        scheduleOsdHide()
     }
 
     fun cycleAspectMode() {
@@ -456,15 +524,28 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         toastHideJob?.cancel()
         _uiState.update { it.copy(toastMessage = message) }
         toastHideJob = viewModelScope.launch {
-            delay(2600L)
+            delay(2400L)
             _uiState.update { it.copy(toastMessage = null) }
         }
+    }
+
+    private fun scheduleLoadingSpinner() {
+        if (loadingDelayJob?.isActive == true) return
+        loadingDelayJob = viewModelScope.launch {
+            delay(500L)
+            _uiState.update { it.copy(showLoadingSpinner = true) }
+        }
+    }
+
+    private fun cancelLoadingSpinner() {
+        loadingDelayJob?.cancel()
+        loadingDelayJob = null
     }
 
     private fun scheduleOsdHide() {
         osdHideJob?.cancel()
         osdHideJob = viewModelScope.launch {
-            delay(4500L)
+            delay(4000L)
             _uiState.update { it.copy(showOsd = false) }
         }
     }

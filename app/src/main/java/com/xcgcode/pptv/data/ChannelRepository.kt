@@ -39,19 +39,25 @@ class ChannelRepository(
         }
     }
 
-    suspend fun fetchRemoteFeed(): FeedLoadResult? = withContext(Dispatchers.IO) {
+    suspend fun fetchRemoteFeed(forceBustCache: Boolean = false): FeedLoadResult? = withContext(Dispatchers.IO) {
         val customUrl = preferencesStore.getCustomSourceUrl()
         val candidates = buildList {
             if (customUrl.isNotBlank()) add(customUrl)
             addAll(DefaultSeedConfig.defaultSourceUrls)
         }.distinct()
 
-        for (url in candidates) {
+        for (rawUrl in candidates) {
+            val url = if (forceBustCache) {
+                val sep = if (rawUrl.contains("?")) "&" else "?"
+                "${rawUrl}${sep}t=${System.currentTimeMillis()}"
+            } else {
+                rawUrl
+            }
             val body = fetchUrlText(url) ?: continue
             val parsed = M3uParser.parse(body)
             if (parsed.groups.any { it.channels.isNotEmpty() }) {
                 runCatching { cacheFile.writeText(body) }
-                return@withContext FeedLoadResult(feed = parsed, fromCache = false, sourceUrl = url)
+                return@withContext FeedLoadResult(feed = parsed, fromCache = false, sourceUrl = rawUrl)
             }
         }
         null

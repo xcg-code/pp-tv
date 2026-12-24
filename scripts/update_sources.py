@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-皮皮家族TV 自动化直播源抓取、归类、测活与发布脚本。
-仅使用 Python 标准库，可在 GitHub Actions 中零依赖高速运行。
+皮皮家族TV 自动化直播源抓取、深度视频分片测活与经典剧 24h 时间轴轮播生成脚本。
+零外部依赖（纯 Python 标准库），可在 GitHub Actions 高速运行。
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import os
 import re
 import ssl
 import time
-import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -31,12 +31,17 @@ SSL_CTX.verify_mode = ssl.CERT_NONE
 GROUP_RE = re.compile(r'group-title="([^"]*)"')
 UA_RE = re.compile(r'http-user-agent="([^"]*)"')
 REF_RE = re.compile(r'http-referrer="([^"]*)"')
+M3U8_URL_RE = re.compile(r"(https?://[^\s$#]+\.m3u8[^\s$#]*)")
+EP_NUM_RE = re.compile(r"(\d+)")
 
 
 def normalize_name(name: str) -> str:
     s = name.upper().strip()
     s = re.sub(r"[\s\-_\[\]【】()（）·•|+]+", "", s)
-    for noise in ("高清", "超清", "标清", "蓝光", "4K", "8K", "HD", "FHD", "UHD", "1080P", "720P", "IPV6", "IPV4", "综合频道", "频道"):
+    for noise in (
+        "高清", "超清", "标清", "蓝光", "4K", "8K", "HD", "FHD", "UHD",
+        "1080P", "720P", "IPV6", "IPV4", "综合频道", "频道",
+    ):
         s = s.replace(noise, "")
     return s
 
@@ -45,7 +50,7 @@ def is_ipv6_url(url: str) -> bool:
     return "://[" in url
 
 
-def fetch_text(url: str, timeout: float = 12.0) -> str:
+def fetch_text(url: str, timeout: float = 10.0) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
@@ -127,39 +132,84 @@ def parse_feed_items(content: str, feed_tag: str) -> list[dict[str, Any]]:
     return items
 
 
+def _first_media_uri_from_m3u8(m3u8_text: str, base_url: str) -> str | None:
+    for raw in m3u8_text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        return urllib.parse.urljoin(base_url, line)
+    return None
+
+
 def probe_stream(item: dict[str, Any], timeout: float) -> tuple[bool, float]:
     """
-    检查 HTTP/HTTPS 直播流是否真实可播，过滤返回 HTML 报错页的假 200 死链。
-    注意：GitHub Actions runner 通常只有 IPv4 出口，对 IPv6 线路做格式放行，
-    但在排序时优先把实测可用的 IPv4 排前面，确保无 IPv6 设备也能秒播。
+    深度探测直播流真实可播性：
+    1. 过滤假 200 HTML/JSON 错误页；
+    2. 对 HLS (#EXTM3U) 继续跟踪嵌套 playlist 并实际拉取第一个媒体分片前 16KB 测速，
+       彻底淘汰“m3u8 200 但分片 404/卡死”的假活源；
+    3. 对 FLV/TS 连续流拉取前 16KB 校验有效负载。
     """
     url = item["url"]
+    if url.startswith("huya://"):
+        return True, 120.0
     if is_ipv6_url(url) and os.getenv("RUNNER_HAS_IPV6", "0") != "1":
-        return True, 300.0
+        return True, 350.0
 
-    headers = {"User-Agent": USER_AGENT, "Range": "bytes=0-2048"}
+    headers = {"User-Agent": USER_AGENT}
     headers.update(item.get("headers") or {})
-    req = urllib.request.Request(url, headers=headers)
     start = time.monotonic()
+
     try:
+        req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
-            code = getattr(resp, "status", 200)
-            if code >= 400:
+            if getattr(resp, "status", 200) >= 400:
                 return False, 99999.0
+            final_url = resp.geturl()
             ctype = (resp.headers.get("Content-Type") or "").lower()
-            chunk = resp.read(1024)
-            elapsed_ms = (time.monotonic() - start) * 1000.0
-            if not chunk:
+            first_bytes = resp.read(8192)
+            if not first_bytes:
                 return False, 99999.0
 
-            head_text = chunk[:256].decode("utf-8", errors="ignore").lstrip().lower()
-            # 过滤 HTML 错误页与 JSON 错误返回
-            if "text/html" in ctype or head_text.startswith(("<!doctype", "<html", "<head", "<body", "{\"code\":", "{\"error\"")):
+        head_text = first_bytes[:300].decode("utf-8", errors="ignore").lstrip()
+        head_lower = head_text.lower()
+        if "text/html" in ctype or head_lower.startswith(
+            ("<!doctype", "<html", "<head", "<body", '{"code":', '{"error"')
+        ):
+            return False, 99999.0
+
+        # 如果是 HLS playlist，深度探测到真实视频分片（最多嵌套 2 层）
+        if head_text.startswith("#EXTM3U") or "mpegurl" in ctype or ".m3u8" in final_url.lower():
+            if not head_text.startswith("#EXTM3U"):
                 return False, 99999.0
-            # m3u8 链接必须返回 #EXTM3U
-            if ".m3u8" in url.lower() and not head_text.startswith("#extm3u"):
-                return False, 99999.0
+            cur_text = first_bytes.decode("utf-8", errors="ignore")
+            cur_base = final_url
+            for _ in range(2):
+                next_uri = _first_media_uri_from_m3u8(cur_text, cur_base)
+                if not next_uri:
+                    return False, 99999.0
+                seg_req = urllib.request.Request(next_uri, headers={**headers, "Range": "bytes=0-16383"})
+                with urllib.request.urlopen(seg_req, timeout=timeout, context=SSL_CTX) as seg_resp:
+                    if getattr(seg_resp, "status", 200) >= 400:
+                        return False, 99999.0
+                    seg_chunk = seg_resp.read(8192)
+                    if len(seg_chunk) < 64:
+                        return False, 99999.0
+                    seg_head = seg_chunk[:128].decode("utf-8", errors="ignore").lstrip()
+                    if seg_head.startswith("#EXTM3U"):
+                        cur_text = seg_chunk.decode("utf-8", errors="ignore")
+                        cur_base = seg_resp.geturl()
+                        continue
+                    if seg_head.lower().startswith(("<!doctype", "<html")):
+                        return False, 99999.0
+                    break
+            elapsed_ms = (time.monotonic() - start) * 1000.0
             return True, elapsed_ms
+
+        # 非 HLS（如 FLV / MPEG-TS），校验有足够字节且非纯文本错误
+        if len(first_bytes) < 128:
+            return False, 99999.0
+        elapsed_ms = (time.monotonic() - start) * 1000.0
+        return True, elapsed_ms
     except Exception:
         return False, 99999.0
 
@@ -173,7 +223,6 @@ def match_channel_id(
     if norm in alias_to_id:
         return alias_to_id[norm]
 
-    # CCTV 精确数字匹配，避免 CCTV1 误匹配 CCTV10
     m_cctv = re.match(r"^CCTV(\d+)(\+)?", raw_name.upper().replace("-", "").replace(" ", ""))
     if m_cctv:
         key = f"CCTV{m_cctv.group(1)}{m_cctv.group(2) or ''}"
@@ -187,14 +236,102 @@ def match_channel_id(
     return None
 
 
+def _episode_sort_key(title: str, fallback_idx: int) -> tuple[int, int]:
+    m = EP_NUM_RE.search(title)
+    if m:
+        return (0, int(m.group(1)))
+    return (1, fallback_idx)
+
+
+def fetch_vod_virtual_loop(
+    vod_cfg: dict[str, Any],
+    vod_apis: list[dict[str, str]],
+    timeout: float,
+) -> dict[str, Any] | None:
+    """
+    为经典剧抓取全集 HLS 列表并做真实切片抽检，生成客户端 24h 时间轴同步轮播配置。
+    """
+    query = vod_cfg.get("query", "").strip()
+    must_contain = vod_cfg.get("must_contain", query)
+    min_episodes = int(vod_cfg.get("min_episodes", 20))
+    default_dur = int(vod_cfg.get("default_episode_sec", 2700))
+
+    for api in vod_apis:
+        base_url = api.get("base_url", "")
+        if not base_url:
+            continue
+        url = base_url + urllib.parse.quote(query)
+        raw = fetch_text(url, timeout=12.0) or fetch_text(url, timeout=12.0)
+        if not raw:
+            continue
+        try:
+            data = json.loads(raw)
+        except Exception:
+            continue
+
+        best_eps: list[tuple[str, str]] = []
+        best_name = ""
+        for item in data.get("list") or []:
+            vod_name = str(item.get("vod_name", ""))
+            if must_contain and must_contain not in vod_name:
+                continue
+            play_url = str(item.get("vod_play_url", ""))
+            for group_str in play_url.split("$$$"):
+                eps: list[tuple[str, str]] = []
+                for seg in group_str.split("#"):
+                    m = M3U8_URL_RE.search(seg)
+                    if not m:
+                        continue
+                    title = seg.split("$", 1)[0].strip() or f"第{len(eps) + 1}集"
+                    eps.append((title, m.group(1)))
+                if len(eps) >= min_episodes and len(eps) > len(best_eps):
+                    best_eps = eps
+                    best_name = vod_name
+
+        if not best_eps:
+            continue
+
+        # 按集数数字升序排列（修正部分接口倒序返回的问题）
+        indexed = list(enumerate(best_eps))
+        indexed.sort(key=lambda pair: _episode_sort_key(pair[1][0], pair[0]))
+        ordered_eps = [pair[1] for pair in indexed]
+
+        # 抽检第 1 集与中间集的真实分片是否可播
+        sample_indices = sorted({0, len(ordered_eps) // 2})
+        all_ok = True
+        for s_idx in sample_indices:
+            ok, latency = probe_stream({"url": ordered_eps[s_idx][1], "headers": {}}, timeout=max(timeout, 4.5))
+            if not ok:
+                all_ok = False
+                break
+            print(f"[INFO] vod_loop verified: {best_name} {ordered_eps[s_idx][0]} ({latency:.0f}ms)")
+
+        if not all_ok:
+            continue
+
+        return {
+            "epoch_sec": 1767225600,  # 2026-01-01 00:00:00 UTC
+            "episodes": [
+                {
+                    "title": title,
+                    "url": ep_url,
+                    "duration_sec": default_dur,
+                    "headers": {},
+                }
+                for title, ep_url in ordered_eps
+            ],
+        }
+    return None
+
+
 def main() -> None:
     template = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
     upstream = json.loads(UPSTREAM_PATH.read_text(encoding="utf-8"))
 
     max_per_channel = int(template.get("max_sources_per_channel", 5))
-    prefer_ipv6 = bool(template.get("prefer_ipv6", True))
-    probe_timeout = float(template.get("probe_timeout_sec", 4.0))
+    probe_timeout = float(template.get("probe_timeout_sec", 3.2))
     worker_base = os.getenv("PP_TV_WORKER_URL", "").strip().rstrip("/")
+    vod_apis = upstream.get("vod_apis", [])
 
     # 建立名称映射索引
     alias_to_id: dict[str, str] = {}
@@ -215,7 +352,7 @@ def main() -> None:
     # 并发拉取上游源
     all_raw_items: list[dict[str, Any]] = []
     feeds = upstream.get("feeds", [])
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         futures = {pool.submit(fetch_text, f["url"]): f for f in feeds}
         for fut in concurrent.futures.as_completed(futures):
             f = futures[fut]
@@ -237,17 +374,37 @@ def main() -> None:
         seen.add(item["url"])
         candidates_by_id.setdefault(ch_id, []).append(item)
 
-    # 限制每个频道待测候选数，提高巡检效率
+    # 加入模板中指定的额外直连线路
+    for grp in template["groups"]:
+        for ch in grp["channels"]:
+            ch_id = ch["id"]
+            seen = seen_urls_by_id.setdefault(ch_id, set())
+            for extra in ch.get("extra_live_urls", []):
+                u = extra.get("url", "").strip()
+                if u and u not in seen:
+                    seen.add(u)
+                    candidates_by_id.setdefault(ch_id, []).insert(
+                        0,
+                        {
+                            "name": ch["name"],
+                            "group": grp["name"],
+                            "url": u,
+                            "headers": extra.get("headers") or {},
+                            "tag": extra.get("label") or "直连",
+                        },
+                    )
+
+    # 限制每个频道待测候选数
     to_probe: list[tuple[str, dict[str, Any]]] = []
     for ch_id, items in candidates_by_id.items():
-        ipv4_items = [x for x in items if not is_ipv6_url(x["url"])][:30]
-        ipv6_items = [x for x in items if is_ipv6_url(x["url"])][:6]
+        ipv4_items = [x for x in items if not is_ipv6_url(x["url"])][:28]
+        ipv6_items = [x for x in items if is_ipv6_url(x["url"])][:4]
         for x in ipv4_items + ipv6_items:
             to_probe.append((ch_id, x))
 
-    print(f"[INFO] probing {len(to_probe)} candidate streams...")
+    print(f"[INFO] deep-probing {len(to_probe)} candidate streams...")
     alive_by_id: dict[str, list[dict[str, Any]]] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=32) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=36) as pool:
         fut_map = {pool.submit(probe_stream, item, probe_timeout): (ch_id, item) for ch_id, item in to_probe}
         for fut in concurrent.futures.as_completed(fut_map):
             ch_id, item = fut_map[fut]
@@ -270,7 +427,7 @@ def main() -> None:
             ch_id = ch["id"]
             sources: list[dict[str, Any]] = []
 
-            # 1. 优先注入已配置的 Cloudflare Worker 动态轮播间（永不过期 302）
+            # 1. Worker 动态轮播间（若已配置）
             if worker_base:
                 for idx, room in enumerate(ch.get("worker_rooms", []), start=1):
                     platform = room.get("platform", "").strip()
@@ -279,21 +436,21 @@ def main() -> None:
                         sources.append(
                             {
                                 "url": f"{worker_base}/live/{platform}/{room_id}",
-                                "label": room.get("label") or f"动态轮播{idx}",
+                                "label": room.get("label") or f"动态线路{idx}",
                                 "headers": {},
                                 "priority": 100 - idx,
                                 "is_ipv6": False,
                             }
                         )
 
-            # 2. 追加测活通过的上游源：优先保留最快的 IPv4 实测线路（兼容无 IPv6 设备），再补充 IPv6 高清备用线路
+            # 2. 深度测活通过的上游源：优先最快实测 IPv4，补充少量 IPv6
             alive = alive_by_id.get(ch_id, [])
             v4_alive = sorted([x for x in alive if not x["is_ipv6"]], key=lambda x: x["latency_ms"])
             v6_alive = sorted([x for x in alive if x["is_ipv6"]], key=lambda x: x["latency_ms"])
 
             remaining = max_per_channel - len(sources)
             if remaining > 0:
-                v4_quota = max(1, remaining - 2) if v6_alive else remaining
+                v4_quota = max(1, remaining - 1) if v6_alive else remaining
                 selected = v4_alive[:v4_quota] + v6_alive[: max(0, remaining - min(len(v4_alive), v4_quota))]
                 if len(selected) < remaining:
                     leftover = [x for x in v4_alive + v6_alive if x not in selected]
@@ -311,22 +468,30 @@ def main() -> None:
                         }
                     )
 
-            if not sources:
+            # 3. 经典剧全集 24h 时间轴同步轮播（优先于不稳定野直播间，保证 100% 秒开可播）
+            virtual_loop = None
+            if ch.get("vod_loop"):
+                virtual_loop = fetch_vod_virtual_loop(ch["vod_loop"], vod_apis, probe_timeout)
+
+            if not sources and not virtual_loop:
                 continue
 
-            out_channels.append(
-                {
-                    "id": ch_id,
-                    "name": ch["name"],
-                    "group": grp["name"],
-                    "number": channel_number,
-                    "mode": "live",
-                    "sources": sources,
-                }
-            )
+            ch_obj: dict[str, Any] = {
+                "id": ch_id,
+                "name": ch["name"],
+                "group": grp["name"],
+                "number": channel_number,
+                "mode": "virtual_loop" if virtual_loop else "live",
+                "sources": sources,
+            }
+            if virtual_loop:
+                ch_obj["virtual_loop"] = virtual_loop
+
+            out_channels.append(ch_obj)
             for src in sources:
-                m3u_lines.append(f'#EXTINF:-1 group-title="{grp["name"]}",{ch["name"]}')
-                m3u_lines.append(src["url"])
+                if src["url"].startswith(("http://", "https://")):
+                    m3u_lines.append(f'#EXTINF:-1 group-title="{grp["name"]}",{ch["name"]}')
+                    m3u_lines.append(src["url"])
             channel_number += 1
 
         if out_channels:

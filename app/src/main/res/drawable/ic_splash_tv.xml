@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- 左天线 -->
+    <path
+        android:pathData="M37,16 L46,27"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFD9B0"
+        android:strokeLineCap="round" />
+    <!-- 右天线 -->
+    <path
+        android:pathData="M59,16 L50,27"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFD9B0"
+        android:strokeLineCap="round" />
+    <!-- 电视外框 -->
+    <path
+        android:pathData="M24,28 H72 C79.73,28 84,32.27 84,40 V66 C84,73.73 79.73,78 72,78 H24 C16.27,78 12,73.73 12,66 V40 C12,32.27 16.27,28 24,28 Z"
+        android:fillColor="#26FFD9B0"
+        android:strokeWidth="5.2"
+        android:strokeColor="#FFE2BE" />
+    <!-- 居中圆润播放三角 -->
+    <path
+        android:fillColor="#FFF1DE"
+        android:pathData="M42,42.5 C42,40.4 44.3,39.1 46.1,40.2 L61.5,49.7 C63.2,50.7 63.2,53.3 61.5,54.3 L46.1,63.8 C44.3,64.9 42,63.6 42,61.5 Z" />
+</vector>

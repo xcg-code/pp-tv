@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Star
@@ -37,7 +38,7 @@ fun PlayerOsdOverlay(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        // 顶部提示 Toast
+        // 顶部简洁提示 Toast
         AnimatedVisibility(
             visible = state.toastMessage != null,
             enter = fadeIn(),
@@ -49,65 +50,79 @@ fun PlayerOsdOverlay(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color(0xD9111827))
+                    .background(Color(0xCC181024))
                     .padding(horizontal = 24.dp, vertical = 10.dp)
             ) {
                 Text(
                     text = state.toastMessage.orEmpty(),
-                    color = Color.White,
-                    fontSize = 16.sp,
+                    color = Color(0xFFFFF4E6),
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
         }
 
-        // 中间加载或异常提示
-        if (state.isBuffering || state.statusMessage.isNotBlank()) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+        // 极简缓冲态：仅在缓冲超 0.5 秒后显示轻量小圆环，绝不展示技术报错码
+        AnimatedVisibility(
+            visible = state.showLoadingSpinner && state.playbackUnavailableHint == null && !state.showSplash,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.Center)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xB30F172A))
-                    .padding(horizontal = 28.dp, vertical = 18.dp)
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(Color(0x660E0916))
             ) {
-                if (state.isBuffering) {
-                    CircularProgressIndicator(
-                        color = Color(0xFFF43F5E),
-                        strokeWidth = 3.dp,
-                        modifier = Modifier.size(34.dp)
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-                if (state.statusMessage.isNotBlank()) {
-                    Text(
-                        text = state.statusMessage,
-                        color = Color(0xFFF1F5F9),
-                        fontSize = 15.sp
-                    )
-                }
+                CircularProgressIndicator(
+                    color = Color(0xFFF6B987),
+                    strokeWidth = 3.dp,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
+        }
+
+        // 仅当全部线路尝试完毕仍无法播放时，给出温和简洁提示
+        AnimatedVisibility(
+            visible = state.playbackUnavailableHint != null && !state.showSplash,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.Center)
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xB8140C1E))
+                    .padding(horizontal = 28.dp, vertical = 16.dp)
+            ) {
+                Text(
+                    text = state.playbackUnavailableHint.orEmpty(),
+                    color = Color(0xFFF3E2D0),
+                    fontSize = 15.sp
+                )
             }
         }
 
         // 底部频道 OSD 信息条
         val channel = state.currentChannel
         AnimatedVisibility(
-            visible = state.showOsd && channel != null && !state.showDrawer && !state.showSettings,
+            visible = state.showOsd && channel != null && !state.showDrawer && !state.showSettings && !state.showSplash,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             if (channel != null) {
                 val isFav = channel.id in state.favoriteIds
-                val currentSource = channel.sources.getOrNull(state.currentSourceIndex)
-                val sourceTotal = channel.sources.size
+                val isVirtualLoop = state.currentEpisodeTitle.isNotBlank()
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Transparent, Color(0xE6090D16))
+                                listOf(Color.Transparent, Color(0xE60B0712))
                             )
                         )
                         .padding(horizontal = 36.dp, vertical = 24.dp)
@@ -121,7 +136,7 @@ fun PlayerOsdOverlay(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = channel.number.toString().padStart(2, '0'),
-                                    color = Color(0xFFF43F5E),
+                                    color = Color(0xFFF6B987),
                                     fontSize = 26.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -149,25 +164,29 @@ fun PlayerOsdOverlay(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                OsChip(text = channel.group, bg = Color(0xFF1E293B))
-                                if (state.currentEpisodeTitle.isNotBlank()) {
-                                    OsChip(text = "正在轮播：${state.currentEpisodeTitle}", bg = Color(0xFF881337))
-                                } else if (sourceTotal > 0) {
-                                    val label = currentSource?.label ?: "线路${state.currentSourceIndex + 1}"
+                                OsChip(text = channel.group, bg = Color(0xFF281A36))
+                                if (isVirtualLoop) {
+                                    OsChip(text = "正在轮播：${state.currentEpisodeTitle}", bg = Color(0xFF6B2444))
+                                } else if (state.currentSourceTotal > 0) {
+                                    val label = state.currentSourceLabel.ifBlank { "线路${state.currentSourceIndex + 1}" }
                                     OsChip(
-                                        text = "$label (${state.currentSourceIndex + 1}/$sourceTotal)",
-                                        bg = Color(0xFF1E3A5F)
+                                        text = "$label (${state.currentSourceIndex + 1}/${state.currentSourceTotal})",
+                                        bg = Color(0xFF1F2D4A)
                                     )
                                 }
                                 if (state.videoResolution.isNotBlank()) {
-                                    OsChip(text = state.videoResolution, bg = Color(0xFF14532D))
+                                    OsChip(text = state.videoResolution, bg = Color(0xFF1A4331))
                                 }
                             }
                         }
 
                         Text(
-                            text = "上下换台 · 左右切线 · 确定选台 · 菜单设置",
-                            color = Color(0xFFCBD5E1),
+                            text = if (isVirtualLoop) {
+                                "上下换台 · 左右选集 · 确定选台 · 菜单设置"
+                            } else {
+                                "上下换台 · 左右切线 · 确定选台 · 菜单设置"
+                            },
+                            color = Color(0xFFD6C7D9),
                             fontSize = 13.sp
                         )
                     }
@@ -187,7 +206,7 @@ private fun OsChip(text: String, bg: Color) {
     ) {
         Text(
             text = text,
-            color = Color(0xFFF8FAFC),
+            color = Color(0xFFFFF5EA),
             fontSize = 13.sp
         )
     }

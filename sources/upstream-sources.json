@@ -1,6 +1,11 @@
 {
-  "description": "上游公开 IPTV 与轮播源池，GitHub Actions 定时并发拉取并测活过滤。可随时按需增删。",
+  "description": "上游公开 IPTV 源池与经典剧全集 HLS 轮播接口，GitHub Actions 定时并发拉取并深度校验视频分片。",
   "feeds": [
+    {
+      "name": "ccsh-live",
+      "url": "https://raw.githubusercontent.com/CCSH/IPTV/main/live.txt",
+      "tag": "极速"
+    },
     {
       "name": "guovin-result-m3u",
       "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
@@ -32,34 +37,28 @@
       "tag": "IPv4"
     },
     {
-      "name": "vbskycn-tv-ipv6",
-      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv6.m3u",
-      "tag": "IPv6"
-    },
-    {
       "name": "kimentanm-aptv",
       "url": "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
       "tag": "APTV"
     },
     {
-      "name": "joevess-iptv",
-      "url": "https://raw.githubusercontent.com/joevess/IPTV/main/m3u/iptv.m3u",
-      "tag": "综合"
-    },
-    {
       "name": "fanmingming-ipv6",
       "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
       "tag": "IPv6"
+    }
+  ],
+  "vod_apis": [
+    {
+      "name": "hongniu",
+      "base_url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=detail&wd="
     },
     {
-      "name": "yanG-gather",
-      "url": "https://tv.iill.top/m3u/Gather",
-      "tag": "综合轮播"
+      "name": "ffzy",
+      "base_url": "https://api.ffzyapi.com/api.php/provide/vod/?ac=detail&wd="
     },
     {
-      "name": "yanG-live",
-      "url": "https://tv.iill.top/m3u/Live",
-      "tag": "平台轮播"
+      "name": "lzi",
+      "base_url": "https://cj.lziapi.com/api.php/provide/vod/?ac=detail&wd="
     }
   ]
 }

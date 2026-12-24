@@ -55,6 +55,12 @@ fun TvAppScreen(
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val keyCode = event.nativeKeyEvent.keyCode
 
+                // 开屏页展示期间按任意键可提前跳过进入频道页
+                if (state.showSplash) {
+                    viewModel.dismissSplash()
+                    return@onPreviewKeyEvent true
+                }
+
                 // 优先处理返回键
                 if (keyCode == AndroidKeyEvent.KEYCODE_BACK || keyCode == AndroidKeyEvent.KEYCODE_ESCAPE) {
                     return@onPreviewKeyEvent when {
@@ -105,11 +111,11 @@ fun TvAppScreen(
                         true
                     }
                     AndroidKeyEvent.KEYCODE_DPAD_LEFT -> {
-                        viewModel.switchSourceOffset(-1)
+                        viewModel.switchSourceOrEpisodeOffset(-1)
                         true
                     }
                     AndroidKeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        viewModel.switchSourceOffset(1)
+                        viewModel.switchSourceOrEpisodeOffset(1)
                         true
                     }
                     AndroidKeyEvent.KEYCODE_DPAD_CENTER,
@@ -196,5 +202,11 @@ fun TvAppScreen(
                 onDismiss = { viewModel.dismissUpdate() }
             )
         }
+
+        // 方案 B「皮皮家族」开屏页（最多展示 2 秒，后台同步预播首台）
+        SplashOverlay(
+            visible = state.showSplash,
+            onFinish = { viewModel.dismissSplash() }
+        )
     }
 }

@@ -1,7 +1,7 @@
 {
   "max_sources_per_channel": 5,
-  "prefer_ipv6": true,
-  "probe_timeout_sec": 4.0,
+  "prefer_ipv6": false,
+  "probe_timeout_sec": 3.2,
   "groups": [
     {
       "id": "cctv",
@@ -59,72 +59,67 @@
       "channels": [
         {
           "id": "drama_liangjian",
-          "name": "亮剑 · 24h轮播",
+          "name": "亮剑",
           "aliases": ["亮剑", "亮剑轮播", "经典亮剑"],
           "keywords": ["亮剑"],
-          "worker_rooms": []
-        },
-        {
-          "id": "drama_zhenhuan",
-          "name": "甄嬛传 · 24h轮播",
-          "aliases": ["甄嬛传", "后宫甄嬛传", "甄嬛传轮播"],
-          "keywords": ["甄嬛传", "甄嬛"],
+          "vod_loop": {
+            "query": "亮剑",
+            "must_contain": "亮剑",
+            "min_episodes": 25,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [
+            { "url": "huya://30080238", "label": "虎牙直连" },
+            { "url": "https://live.metshop.top/huya/30080238", "label": "轮播备用" }
+          ],
           "worker_rooms": []
         },
         {
           "id": "drama_zhifou",
-          "name": "知否知否 · 24h轮播",
+          "name": "知否知否",
           "aliases": ["知否", "知否知否", "知否知否应是绿肥红瘦"],
           "keywords": ["知否"],
+          "vod_loop": {
+            "query": "知否知否应是绿肥红瘦",
+            "must_contain": "绿肥红瘦",
+            "min_episodes": 65,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [
+            { "url": "https://live.metshop.top/yy/21881901", "label": "轮播备用" }
+          ],
           "worker_rooms": []
         },
         {
-          "id": "drama_wulin",
-          "name": "武林外传 · 24h轮播",
-          "aliases": ["武林外传", "武林外传轮播"],
-          "keywords": ["武林外传"],
-          "worker_rooms": []
-        },
-        {
-          "id": "drama_kangxi",
-          "name": "康熙王朝 · 24h轮播",
-          "aliases": ["康熙王朝", "康熙帝国"],
-          "keywords": ["康熙王朝"],
-          "worker_rooms": []
-        },
-        {
-          "id": "drama_langyabang",
-          "name": "琅琊榜 · 24h轮播",
-          "aliases": ["琅琊榜"],
-          "keywords": ["琅琊榜"],
-          "worker_rooms": []
-        },
-        {
-          "id": "drama_xiyouji",
-          "name": "西游记 · 24h轮播",
-          "aliases": ["西游记", "86版西游记"],
-          "keywords": ["西游记"],
-          "worker_rooms": []
-        },
-        {
-          "id": "drama_sanguo",
-          "name": "三国演义 · 24h轮播",
-          "aliases": ["三国演义", "老三国"],
-          "keywords": ["三国演义"],
+          "id": "drama_zhenhuan",
+          "name": "甄嬛传",
+          "aliases": ["甄嬛传", "后宫甄嬛传", "甄嬛传轮播"],
+          "keywords": ["甄嬛传", "甄嬛"],
+          "vod_loop": {
+            "query": "甄嬛传",
+            "must_contain": "甄嬛",
+            "min_episodes": 70,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [],
           "worker_rooms": []
         },
         {
           "id": "drama_fumuaqing",
-          "name": "父母爱情 · 24h轮播",
+          "name": "父母爱情",
           "aliases": ["父母爱情"],
           "keywords": ["父母爱情"],
-          "worker_rooms": []
-        },
-        {
-          "id": "drama_classic_theater",
-          "name": "经典电视剧 · 综合剧场",
-          "aliases": ["NewTV经典剧场", "经典剧场", "家庭剧场", "热播剧场", "精品剧场", "爱剧场"],
-          "keywords": ["经典剧场", "电视剧轮播", "经典影视", "热播剧场", "家庭剧场"],
+          "vod_loop": {
+            "query": "父母爱情",
+            "must_contain": "父母爱情",
+            "min_episodes": 40,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [
+            { "url": "http://173.208.234.146/live/lbfumuaiqing.m3u8", "label": "高清轮播" },
+            { "url": "huya://11602071", "label": "虎牙直连" },
+            { "url": "https://live.metshop.top/yy/1354926650", "label": "轮播备用" }
+          ],
           "worker_rooms": []
         }
       ]
