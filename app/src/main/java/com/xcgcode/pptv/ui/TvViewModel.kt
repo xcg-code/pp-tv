@@ -275,6 +275,13 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         playDebounceJob = viewModelScope.launch {
             if (debounceMs > 0L) delay(debounceMs)
 
+            // 每次切台动态刷新一次 IPv6 状态，切换 Wi-Fi / 5G 流量后无需重启 App 即可立刻生效
+            val nowIpv6 = playerController.hasGlobalIpv6()
+            if (nowIpv6 != deviceHasIpv6) {
+                deviceHasIpv6 = nowIpv6
+                _uiState.update { it.copy(ipv6Enabled = nowIpv6) }
+            }
+
             consecutiveFailures = 0
             triedFallbackLiveForVirtualLoop = false
             val preferredUrl = preferencesStore.getPreferredSourceUrl(channel.id)

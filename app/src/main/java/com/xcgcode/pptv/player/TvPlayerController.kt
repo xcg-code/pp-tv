@@ -49,8 +49,7 @@ class TvPlayerController(
     private var resolveJob: Job? = null
     private var watchdogJob: Job? = null
 
-    private val defaultUa =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+    private val defaultUa = "okhttp/3.15"
 
     private val probeClient = OkHttpClient.Builder()
         .connectTimeout(3200, TimeUnit.MILLISECONDS)
@@ -167,8 +166,15 @@ class TvPlayerController(
         onBuffering()
 
         resolveJob = scope.launch {
-            val resolved = withContext(Dispatchers.IO) {
-                resolveAndProbeStream(url, headers)
+            val directMime = inferDirectMimeType(url)
+            val resolved = if (directMime != null) {
+                // 标准 .m3u8 / .mpd（含三大运营商官方 IPv6 / PLTV 源）直接交给 ExoPlayer 播放，
+                // 不发多余的前置 Range 预检，避免被运营商 OTT 节点误拒并省去一次 RTT！
+                ResolvedStream(finalUrl = url, mimeType = directMime, headers = headers)
+            } else {
+                withContext(Dispatchers.IO) {
+                    resolveAndProbeStream(url, headers)
+                }
             }
             if (token != playToken.get()) return@launch
             if (resolved == null) {
@@ -197,11 +203,18 @@ class TvPlayerController(
         }
     }
 
+    private fun inferDirectMimeType(rawUrl: String): String? {
+        val lower = rawUrl.lowercase()
+        if (lower.startsWith("huya://")) return null
+        return when {
+            lower.contains(".m3u8") || lower.contains("/pltv/") -> MimeTypes.APPLICATION_M3U8
+            lower.contains(".mpd") -> MimeTypes.APPLICATION_MPD
+            else -> null
+        }
+    }
+
     /**
-     * 前置极速预解析：
-     * 1. 支持 huya://<roomId> 直连提取最新 HLS 流；
-     * 2. 跟随跨协议 302 跳转并识别真实 Content-Type / #EXTM3U 魔数，避免无扩展名 URL 被 Media3 误判；
-     * 3. 遇到 4xx/5xx/HTML 错误页立即返回 null，毫秒级静默切下一条线路。
+     * 仅对无扩展名代理地址或 huya:// 做前置 302 解析（不带 Range 头，避免直播节点拒流）。
      */
     private fun resolveAndProbeStream(
         rawUrl: String,
@@ -219,12 +232,10 @@ class TvPlayerController(
             targetUrl = rawUrl
         }
 
-        // 标准直链 .m3u8 也可以做极速预检过滤死链，避免 ExoPlayer 白等
         return runCatching {
             val reqBuilder = Request.Builder()
                 .url(targetUrl)
                 .header("User-Agent", mergedHeaders["User-Agent"] ?: defaultUa)
-                .header("Range", "bytes=0-511")
             mergedHeaders.forEach { (k, v) ->
                 if (!k.equals("User-Agent", ignoreCase = true)) {
                     reqBuilder.header(k, v)
