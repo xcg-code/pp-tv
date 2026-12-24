@@ -1,7 +1,7 @@
 {
-  "version_code": 129,
-  "version_name": "1.2.6",
-  "apk_url": "https://github.com/xcg-code/pp-tv/releases/download/v1.2.6/pp-tv-v1.2.6.apk",
+  "version_code": 131,
+  "version_name": "1.2.7",
+  "apk_url": "https://github.com/xcg-code/pp-tv/releases/download/v1.2.7/pp-tv-v1.2.7.apk",
   "changelog": "优化播放稳定性与频道体验。",
   "force_update": false
 }
