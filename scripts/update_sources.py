@@ -249,10 +249,14 @@ def fetch_vod_virtual_loop(
     timeout: float,
 ) -> dict[str, Any] | None:
     """
-    为经典剧抓取全集 HLS 列表并做真实切片抽检，生成客户端 24h 时间轴同步轮播配置。
+    为经典剧抓取正宗原版全集 HLS 列表并做真实切片抽检，生成客户端 24h 时间轴同步轮播配置。
+    支持 exact_name / prefer_year / must_contain / must_not_contain，防止误抓翻拍、续集或同名短剧。
     """
     query = vod_cfg.get("query", "").strip()
+    exact_name = vod_cfg.get("exact_name", "").strip()
+    prefer_year = str(vod_cfg.get("prefer_year", "")).strip()
     must_contain = vod_cfg.get("must_contain", query)
+    must_not_contain = [str(x) for x in vod_cfg.get("must_not_contain", []) if str(x)]
     min_episodes = int(vod_cfg.get("min_episodes", 20))
     default_dur = int(vod_cfg.get("default_episode_sec", 2700))
 
@@ -269,12 +273,19 @@ def fetch_vod_virtual_loop(
         except Exception:
             continue
 
+        best_score = (-1, -1, -1)
         best_eps: list[tuple[str, str]] = []
         best_name = ""
         for item in data.get("list") or []:
-            vod_name = str(item.get("vod_name", ""))
+            vod_name = str(item.get("vod_name", "")).strip()
+            vod_year = str(item.get("vod_year", "")).strip()
+            if exact_name and vod_name != exact_name:
+                continue
             if must_contain and must_contain not in vod_name:
                 continue
+            if any(bad in vod_name for bad in must_not_contain):
+                continue
+
             play_url = str(item.get("vod_play_url", ""))
             for group_str in play_url.split("$$$"):
                 eps: list[tuple[str, str]] = []
@@ -284,9 +295,17 @@ def fetch_vod_virtual_loop(
                         continue
                     title = seg.split("$", 1)[0].strip() or f"第{len(eps) + 1}集"
                     eps.append((title, m.group(1)))
-                if len(eps) >= min_episodes and len(eps) > len(best_eps):
+                if len(eps) < min_episodes:
+                    continue
+                score = (
+                    1 if (prefer_year and vod_year == prefer_year) else 0,
+                    1 if (vod_name == query or (exact_name and vod_name == exact_name)) else 0,
+                    len(eps),
+                )
+                if score > best_score:
+                    best_score = score
                     best_eps = eps
-                    best_name = vod_name
+                    best_name = f"{vod_name} ({vod_year})" if vod_year else vod_name
 
         if not best_eps:
             continue

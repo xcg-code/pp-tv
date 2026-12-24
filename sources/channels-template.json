@@ -111,6 +111,8 @@
           "keywords": ["父母爱情"],
           "vod_loop": {
             "query": "父母爱情",
+            "exact_name": "父母爱情",
+            "prefer_year": "2014",
             "must_contain": "父母爱情",
             "min_episodes": 40,
             "default_episode_sec": 2700
@@ -120,6 +122,91 @@
             { "url": "huya://11602071", "label": "虎牙直连" },
             { "url": "https://live.metshop.top/yy/1354926650", "label": "轮播备用" }
           ],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_wulin",
+          "name": "武林外传",
+          "aliases": ["武林外传", "武林外传轮播"],
+          "keywords": ["武林外传"],
+          "vod_loop": {
+            "query": "武林外传",
+            "exact_name": "武林外传",
+            "prefer_year": "2006",
+            "must_contain": "武林外传",
+            "must_not_contain": ["话剧"],
+            "min_episodes": 75,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_jimao",
+          "name": "鸡毛飞上天",
+          "aliases": ["鸡毛飞上天"],
+          "keywords": ["鸡毛飞上天"],
+          "vod_loop": {
+            "query": "鸡毛飞上天",
+            "exact_name": "鸡毛飞上天",
+            "prefer_year": "2017",
+            "must_contain": "鸡毛飞上天",
+            "must_not_contain": ["狂飙"],
+            "min_episodes": 50,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_xuebao",
+          "name": "雪豹",
+          "aliases": ["雪豹"],
+          "keywords": ["雪豹"],
+          "vod_loop": {
+            "query": "雪豹",
+            "exact_name": "雪豹",
+            "prefer_year": "2010",
+            "must_contain": "雪豹",
+            "must_not_contain": ["坚强岁月", "突击队"],
+            "min_episodes": 35,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_qianfu",
+          "name": "潜伏",
+          "aliases": ["潜伏"],
+          "keywords": ["潜伏"],
+          "vod_loop": {
+            "query": "潜伏",
+            "exact_name": "潜伏",
+            "prefer_year": "2009",
+            "must_contain": "潜伏",
+            "must_not_contain": ["黎明之前", "恋爱"],
+            "min_episodes": 28,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_langyabang",
+          "name": "琅琊榜",
+          "aliases": ["琅琊榜"],
+          "keywords": ["琅琊榜"],
+          "vod_loop": {
+            "query": "琅琊榜",
+            "exact_name": "琅琊榜",
+            "prefer_year": "2015",
+            "must_contain": "琅琊榜",
+            "must_not_contain": ["风起长林"],
+            "min_episodes": 50,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [],
           "worker_rooms": []
         }
       ]
