@@ -70,14 +70,18 @@ class AppUpdater(private val context: Context) {
     ): File? = withContext(Dispatchers.IO) {
         val candidates = buildList {
             if (apkUrl.startsWith("https://github.com/")) {
-                add("https://ghproxy.net/$apkUrl")
+                add("https://hk.gh-proxy.com/$apkUrl")
+                add("https://gh-proxy.org/$apkUrl")
                 add("https://gh-proxy.com/$apkUrl")
+                add("https://ghproxy.net/$apkUrl")
             }
             add(apkUrl)
         }.distinct()
 
-        for (targetUrl in candidates) {
-            val downloaded = downloadSingleUrl(targetUrl, onProgress)
+        candidates.forEachIndexed { idx, targetUrl ->
+            val hasMore = idx < candidates.lastIndex
+            onProgress(0f)
+            val downloaded = downloadSingleUrl(targetUrl, allowSlowAbort = hasMore, onProgress = onProgress)
             if (downloaded != null && downloaded.length() > 100_000L) {
                 return@withContext downloaded
             }
@@ -87,6 +91,7 @@ class AppUpdater(private val context: Context) {
 
     private fun downloadSingleUrl(
         url: String,
+        allowSlowAbort: Boolean,
         onProgress: (Float) -> Unit
     ): File? {
         return runCatching {
@@ -104,7 +109,8 @@ class AppUpdater(private val context: Context) {
                 val body = response.body ?: return@runCatching null
                 val totalBytes = body.contentLength()
                 var downloaded = 0L
-                val buffer = ByteArray(16 * 1024)
+                val buffer = ByteArray(32 * 1024)
+                val startMs = System.currentTimeMillis()
 
                 body.byteStream().use { input ->
                     target.outputStream().use { output ->
@@ -116,8 +122,21 @@ class AppUpdater(private val context: Context) {
                             if (totalBytes > 0L) {
                                 onProgress((downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f))
                             }
+                            // 若还有备用镜像且下载超 3.5 秒均速低于 80KB/s，立即放弃慢节点切换高速镜像
+                            if (allowSlowAbort && totalBytes > 0L && downloaded < totalBytes) {
+                                val elapsedMs = System.currentTimeMillis() - startMs
+                                if (elapsedMs >= 3500L) {
+                                    val kbps = (downloaded / 1024.0) / (elapsedMs / 1000.0)
+                                    if (kbps < 80.0) {
+                                        return@runCatching null
+                                    }
+                                }
+                            }
                         }
                     }
+                }
+                if (totalBytes > 0L && downloaded < totalBytes) {
+                    return@runCatching null
                 }
             }
             onProgress(1f)
