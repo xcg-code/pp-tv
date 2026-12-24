@@ -1,0 +1,3098 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-24 15:38 CST",
+  "groups": [
+    {
+      "id": "cctv",
+      "name": "央视频道",
+      "channels": [
+        {
+          "id": "cctv1",
+          "name": "CCTV-1 综合",
+          "group": "央视频道",
+          "number": 1,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV1",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv1hd.m3u8?auth=test20251009",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://cdn5.163189.xyz/163189/cctv1",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "cctv2",
+          "name": "CCTV-2 财经",
+          "group": "央视频道",
+          "number": 2,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV2",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/cctv2hd.m3u8",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/cctv2.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://cdn5.163189.xyz/163189/cctv2",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226893/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv3",
+          "name": "CCTV-3 综艺",
+          "group": "央视频道",
+          "number": 3,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV3",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/cctv3hd.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.234.146/live/cctv3.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/cctv3.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226471/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv4",
+          "name": "CCTV-4 中文国际",
+          "group": "央视频道",
+          "number": 4,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "https://piccpndali.v.myalicdn.com/audio/cctv4_2.m3u8",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV4",
+              "label": "APTV 线路2",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/cctv4.m3u8",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://cdn5.163189.xyz/163189/cctv4",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226335/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv5p",
+          "name": "CCTV-5+ 体育赛事",
+          "group": "央视频道",
+          "number": 5,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://223.78.65.165:9901/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1&authid=0",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV5",
+              "label": "APTV 线路2",
+              "headers": {
+                "User-Agent": "iPhone"
+              },
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV5p",
+              "label": "APTV 线路3",
+              "headers": {
+                "User-Agent": "iPhone"
+              },
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv5p.m3u8?auth=test20251009",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226019/index.m3u8",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv6",
+          "name": "CCTV-6 电影",
+          "group": "央视频道",
+          "number": 6,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV6",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/cctv6.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://104.152.209.49:8181/720p/cctv6.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv6hd",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/cctv6.m3u8",
+              "label": "极速 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "cctv7",
+          "name": "CCTV-7 国防军事",
+          "group": "央视频道",
+          "number": 7,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV7",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.234.146/live/cctv7.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv7hd.m3u8?auth=test20251009",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/cctv7hd.m3u8",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226946/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv8",
+          "name": "CCTV-8 电视剧",
+          "group": "央视频道",
+          "number": 8,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://gmxw.7766.org:808/hls/96/index.m3u8",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV8",
+              "label": "APTV 线路2",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv8k",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226485/1.m3u8?",
+              "label": "IPv6 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv9",
+          "name": "CCTV-9 纪录",
+          "group": "央视频道",
+          "number": 9,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV9",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.234.146/live/cctv9.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv9hd",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/cctv9hd.m3u8",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226944/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv10",
+          "name": "CCTV-10 科教",
+          "group": "央视频道",
+          "number": 10,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV10",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/cctv10.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv10hd.m3u8?auth=test20251009",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226937/1.m3u8?",
+              "label": "IPv6 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": true
+            },
+            {
+              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225730/index.m3u8",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv11",
+          "name": "CCTV-11 戏曲",
+          "group": "央视频道",
+          "number": 11,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV11",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://piccpndali.v.myalicdn.com/audio/cctv11_2.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/cctv11.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/cctv11hd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226334/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv12",
+          "name": "CCTV-12 社会与法",
+          "group": "央视频道",
+          "number": 12,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://124.165.251.82:85/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1&authid=0",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV12",
+              "label": "APTV 线路2",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv12hd.m3u8?auth=testpub",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/cctv12hd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226942/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv13",
+          "name": "CCTV-13 新闻",
+          "group": "央视频道",
+          "number": 13,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV13",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://event.pull.hebtv.com/jishi/cp1.m3u8",
+              "label": "IPv6 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/cctv13hd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226316/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv14",
+          "name": "CCTV-14 少儿",
+          "group": "央视频道",
+          "number": 14,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "https://event.pull.hebtv.com/jishi/cp2.m3u8",
+              "label": "IPv6 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV14",
+              "label": "APTV 线路2",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/cctv14.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/cctv14hd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/cctv14hd.m3u8",
+              "label": "极速 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "cctv15",
+          "name": "CCTV-15 音乐",
+          "group": "央视频道",
+          "number": 15,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV15",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/cctv15hd.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/cctv15.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv15hd.m3u8?auth=test20251009",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:1a01:df::4033]:80/TVOD/88888888/224/3221226127/main.m3u8",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv16",
+          "name": "CCTV-16 奥林匹克",
+          "group": "央视频道",
+          "number": 16,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "https://piccpndali.v.myalicdn.com/audio/cctv16_2.m3u8",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.234.146/live/cctv16.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv16hd",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv16hd.m3u8?auth=test20251009",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221227002/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "cctv17",
+          "name": "CCTV-17 农业农村",
+          "group": "央视频道",
+          "number": 17,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://101.35.240.114:88/live.php?id=CCTV17",
+              "label": "APTV 线路1",
+              "headers": {
+                "User-Agent": "AptvPlayer-UA"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.234.146/live/cctv17.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://198.204.228.26/live/cctv17hd.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv17hd.m3u8?auth=test20251009",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226318/1.m3u8?",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "satellite",
+      "name": "卫视频道",
+      "channels": [
+        {
+          "id": "hunan",
+          "name": "湖南卫视",
+          "group": "卫视频道",
+          "number": 18,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://txmov2.a.kwimgs.com/bs3/video-hls/5199687338554291078_hlsb.m3u8",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/hnws.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226509/1.m3u8?zoneoffset=480&servicetype=1&icpid=&limitflux=-1&limitdur=-1&tenantId=8601&accountinfo=%7E%7EV2.0%7EIGb_ib7rnBX9_sANRKq9sg%7EpK8OKM5JoJWWbLRyLfPcUMkwWZ90MzSI9S9PDltJsYzd0ZGcS3Tkh7syciNKJa-w60mDOdwtDyoNwCx9aRgzHNH9AUREV_qvNJtXHRPzYw0%7EExtInfo9bj61dxzlMXrsixrqcFYPg%3D%3D%3A20221022013542%2C915973%2C119.123.71.209%2C20221022013542%2C10000100000000050000000003873458%2C915973%2C-1%2C0%2C1%2C%2C%2C2%2C%2C%2C%2C2%2C%2C10000100000000060000000007253514_0%2CEND&GuardEncType=2",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "zhejiang",
+          "name": "浙江卫视",
+          "group": "卫视频道",
+          "number": 19,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://ali-m-l.cztv.com/channels/lantian/channel01/1080p.m3u8",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8",
+              "label": "IPv6 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
+              "label": "IPv6 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "jiangsu",
+          "name": "江苏卫视",
+          "group": "卫视频道",
+          "number": 20,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://8.138.7.223/tv/jsws4k.php",
+              "label": "IPv4 线路1",
+              "headers": {
+                "User-Agent": "aliplayer"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/jsws.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/jswshd.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/jswshd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226897/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E0BmO6uHF7WFoTed__Xr3NQ%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "dongfang",
+          "name": "东方卫视",
+          "group": "卫视频道",
+          "number": 21,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
+              "label": "IPv4 线路1",
+              "headers": {
+                "User-Agent": "aliplayer"
+              },
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/dfwshd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226898/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E0uh4lyjjBCCN7TCq21vSIQ%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "beijing",
+          "name": "北京卫视",
+          "group": "卫视频道",
+          "number": 22,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://192.151.150.154/live/bjwshd.m3u8",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/bjwshd.m3u8",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/bjws.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/bjwshd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:1:20:20::2c]/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226436/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7ElMQ3ov45VmhzipweN5VstQ%7E_eNUbgU9sJGUcVVduOMKhafLvQUgE_zlz_7pvDimJNPg_yZ8DZHTaSU92MIl_o3b%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "guangdong",
+          "name": "广东卫视",
+          "group": "卫视频道",
+          "number": 23,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/gdwshd.m3u8?auth=testpub",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/gdwshd.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/gdwshd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/gdwshd.m3u8",
+              "label": "IPv4 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "shenzhen",
+          "name": "深圳卫视",
+          "group": "卫视频道",
+          "number": 24,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/szwshd.m3u8",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/szwshd.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=szwshd",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://198.204.228.26/live/szwshd.m3u8",
+              "label": "极速 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "anhui",
+          "name": "安徽卫视",
+          "group": "卫视频道",
+          "number": 25,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://gmxw.7766.org:808/hls/40/index.m3u8",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://192.151.150.154/live/ahwshd.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/ahwshd.m3u8",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/ahws.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226943/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E0QmKQ_slRCwvVVUUfxPVbw%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "shandong",
+          "name": "山东卫视",
+          "group": "卫视频道",
+          "number": 26,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://173.208.212.130:8181/720p/sdws.m3u8",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=sdwshd",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226957/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EjW26v5VaHGy1jQuIA-4EbA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "sichuan",
+          "name": "四川卫视",
+          "group": "卫视频道",
+          "number": 27,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "https://live.264788.xyz/channel/sichuanweishi4k?streamid=21be5901ee81559c827dc84e46f26452&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/scws4k.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://198.204.228.26/live/scws4k.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://iptv.catvod.com/catvod.php?id=scws",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226995/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EBQiz3wrGrpG0CUSRIJ-7Jg%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "hubei",
+          "name": "湖北卫视",
+          "group": "卫视频道",
+          "number": 28,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://173.208.212.130:8181/1080p/hbwshd.m3u8",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://198.204.228.26/live/hbwshd.m3u8",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hbwshd",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/hbwshd.m3u8?auth=testpub",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226952/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EREB40lnZnCEwjRy7LZuhIQ%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "tianjin",
+          "name": "天津卫视",
+          "group": "卫视频道",
+          "number": 29,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://173.208.212.130:8181/720p/tjws.m3u8",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:1a01:df::4030]:80/TVOD/88888888/224/3221225972/main.m3u8",
+              "label": "IPv6 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": true
+            },
+            {
+              "url": "http://[2409:8087:1a0a:df::404b]/ottrrs.hl.chinamobile.com/TVOD/88888888/224/3221226459/index.m3u8",
+              "label": "IPv6 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": true
+            },
+            {
+              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/8/3221226459/index.m3u8",
+              "label": "IPv6 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "heilongjiang",
+          "name": "黑龙江卫视",
+          "group": "卫视频道",
+          "number": 30,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "https://idclive.hljtv.com:4430/live/hljws_own.m3u8",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://epg.pw/stream/c6c1262d0b35e59eac22bf513395f00f8b60cc5eab41f598412cdf8269312f32.m3u8",
+              "label": "IPv6 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://iptv.catvod.com/catvod.php?id=hljws",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226965/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E7UiKL56-L86ihmTWaZ6csw%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "liaoning",
+          "name": "辽宁卫视",
+          "group": "卫视频道",
+          "number": 31,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://192.151.150.154/live/lnwshd.m3u8",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/lnwshd.m3u8?auth=testpub",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/lnwshd.m3u8?auth=test20251009",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://198.204.228.26/live/lnwshd.m3u8",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226966/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E6qJH8Fd-zgCGx3P-Ce86cA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "jiangxi",
+          "name": "江西卫视",
+          "group": "卫视频道",
+          "number": 32,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://112.27.5.218:9901/tsfile/live/faacts/0138_1.m3u8?key=txiptv&playlive=1&authid=0",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://live.264788.xyz/channel/jiangxiweishi?streamid=555198f31caa33506ac6abb70d788959&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/jxwshd.m3u8",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://198.204.228.26/live/jxwshd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226956/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7Ei6ZIpVizXlewg-YfGvH8dA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "henan",
+          "name": "河南卫视",
+          "group": "卫视频道",
+          "number": 33,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hawshd",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/hawshd.m3u8?auth=test20251009",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://iptv.catvod.com/catvod.php?id=hnws",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/hawshd.m3u8",
+              "label": "IPv4 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "dongnan",
+          "name": "东南卫视",
+          "group": "卫视频道",
+          "number": 34,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://player.cntv.cn/standard/live_HLSDRM20180606.swf?ChannelID=dongnan&P2PChannelID=pd://cctv_p2p_dongnan",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/dnwshd.m3u8?auth=testpub",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/720p/dnwshd.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226991/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EQ6F5Mjgs0tJyEArWFL3vQA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "chongqing",
+          "name": "重庆卫视",
+          "group": "卫视频道",
+          "number": 35,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://player.cntv.cn/standard/live_HLSDRM20180919.swf?v=180.171.5.8.9.6.3.9&ChannelID=chongqing&videoTVChannel=chongqing&P2PChannelID=pd://cctv_p2p_hdchongqing&tai=chongqing&VideoName=chongqing&channelID=chongqing",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cqwshd.m3u8?auth=test20251009",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/cqwshd.m3u8",
+              "label": "极速 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226963/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EjTXsJprEx2nE38tdvu5lhA%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": true
+            }
+          ]
+        },
+        {
+          "id": "hebei",
+          "name": "河北卫视",
+          "group": "卫视频道",
+          "number": 36,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8",
+              "label": "IPv6 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://player.cntv.cn/standard/live_HLSDRM20180919.swf?v=180.171.5.8.9.6.3.9&ChannelID=hebei&videoTVChannel=hebei&P2PChannelID=pd://cctv_p2p_hebei&tai=hebei&VideoName=hebei&channelID=hebei",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://event.pull.hebtv.com/live/live101.m3u8",
+              "label": "综合 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/hewshd.m3u8?auth=testpub",
+              "label": "IPv4 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hewshd",
+              "label": "IPv4 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": false
+            }
+          ]
+        },
+        {
+          "id": "jilin",
+          "name": "吉林卫视",
+          "group": "卫视频道",
+          "number": 37,
+          "mode": "live",
+          "sources": [
+            {
+              "url": "http://player.cntv.cn/standard/live_HLSDRM20180919.swf?v=180.171.5.8.9.6.3.9&ChannelID=jilin&videoTVChannel=jilin&P2PChannelID=pd://cctv_p2p_hdjilin&tai=jilin&VideoName=jilin&channelID=jilin",
+              "label": "极速 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://49.87.154.246:85/tsfile/live/0116_1.m3u8?key=txiptv",
+              "label": "极速 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://107.150.60.122/live/jlwshd.m3u8",
+              "label": "IPv4 线路3",
+              "headers": {},
+              "priority": 47,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708844.m3u8",
+              "label": "极速 线路4",
+              "headers": {},
+              "priority": 46,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221227015/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EW5-3AVdwD5KlUpuA4mz7Cg%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+              "label": "IPv6 线路5",
+              "headers": {},
+              "priority": 45,
+              "is_ipv6": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classic_drama",
+      "name": "经典剧轮播",
+      "channels": [
+        {
+          "id": "drama_liangjian",
+          "name": "亮剑",
+          "group": "经典剧轮播",
+          "number": 38,
+          "mode": "virtual_loop",
+          "sources": [
+            {
+              "url": "huya://30080238",
+              "label": "虎牙直连 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://live.metshop.top/huya/30080238",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            }
+          ],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/DbDk56xa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/1aKrnzRe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/YaOYrLpd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/5eVOBoMa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/QeZ6JvJe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/Rb4x7V1b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/yb825Wme/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/lejRl6Re/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/pen5p6Rd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/YerkwVEa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/lejRl65e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/pen5p6ld/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/YerkwV6a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/PdyPE2Wb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/DbDk5Wna/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/1aKrn9ne/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/YaOYr6Nd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/5eVOBn1a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/QeZ6JX6e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/Rb4x7K6b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/yb825Yoe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/lejRlJ5e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/pen5pJld/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/Yerkw76a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/PdyPEkWb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/DbDk5Ena/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/1aKrnEne/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/YaOYr9Nd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/5eVOBZ1a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/QeZ6JG6e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_zhifou",
+          "name": "知否知否",
+          "group": "经典剧轮播",
+          "number": 39,
+          "mode": "virtual_loop",
+          "sources": [
+            {
+              "url": "https://live.metshop.top/yy/21881901",
+              "label": "IPv4 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            }
+          ],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/DbDkl66a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/1aKrvzGe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/YaOYzLRd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/5eVOKoza/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/QeZ6NvQe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPV7b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/yb820Wje/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/lejRN5ye/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/pen5j65d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/YerknV2a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/7axM07zb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/pen5j67d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/YerknVpa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/PdyPx2nb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/DbDklWKa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/1aKrv9xe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/1aKxmPJb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/5eVOKnXa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/QeZ6Nr5e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPKxb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/yb820Y3e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/lejRNJve/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/pen5jJ7d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/Yerkn7pa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/PdyPxknb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/DbDklEKa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/1aKrvExe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/YaOYz9rd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/5eVOKZXa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/QeZ6NX5e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第31集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPvxb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第32集",
+                "url": "https://hn.bfvvs.com/play/yb820z3e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第33集",
+                "url": "https://hn.bfvvs.com/play/lejRNgve/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第34集",
+                "url": "https://hn.bfvvs.com/play/pen5jm7d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第35集",
+                "url": "https://hn.bfvvs.com/play/Yerknqpa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第36集",
+                "url": "https://hn.bfvvs.com/play/lejRNgPe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第37集",
+                "url": "https://hn.bfvvs.com/play/pen5jmWd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第38集",
+                "url": "https://hn.bfvvs.com/play/Yerknq4a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第39集",
+                "url": "https://hn.bfvvs.com/play/PdyPxAEb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第40集",
+                "url": "https://hn.bfvvs.com/play/DbDklZya/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第41集",
+                "url": "https://hn.bfvvs.com/play/1aKrv7Me/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第42集",
+                "url": "https://hn.bfvvs.com/play/YaOYzGYd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第43集",
+                "url": "https://hn.bfvvs.com/play/5eVOKWva/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第44集",
+                "url": "https://hn.bfvvs.com/play/QeZ6Ngwe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第45集",
+                "url": "https://hn.bfvvs.com/play/Rb4xP2Vb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第46集",
+                "url": "https://hn.bfvvs.com/play/yb820gge/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第47集",
+                "url": "https://hn.bfvvs.com/play/lejRNBPe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第48集",
+                "url": "https://hn.bfvvs.com/play/pen5jlWd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第49集",
+                "url": "https://hn.bfvvs.com/play/Yerknp4a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第50集",
+                "url": "https://hn.bfvvs.com/play/PdyPxzEb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第51集",
+                "url": "https://hn.bfvvs.com/play/DbDklxya/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第52集",
+                "url": "https://hn.bfvvs.com/play/1aKrvGMe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第53集",
+                "url": "https://hn.bfvvs.com/play/YaOYzkYd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第54集",
+                "url": "https://hn.bfvvs.com/play/5eVOKrva/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第55集",
+                "url": "https://hn.bfvvs.com/play/QeZ6Nywe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第56集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPwVb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第57集",
+                "url": "https://hn.bfvvs.com/play/yb820Age/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第58集",
+                "url": "https://hn.bfvvs.com/play/lejRNMPe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第59集",
+                "url": "https://hn.bfvvs.com/play/pen5jXWd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第60集",
+                "url": "https://hn.bfvvs.com/play/Yerkn54a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第61集",
+                "url": "https://hn.bfvvs.com/play/lejRNMle/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第62集",
+                "url": "https://hn.bfvvs.com/play/qaQvj17b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第63集",
+                "url": "https://hn.bfvvs.com/play/pen5jXEd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第64集",
+                "url": "https://hn.bfvvs.com/play/Yerkn5Ka/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第65集",
+                "url": "https://hn.bfvvs.com/play/PdyPxOPb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第66集",
+                "url": "https://hn.bfvvs.com/play/DbDkl7qa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第67集",
+                "url": "https://hn.bfvvs.com/play/1aKrvkYe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第68集",
+                "url": "https://hn.bfvvs.com/play/YaOYzoLd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第69集",
+                "url": "https://hn.bfvvs.com/play/5eVOKyWa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第70集",
+                "url": "https://hn.bfvvs.com/play/QeZ6NDRe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第71集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPDnb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第72集",
+                "url": "https://hn.bfvvs.com/play/yb8207Le/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第73集",
+                "url": "https://hn.bfvvs.com/play/lejRNVle/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第74集",
+                "url": "https://hn.bfvvs.com/play/pen5jVEd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第75集",
+                "url": "https://hn.bfvvs.com/play/YerknNKa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第76集",
+                "url": "https://hn.bfvvs.com/play/PdyPxDPb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第77集",
+                "url": "https://hn.bfvvs.com/play/DbDkl2qa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第78集",
+                "url": "https://hn.bfvvs.com/play/1aKrv2Ye/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_zhenhuan",
+          "name": "甄嬛传",
+          "group": "经典剧轮播",
+          "number": 40,
+          "mode": "virtual_loop",
+          "sources": [],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/PdyPx9zb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/DbDklQAa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/1aKrvLle/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/YaOYzPBd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/5eVOK7Ba/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/QeZ6Nz2e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPzgb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/yb820E2e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/lejRN8Ye/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/pen5jOYd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/Yerkn9Ba/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/lejRN8Be/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/pen5jOPd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/Yerkn9Wa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/PdyPxXgb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/DbDkl85a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/1aKrvQJe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/YaOYz8Qd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/5eVOKNOa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/QeZ6NW8e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/Rb4xP9kb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/yb8209We/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/lejRNnBe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/pen5jzPd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/YerknYWa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/PdyPxmgb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/DbDkl05a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/1aKrv6Je/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/YaOYzZQd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/5eVOK5Oa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第31集",
+                "url": "https://hn.bfvvs.com/play/QeZ6Nw8e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第32集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPkkb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第33集",
+                "url": "https://hn.bfvvs.com/play/yb820oWe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第34集",
+                "url": "https://hn.bfvvs.com/play/lejRNvBe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第35集",
+                "url": "https://hn.bfvvs.com/play/pen5jYPd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第36集",
+                "url": "https://hn.bfvvs.com/play/YerknEWa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第37集",
+                "url": "https://hn.bfvvs.com/play/lejRNv4e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第38集",
+                "url": "https://hn.bfvvs.com/play/pen5jYpd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第39集",
+                "url": "https://hn.bfvvs.com/play/YerknELa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第40集",
+                "url": "https://hn.bfvvs.com/play/PdyPx6Rb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第41集",
+                "url": "https://hn.bfvvs.com/play/DbDklwka/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第42集",
+                "url": "https://hn.bfvvs.com/play/1aKrvA8e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第43集",
+                "url": "https://hn.bfvvs.com/play/YaOYzJEd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第44集",
+                "url": "https://hn.bfvvs.com/play/5eVOKJoa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第45集",
+                "url": "https://hn.bfvvs.com/play/QeZ6NZge/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第46集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPWJb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第47集",
+                "url": "https://hn.bfvvs.com/play/yb820Xre/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第48集",
+                "url": "https://hn.bfvvs.com/play/lejRNA4e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第49集",
+                "url": "https://hn.bfvvs.com/play/pen5jGpd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第50集",
+                "url": "https://hn.bfvvs.com/play/YerkngLa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第51集",
+                "url": "https://hn.bfvvs.com/play/PdyPxpRb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第52集",
+                "url": "https://hn.bfvvs.com/play/DbDklJka/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第53集",
+                "url": "https://hn.bfvvs.com/play/1aKrv58e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第54集",
+                "url": "https://hn.bfvvs.com/play/YaOYz5Ed/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第55集",
+                "url": "https://hn.bfvvs.com/play/5eVOK0oa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第56集",
+                "url": "https://hn.bfvvs.com/play/QeZ6Nmge/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第57集",
+                "url": "https://hn.bfvvs.com/play/Rb4xPYJb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第58集",
+                "url": "https://hn.bfvvs.com/play/yb820Bre/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第59集",
+                "url": "https://hn.bfvvs.com/play/lejRNO4e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第60集",
+                "url": "https://hn.bfvvs.com/play/pen5jNpd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第61集",
+                "url": "https://hn.bfvvs.com/play/YerknMLa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第62集",
+                "url": "https://hn.bfvvs.com/play/lejRNOye/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第63集",
+                "url": "https://hn.bfvvs.com/play/pen5j85d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第64集",
+                "url": "https://hn.bfvvs.com/play/YerknX2a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第65集",
+                "url": "https://hn.bfvvs.com/play/PdyPxM6b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第66集",
+                "url": "https://hn.bfvvs.com/play/DbDklP6a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第67集",
+                "url": "https://hn.bfvvs.com/play/1aKrvmGe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第68集",
+                "url": "https://hn.bfvvs.com/play/YaOYzqRd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第69集",
+                "url": "https://hn.bfvvs.com/play/5eVOKlza/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第70集",
+                "url": "https://hn.bfvvs.com/play/QeZ6NpQe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第71集",
+                "url": "https://hn.bfvvs.com/play/Rb4xP47b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第72集",
+                "url": "https://hn.bfvvs.com/play/yb820Oje/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第73集",
+                "url": "https://hn.bfvvs.com/play/lejRNLye/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第74集",
+                "url": "https://hn.bfvvs.com/play/pen5j75d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第75集",
+                "url": "https://hn.bfvvs.com/play/YerknB2a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第76集",
+                "url": "https://hn.bfvvs.com/play/PdyPx76b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_fumuaqing",
+          "name": "父母爱情",
+          "group": "经典剧轮播",
+          "number": 41,
+          "mode": "virtual_loop",
+          "sources": [
+            {
+              "url": "huya://11602071",
+              "label": "虎牙直连 线路1",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
+              "url": "https://live.metshop.top/yy/1354926650",
+              "label": "IPv4 线路2",
+              "headers": {},
+              "priority": 48,
+              "is_ipv6": false
+            }
+          ],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/QeZ68Jge/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/Rb4x67Jb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/yb8235re/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/lejRYl4e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/pen5Rppd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/Yerk2wLa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/PdyPwERb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/DbDkq4ka/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/1aKr848e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/YaOYg4Ed/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/5eVOv6oa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/lejR0nze/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/pen5gzDd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/yb82MOWe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/QeZ68jge/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/YerkmEka/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/lejR0vYe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/Rb4x6XJb/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/pen5gYYd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/yb8234re/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/lejRYD4e/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/pen5RKpd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/Yerk2OLa/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/lejRYDye/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/pen5Rw5d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/Yerk2A2a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/PdyPwL6b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/DbDkq36a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/1aKr83Ge/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/YaOYg3Rd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第31集",
+                "url": "https://hn.bfvvs.com/play/5eVOv3za/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第32集",
+                "url": "https://hn.bfvvs.com/play/QeZ687Qe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第33集",
+                "url": "https://hn.bfvvs.com/play/Rb4x6M7b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第34集",
+                "url": "https://hn.bfvvs.com/play/yb823Qje/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第35集",
+                "url": "https://hn.bfvvs.com/play/lejRYpye/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第36集",
+                "url": "https://hn.bfvvs.com/play/pen5Rv5d/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第37集",
+                "url": "https://hn.bfvvs.com/play/Yerk2z2a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第38集",
+                "url": "https://hn.bfvvs.com/play/PdyPwK6b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第39集",
+                "url": "https://hn.bfvvs.com/play/DbDkqm6a/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第40集",
+                "url": "https://hn.bfvvs.com/play/1aKr8wGe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第41集",
+                "url": "https://hn.bfvvs.com/play/YaOYgARd/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第42集",
+                "url": "https://hn.bfvvs.com/play/5eVOvLza/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第43集",
+                "url": "https://hn.bfvvs.com/play/QeZ68PQe/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第44集",
+                "url": "https://hn.bfvvs.com/play/Rb4x6N7b/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              },
+              {
+                "title": "第45集",
+                "url": "https://hn.bfvvs.com/play/yb823Rje/index.m3u8",
+                "duration_sec": 2700,
+                "headers": {}
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

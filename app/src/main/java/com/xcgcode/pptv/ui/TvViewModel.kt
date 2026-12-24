@@ -139,16 +139,16 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun bootstrapFeed() {
         viewModelScope.launch {
-            val cached = repository.loadCachedFeed()
-            if (cached != null) {
-                applyFeed(cached.feed, cached.sourceUrl, autoStart = true)
+            // 1. 优先读本地缓存，没有缓存则立即读取 APK 内置全量源（0 延迟开箱即用，绝不空屏）
+            val local = repository.loadCachedFeed() ?: repository.loadBundledSeedFeed()
+            if (local != null) {
+                applyFeed(local.feed, local.sourceUrl, autoStart = true)
             }
 
+            // 2. 后台静默拉取云端最新实时源，平滑更新频道线路
             val remote = repository.fetchRemoteFeed(forceBustCache = false)
             if (remote != null) {
-                applyFeed(remote.feed, remote.sourceUrl, autoStart = cached == null)
-            } else if (cached == null) {
-                applyFeed(DefaultSeedConfig.fallbackSeedFeed(), "内置兜底源", autoStart = true)
+                applyFeed(remote.feed, remote.sourceUrl, autoStart = local == null)
             }
         }
     }

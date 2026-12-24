@@ -83,6 +83,12 @@ jobs:
             echo "keystore_path=" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Bundle latest channels.json as offline seed asset
+        shell: bash
+        run: |
+          mkdir -p app/src/main/assets
+          cp sources/dist/channels.json app/src/main/assets/seed_channels.json
+
       - name: Build Release APK
         env:
           APP_VERSION_CODE: ${{ steps.ver.outputs.version_code }}

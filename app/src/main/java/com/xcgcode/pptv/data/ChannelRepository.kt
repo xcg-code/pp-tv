@@ -32,8 +32,26 @@ class ChannelRepository(
         if (!cacheFile.exists()) return@withContext null
         val text = runCatching { cacheFile.readText() }.getOrNull().orEmpty()
         val parsed = M3uParser.parse(text)
-        if (parsed.groups.isNotEmpty()) {
+        val total = parsed.groups.sumOf { it.channels.size }
+        if (total >= 3) {
             FeedLoadResult(feed = parsed, fromCache = true, sourceUrl = "本地缓存")
+        } else {
+            null
+        }
+    }
+
+    /**
+     * 读取随 APK 打包的内置全量种子源（assets/seed_channels.json），
+     * 确保首次安装冷启动 0 延迟即拥有完整央视、卫视与 4 部经典剧轮播。
+     */
+    suspend fun loadBundledSeedFeed(): FeedLoadResult? = withContext(Dispatchers.IO) {
+        val text = runCatching {
+            context.assets.open("seed_channels.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.getOrNull().orEmpty()
+        if (text.isBlank()) return@withContext null
+        val parsed = M3uParser.parse(text)
+        if (parsed.groups.any { it.channels.isNotEmpty() }) {
+            FeedLoadResult(feed = parsed, fromCache = true, sourceUrl = "内置离线源")
         } else {
             null
         }
@@ -55,7 +73,10 @@ class ChannelRepository(
             }
             val body = fetchUrlText(url) ?: continue
             val parsed = M3uParser.parse(body)
-            if (parsed.groups.any { it.channels.isNotEmpty() }) {
+            val totalChannels = parsed.groups.sumOf { it.channels.size }
+            // 防呆守卫：自定义源放行任意非空列表；默认源必须至少包含 5 个频道，自动跳过陈旧占位缓存
+            val minExpected = if (customUrl.isNotBlank() && rawUrl == customUrl) 1 else 5
+            if (totalChannels >= minExpected) {
                 runCatching { cacheFile.writeText(body) }
                 return@withContext FeedLoadResult(feed = parsed, fromCache = false, sourceUrl = rawUrl)
             }
@@ -67,7 +88,8 @@ class ChannelRepository(
         return runCatching {
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "PpFamilyTV/1.0 (Android TV)")
+                .header("User-Agent", "PpFamilyTV/1.1 (Android TV)")
+                .header("Cache-Control", "no-cache")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
