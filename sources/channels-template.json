@@ -1,7 +1,7 @@
 {
   "max_sources_per_channel": 5,
   "prefer_ipv6": false,
-  "probe_timeout_sec": 3.2,
+  "probe_timeout_sec": 4.5,
   "groups": [
     {
       "id": "cctv",
