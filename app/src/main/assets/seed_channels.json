@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-24 20:58 CST",
+  "updated_at": "2026-12-24 21:07 CST",
   "groups": [
     {
       "id": "cctv",
@@ -15,16 +15,16 @@
           "sources": [
             {
               "url": "migu://hd/608807420",
-              "label": "咪咕高清",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 90,
+              "priority": 75,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/608807420",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -32,13 +32,6 @@
               "label": "官方IPv6 高清",
               "headers": {},
               "priority": 95,
-              "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226016/index.m3u8",
-              "label": "IPv6 高清2",
-              "headers": {},
-              "priority": 48,
               "is_ipv6": true
             }
           ]
@@ -52,16 +45,16 @@
           "sources": [
             {
               "url": "migu://hd/631780532",
-              "label": "咪咕高清",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 90,
+              "priority": 75,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/631780532",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -69,13 +62,6 @@
               "label": "IPv6 高清2",
               "headers": {},
               "priority": 48,
-              "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/8/3221225588/index.m3u8",
-              "label": "IPv6 高清3",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": true
             }
           ]
@@ -89,16 +75,9 @@
           "sources": [
             {
               "url": "migu://hd/624878271",
-              "label": "咪咕高清",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 90,
-              "is_ipv6": false
-            },
-            {
-              "url": "migu://sd/624878271",
-              "label": "咪咕极速",
-              "headers": {},
-              "priority": 85,
+              "priority": 75,
               "is_ipv6": false
             },
             {
@@ -109,17 +88,17 @@
               "is_ipv6": false
             },
             {
+              "url": "migu://sd/624878271",
+              "label": "极速流畅",
+              "headers": {},
+              "priority": 60,
+              "is_ipv6": false
+            },
+            {
               "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226021/index.m3u8",
               "label": "IPv6 高清3",
               "headers": {},
               "priority": 47,
-              "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:8:21::18]:6610/otttv.bj.chinamobile.com/PLTV/88888888/224/3221226471/1.m3u8?",
-              "label": "IPv6 高清4",
-              "headers": {},
-              "priority": 46,
               "is_ipv6": true
             }
           ]
@@ -132,38 +111,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/631780421",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000063.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/631780421",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/631780421",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000063.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://104.152.209.49:8181/720p/cctv4k.m3u8",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://104.152.209.49:8181/720p/cctv4.m3u8",
-              "label": "高清 1.7M",
-              "headers": {},
-              "priority": 47,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -177,16 +142,16 @@
           "sources": [
             {
               "url": "migu://hd/641886683",
-              "label": "咪咕高清",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 90,
+              "priority": 75,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/641886683",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -206,38 +171,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/641886773",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000246.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/641886773",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/641886773",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000246.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv5p.m3u8?auth=testpub",
-              "label": "高清 1.8M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv5hd.m3u8?auth=test20251009",
-              "label": "高清 1.7M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -250,31 +201,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/624878396",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000065.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/624878396",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/624878396",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv6hd",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://104.152.209.49:8181/720p/cctv6.m3u8",
-              "label": "高清 1.3M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -294,24 +238,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/673168121",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000127.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/673168121",
-              "label": "咪咕极速",
+              "url": "migu://hd/673168121",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 85,
+              "priority": 75,
               "is_ipv6": false
             },
             {
-              "url": "http://120.76.248.139/live/bfgd/4200000127.m3u8",
-              "label": "国内高清 1080p",
+              "url": "migu://sd/673168121",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 80,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -331,24 +275,17 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/624878356",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000066.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/624878356",
-              "label": "咪咕极速",
+              "url": "migu://hd/624878356",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000066.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
+              "priority": 75,
               "is_ipv6": false
             },
             {
@@ -359,10 +296,10 @@
               "is_ipv6": false
             },
             {
-              "url": "http://104.152.209.49:8181/720p/cctv8.m3u8",
-              "label": "高清 1.5M",
+              "url": "migu://sd/624878356",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -375,38 +312,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/673168140",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000128.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/673168140",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/673168140",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000128.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv9hd",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://192.151.150.154/live/cctv9hd.m3u8",
-              "label": "高清 1.7M",
-              "headers": {},
-              "priority": 47,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -420,16 +343,16 @@
           "sources": [
             {
               "url": "migu://hd/624878405",
-              "label": "咪咕高清",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 90,
+              "priority": 75,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/624878405",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -437,13 +360,6 @@
               "label": "IPv6 高清2",
               "headers": {},
               "priority": 48,
-              "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225730/index.m3u8",
-              "label": "IPv6 高清3",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": true
             }
           ]
@@ -456,24 +372,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/667987558",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000129.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/667987558",
-              "label": "咪咕极速",
+              "url": "migu://hd/667987558",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 85,
+              "priority": 75,
               "is_ipv6": false
             },
             {
-              "url": "http://120.76.248.139/live/bfgd/4200000129.m3u8",
-              "label": "国内高清 1080p",
+              "url": "migu://sd/667987558",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 80,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -494,30 +410,16 @@
           "sources": [
             {
               "url": "migu://hd/673168185",
-              "label": "咪咕高清",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 90,
+              "priority": 75,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/673168185",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv12hd",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv12hd.m3u8?auth=testpub",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -537,24 +439,10 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/608807423",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000067.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
-              "is_ipv6": false
-            },
-            {
-              "url": "migu://sd/608807423",
-              "label": "咪咕极速",
-              "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000067.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
               "is_ipv6": false
             },
             {
@@ -565,10 +453,17 @@
               "is_ipv6": false
             },
             {
-              "url": "https://event.pull.hebtv.com/jishi/cp1.m3u8",
-              "label": "高清 18.4M",
+              "url": "migu://hd/608807423",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 48,
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
+              "url": "migu://sd/608807423",
+              "label": "极速流畅",
+              "headers": {},
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -581,31 +476,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/624878440",
-              "label": "咪咕高清",
+              "url": "https://event.pull.hebtv.com/jishi/cp2.m3u8",
+              "label": "1080P 官方",
               "headers": {},
-              "priority": 90,
+              "priority": 92,
+              "is_ipv6": false
+            },
+            {
+              "url": "migu://hd/624878440",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/624878440",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "https://event.pull.hebtv.com/jishi/cp2.m3u8",
-              "label": "高清 14.1M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://104.152.209.49:8181/720p/cctv14.m3u8",
-              "label": "高清 1.4M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -626,16 +514,16 @@
           "sources": [
             {
               "url": "migu://hd/673168223",
-              "label": "咪咕高清",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 90,
+              "priority": 75,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/673168223",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
+              "priority": 60,
               "is_ipv6": false
             },
             {
@@ -643,13 +531,6 @@
               "label": "官方IPv6 高清",
               "headers": {},
               "priority": 95,
-              "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4033]:80/TVOD/88888888/224/3221226127/main.m3u8",
-              "label": "IPv6 高清2",
-              "headers": {},
-              "priority": 48,
               "is_ipv6": true
             }
           ]
@@ -688,13 +569,6 @@
               "headers": {},
               "priority": 46,
               "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4077]/ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226100/index.m3u8",
-              "label": "IPv6 高清5",
-              "headers": {},
-              "priority": 45,
-              "is_ipv6": true
             }
           ]
         },
@@ -706,38 +580,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/673168256",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000204.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/673168256",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/673168256",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000204.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv17hd.m3u8?auth=test20251009",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://173.208.212.130:8181/1080p/cctv17.m3u8",
-              "label": "高清 1.5M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -757,7 +617,7 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000086.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
@@ -786,10 +646,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8",
-              "label": "高清 71.6M",
+              "url": "http://ali-xwl.cztv.com/live/channel4k2160p.m3u8",
+              "label": "4K 超清",
               "headers": {},
-              "priority": 49,
+              "priority": 100,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8",
+              "label": "1080P 官方",
+              "headers": {},
+              "priority": 95,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
+              "label": "1080P 备用",
+              "headers": {},
+              "priority": 90,
               "is_ipv6": false
             },
             {
@@ -797,13 +671,6 @@
               "label": "高清 37.1M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8",
-              "label": "高清 30.2M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             },
             {
@@ -823,40 +690,33 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/623899368",
-              "label": "咪咕高清",
+              "url": "http://8.138.7.223/tv/jsws4k.php",
+              "label": "4K 江苏",
+              "headers": {
+                "User-Agent": "aliplayer"
+              },
+              "priority": 96,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000085.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/623899368",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/623899368",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000085.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://8.138.7.223/tv/jsws4k.php",
-              "label": "高清 12.8M",
-              "headers": {
-                "User-Agent": "aliplayer"
-              },
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/jswshd.m3u8?auth=testpub",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -869,24 +729,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
-              "label": "官方高速",
+              "url": "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
+              "label": "1080P 官方",
               "headers": {},
-              "priority": 95,
+              "priority": 98,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
+              "label": "1080P 备用",
+              "headers": {},
+              "priority": 92,
               "is_ipv6": false
             },
             {
               "url": "http://120.76.248.139/live/bfgd/4200000093.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
-              "label": "高清 55.7M",
-              "headers": {},
-              "priority": 49,
+              "priority": 90,
               "is_ipv6": false
             },
             {
@@ -915,38 +775,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/630287636",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000083.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/630287636",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/630287636",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000083.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://192.151.150.154/live/bjwshd.m3u8",
-              "label": "高清 1.7M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://198.204.228.26/live/bjwshd.m3u8",
-              "label": "高清 1.7M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -959,38 +805,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/608831231",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000092.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/608831231",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/608831231",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000092.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://198.204.228.26/live/gdwshd.m3u8",
-              "label": "高清 2.0M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/gdwshd.m3u8?auth=testpub",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -1004,7 +836,7 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000100.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
@@ -1041,7 +873,7 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000096.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
@@ -1085,7 +917,7 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000099.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
@@ -1115,7 +947,7 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000103.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
@@ -1151,38 +983,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/947472496",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000102.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/947472496",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/947472496",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000102.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://198.204.228.26/live/hbwshd.m3u8",
-              "label": "高清 1.8M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://192.151.150.154/live/hbwshd.m3u8",
-              "label": "高清 1.7M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -1196,7 +1014,7 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000084.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
@@ -1214,13 +1032,6 @@
               "headers": {},
               "priority": 95,
               "is_ipv6": true
-            },
-            {
-              "url": "http://[2409:8087:1a01:df::4030]:80/TVOD/88888888/224/3221225972/main.m3u8",
-              "label": "IPv6 高清2",
-              "headers": {},
-              "priority": 48,
-              "is_ipv6": true
             }
           ]
         },
@@ -1232,24 +1043,17 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/738906901",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000095.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/738906901",
-              "label": "咪咕极速",
+              "url": "migu://hd/738906901",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000095.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
+              "priority": 75,
               "is_ipv6": false
             },
             {
@@ -1260,10 +1064,10 @@
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hljwshd",
-              "label": "高清 2.2M",
+              "url": "migu://sd/738906901",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -1276,38 +1080,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/630291707",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000058.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/630291707",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/630291707",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000058.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://198.204.228.26/live/lnwshd.m3u8",
-              "label": "高清 1.9M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://192.151.150.154/live/lnwshd.m3u8",
-              "label": "高清 1.5M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -1321,7 +1111,7 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000098.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
@@ -1357,31 +1147,24 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/790187291",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000339.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/790187291",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/790187291",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000339.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub",
-              "label": "高清 1.8M",
-              "headers": {},
-              "priority": 49,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -1395,16 +1178,16 @@
           "sources": [
             {
               "url": "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8",
-              "label": "高清 19.8M",
+              "label": "1080P 官方",
               "headers": {},
-              "priority": 49,
+              "priority": 95,
               "is_ipv6": false
             },
             {
               "url": "http://120.76.248.139/live/bfgd/4200000483.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
-              "priority": 80,
+              "priority": 90,
               "is_ipv6": false
             },
             {
@@ -1439,9 +1222,16 @@
           "sources": [
             {
               "url": "http://120.76.248.139/live/bfgd/4200000107.m3u8",
-              "label": "国内高清 1080p",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://173.208.212.130:8181/1080p/cqwshd.m3u8",
+              "label": "高清 1.5M",
+              "headers": {},
+              "priority": 47,
               "is_ipv6": false
             },
             {
@@ -1456,13 +1246,6 @@
               "label": "高清 1.9M",
               "headers": {},
               "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://173.208.212.130:8181/1080p/cqwshd.m3u8",
-              "label": "高清 1.5M",
-              "headers": {},
-              "priority": 47,
               "is_ipv6": false
             },
             {
@@ -1482,38 +1265,31 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/962042070",
-              "label": "咪咕高清",
+              "url": "https://event.pull.hebtv.com/live/live101.m3u8",
+              "label": "1080P 官方",
+              "headers": {},
+              "priority": 98,
+              "is_ipv6": false
+            },
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
+              "url": "migu://hd/962042070",
+              "label": "720P 咪咕",
+              "headers": {},
+              "priority": 75,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://sd/962042070",
-              "label": "咪咕极速",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
-              "is_ipv6": false
-            },
-            {
-              "url": "https://event.pull.hebtv.com/live/live101.m3u8",
-              "label": "高清 69.8M",
-              "headers": {},
-              "priority": 49,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8",
-              "label": "高清 60.4M",
-              "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]
@@ -1526,24 +1302,17 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/947472500",
-              "label": "咪咕高清",
+              "url": "http://120.76.248.139/live/bfgd/4200000097.m3u8",
+              "label": "1080P 国内",
               "headers": {},
               "priority": 90,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/947472500",
-              "label": "咪咕极速",
+              "url": "migu://hd/947472500",
+              "label": "720P 咪咕",
               "headers": {},
-              "priority": 85,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000097.m3u8",
-              "label": "国内高清 1080p",
-              "headers": {},
-              "priority": 80,
+              "priority": 75,
               "is_ipv6": false
             },
             {
@@ -1554,10 +1323,10 @@
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=jlwshd",
-              "label": "高清 1.8M",
+              "url": "migu://sd/947472500",
+              "label": "极速流畅",
               "headers": {},
-              "priority": 48,
+              "priority": 60,
               "is_ipv6": false
             }
           ]

@@ -290,6 +290,25 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         return false
     }
 
+    private fun sourceQualityRank(source: StreamSource): Int {
+        val label = source.label.lowercase()
+        val url = source.url.lowercase()
+        return when {
+            url.startsWith("migu://sd/") || label.contains("极速") ||
+                label.contains("流畅") || label.contains("480") ||
+                url.contains("480p") || url.contains("360p") -> 480
+            url.startsWith("migu://hd/") || label.contains("720") || url.contains("/720p/") -> 720
+            label.contains("4k") || label.contains("2160") ||
+                url.contains("2160p") || url.contains("channel4k") || url.contains("jsws4k") -> 2160
+            label.contains("1080") || label.contains("蓝光") ||
+                url.contains("1080") || url.contains("/bfgd/") ||
+                url.contains("bestv.cn") || url.contains("hebtv.com") ||
+                url.contains("/pltv/") -> 1080
+            label.contains("高清") -> 720
+            else -> 700
+        }
+    }
+
     private fun buildOrderedSources(channel: Channel, preferredUrl: String?): List<StreamSource> {
         val raw = channel.sources
         if (raw.isEmpty()) return emptyList()
@@ -298,17 +317,26 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         val sameCarrierV6 = raw.filter { it.isIpv6 && !isCrossCarrierIpv6(it.url) }
         val crossCarrierV6 = raw.filter { it.isIpv6 && isCrossCarrierIpv6(it.url) }
 
-        val ordered = if (deviceIpv6Prefix == "2409:" && sameCarrierV6.isNotEmpty()) {
-            // 移动 IPv6 环境下优先本地移动 IPv6 + 咪咕直连
-            val miguFirst = v4.filter { it.url.startsWith("migu://") }
-            val otherV4 = v4.filter { !it.url.startsWith("migu://") }
-            miguFirst + sameCarrierV6 + otherV4
+        // 清晰度优先 + 逐级降级（4K -> 1080P -> 720P -> 极速流畅），同时严格避开跨运营商 IPv6 限速
+        val usable = if (v4.isNotEmpty() || sameCarrierV6.isNotEmpty()) {
+            (sameCarrierV6 + v4).ifEmpty { v4 }
         } else {
-            val primary = v4 + sameCarrierV6
-            if (primary.isNotEmpty()) primary else crossCarrierV6
+            crossCarrierV6
         }
 
-        val pref = ordered.firstOrNull { it.url == preferredUrl }
+        val ordered = usable
+            .withIndex()
+            .sortedWith(
+                compareByDescending<IndexedValue<StreamSource>> { sourceQualityRank(it.value) }
+                    .thenByDescending { it.value.priority }
+                    .thenBy { it.index }
+            )
+            .map { it.value }
+
+        // 仅当记忆源属于当前频道最高清晰度档位时才置顶；
+        // 避免某次临时降级到 480P 后永久锁死在低清线路，下次切台重新优先尝试最高清！
+        val maxRank = ordered.maxOfOrNull { sourceQualityRank(it) } ?: 0
+        val pref = ordered.firstOrNull { it.url == preferredUrl && sourceQualityRank(it) >= maxRank }
         return if (pref != null) {
             listOf(pref) + ordered.filter { it.url != preferredUrl }
         } else {
@@ -354,10 +382,12 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             val preferredUrl = preferencesStore.getPreferredSourceUrl(preferredSourceKey(channel.id))
             orderedSourcesForCurrentChannel = buildOrderedSources(channel, preferredUrl)
 
-            val summary = orderedSourcesForCurrentChannel.take(4).joinToString(" | ") { "${it.label}(${it.url.take(36)})" }
+            val summary = orderedSourcesForCurrentChannel.take(5).joinToString(" | ") {
+                "Q${sourceQualityRank(it)}:${it.label}"
+            }
             debugCollector.log(
                 "CHANNEL",
-                "切台 ${channel.name}(${channel.id}) net=${_uiState.value.networkBadge} pref=${preferredUrl != null} lines=[$summary]"
+                "切台 ${channel.name}(${channel.id}) net=${_uiState.value.networkBadge} lines=[$summary]"
             )
 
             preferencesStore.saveLastPlayed(channel.id, resolvedGroupId)
@@ -411,11 +441,13 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                 playbackUnavailableHint = null
             )
         }
+        val hasFallback = sourceIndex < sources.lastIndex
+        val connectTimeoutMs = if (hasFallback && sourceQualityRank(source) >= 1080) 4200L else 5500L
         playerController.playStream(
             url = source.url,
             headers = source.headers,
             startPositionMs = 0L,
-            timeoutMs = 5500L
+            timeoutMs = connectTimeoutMs
         )
     }
 
@@ -458,7 +490,9 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
                     playbackUnavailableHint = null
                 )
             }
-            playerController.playStream(nextSource.url, nextSource.headers, 0L, 5500L)
+            val hasFallback = consecutiveFailures < totalSources - 1
+            val nextTimeoutMs = if (hasFallback && sourceQualityRank(nextSource) >= 1080) 4200L else 5500L
+            playerController.playStream(nextSource.url, nextSource.headers, 0L, nextTimeoutMs)
         } else {
             cancelLoadingSpinner()
             debugCollector.log("FAILOVER", "频道 ${channel.name} 全部线路均失败")

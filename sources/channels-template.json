@@ -152,6 +152,10 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000065.m3u8",
+              "label": "1080P 国内"
+            },
+            {
               "url": "migu://hd/624878396",
               "label": "咪咕高清"
             },
@@ -196,16 +200,16 @@
           ],
           "extra_live_urls": [
             {
+              "url": "http://120.76.248.139/live/bfgd/4200000066.m3u8",
+              "label": "1080P 国内"
+            },
+            {
               "url": "migu://hd/624878356",
               "label": "咪咕高清"
             },
             {
               "url": "migu://sd/624878356",
               "label": "咪咕极速"
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000066.m3u8",
-              "label": "国内高清 1080p"
             }
           ]
         },
@@ -329,6 +333,10 @@
           ],
           "extra_live_urls": [
             {
+              "url": "https://event.pull.hebtv.com/jishi/cp2.m3u8",
+              "label": "1080P 官方"
+            },
+            {
               "url": "migu://hd/624878440",
               "label": "咪咕高清"
             },
@@ -414,6 +422,24 @@
           "name": "浙江卫视",
           "aliases": [
             "浙江卫视"
+          ],
+          "extra_live_urls": [
+            {
+              "url": "http://ali-xwl.cztv.com/live/channel4k2160p.m3u8",
+              "label": "4K 超清"
+            },
+            {
+              "url": "http://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8",
+              "label": "1080P 官方"
+            },
+            {
+              "url": "http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
+              "label": "1080P 备用"
+            },
+            {
+              "url": "http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8",
+              "label": "720P 极速"
+            }
           ]
         },
         {
@@ -446,8 +472,16 @@
           ],
           "extra_live_urls": [
             {
+              "url": "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8",
+              "label": "1080P 官方"
+            },
+            {
+              "url": "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
+              "label": "1080P 备用"
+            },
+            {
               "url": "http://120.76.248.139/live/bfgd/4200000093.m3u8",
-              "label": "国内高清 1080p"
+              "label": "1080P 国内"
             }
           ]
         },
@@ -690,16 +724,20 @@
           ],
           "extra_live_urls": [
             {
+              "url": "https://event.pull.hebtv.com/live/live101.m3u8",
+              "label": "1080P 官方"
+            },
+            {
+              "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
+              "label": "1080P 国内"
+            },
+            {
               "url": "migu://hd/962042070",
               "label": "咪咕高清"
             },
             {
               "url": "migu://sd/962042070",
               "label": "咪咕极速"
-            },
-            {
-              "url": "http://120.76.248.139/live/bfgd/4200000108.m3u8",
-              "label": "国内高清 1080p"
             }
           ]
         },
