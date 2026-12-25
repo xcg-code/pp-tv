@@ -938,6 +938,131 @@
           },
           "extra_live_urls": [],
           "worker_rooms": []
+        },
+        {
+          "id": "drama_shibing",
+          "name": "士兵突击",
+          "aliases": [
+            "士兵突击"
+          ],
+          "keywords": [
+            "士兵突击"
+          ],
+          "vod_loop": {
+            "query": "士兵突击",
+            "exact_name": "士兵突击",
+            "prefer_year": "2006",
+            "must_contain": "士兵突击",
+            "must_not_contain": [],
+            "min_episodes": 28,
+            "default_episode_sec": 2595
+          },
+          "extra_live_urls": [
+            {
+              "url": "huya://30440855",
+              "label": "官方无广轮播1"
+            },
+            {
+              "url": "huya://30692769",
+              "label": "官方无广轮播2"
+            }
+          ],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_juexing",
+          "name": "觉醒年代",
+          "aliases": [
+            "觉醒年代"
+          ],
+          "keywords": [
+            "觉醒年代"
+          ],
+          "vod_loop": {
+            "query": "觉醒年代",
+            "exact_name": "觉醒年代",
+            "prefer_year": "2021",
+            "must_contain": "觉醒年代",
+            "must_not_contain": [],
+            "min_episodes": 40,
+            "default_episode_sec": 2707
+          },
+          "extra_live_urls": [],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_renshijian",
+          "name": "人世间",
+          "aliases": [
+            "人世间"
+          ],
+          "keywords": [
+            "人世间"
+          ],
+          "vod_loop": {
+            "query": "人世间",
+            "exact_name": "人世间",
+            "prefer_year": "2022",
+            "must_contain": "人世间",
+            "must_not_contain": [],
+            "min_episodes": 55,
+            "default_episode_sec": 2700
+          },
+          "extra_live_urls": [],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_tuanzhang",
+          "name": "我的团长我的团",
+          "aliases": [
+            "我的团长我的团"
+          ],
+          "keywords": [
+            "我的团长我的团"
+          ],
+          "vod_loop": {
+            "query": "我的团长我的团",
+            "exact_name": "我的团长我的团",
+            "prefer_year": "2009",
+            "must_contain": "我的团长我的团",
+            "must_not_contain": [],
+            "min_episodes": 40,
+            "default_episode_sec": 2672
+          },
+          "extra_live_urls": [],
+          "worker_rooms": []
+        },
+        {
+          "id": "drama_fanhua",
+          "name": "繁花",
+          "aliases": [
+            "繁花",
+            "繁花 普通话"
+          ],
+          "keywords": [
+            "繁花"
+          ],
+          "vod_loop": {
+            "query": "繁花",
+            "exact_name": "繁花 普通话",
+            "prefer_year": "2023",
+            "must_contain": "繁花",
+            "must_not_contain": [
+              "一路繁花",
+              "双面",
+              "短剧",
+              "沪语"
+            ],
+            "min_episodes": 28,
+            "default_episode_sec": 2716
+          },
+          "extra_live_urls": [
+            {
+              "url": "huya://23749083",
+              "label": "官方无广轮播"
+            }
+          ],
+          "worker_rooms": []
         }
       ]
     }

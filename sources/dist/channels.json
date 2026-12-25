@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-25 10:10 CST",
+  "updated_at": "2026-12-25 17:38 CST",
   "groups": [
     {
       "id": "cctv",
@@ -4777,6 +4777,1111 @@
                 "url": "https://hn.bfvvs.com/play/Rb48zMVb/index.m3u8",
                 "duration_sec": 2520,
                 "headers": {}
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_shibing",
+          "name": "士兵突击",
+          "group": "经典剧轮播",
+          "number": 48,
+          "mode": "virtual_loop",
+          "sources": [
+            {
+              "url": "huya://30440855",
+              "label": "官方无广轮播1",
+              "priority": 98,
+              "is_ipv6": false
+            },
+            {
+              "url": "huya://30692769",
+              "label": "官方无广轮播2",
+              "priority": 95,
+              "is_ipv6": false
+            }
+          ],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/YaOgwnRa/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/penR317e/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/YaOgw4Ya/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/penR3vEe/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/Pdyw30Wa/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/YaOgrYGa/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/5eVvBPBe/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/lejYl84d/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/penRpG5e/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/YaOgr5ra/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/YaOgr6Ya/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/lejYlJld/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/QeZ8JgRb/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/1aK8nBRb/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/5eVvByMe/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/PdywEDWa/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/1aK8nRnb/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/PdywExVa/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/Rb46732e/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/1aK8nVrb/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/lejYl9Wd/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/Yer2wWke/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/penRpWDe/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/QeZ8JKEb/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/DbDq5DAd/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/lejYlmYd/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/QeZ8JB2b/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/Yer2w4Be/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/5eVvBGOe/index.m3u8",
+                "duration_sec": 2595
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/1aK8nqJb/index.m3u8",
+                "duration_sec": 2595
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_juexing",
+          "name": "觉醒年代",
+          "group": "经典剧轮播",
+          "number": 49,
+          "mode": "virtual_loop",
+          "sources": [],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/DbDQAD6d/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/YaOPRjRb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/yb8Mlnjd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/Yerm6xpd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/5eV79xXa/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/yb8MlL3d/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/Pdy9ngnd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/QeZzRQ5e/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/lej0Prvb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/pengPyWa/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/1aKLRqMb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/Rb4zJOVe/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/YaOPRwYb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/yb8MlJgd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/lej0P3lb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/DbDQA5qd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/QeZzRJRe/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/yb8Ml5Ld/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/YaOPR4Lb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/Rb4zJM1e/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/5eV79LMa/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/lej0Pz5b/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/Rb4zJA6e/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/Rb4zJl6e/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/5eV79Y5a/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/pengPB4a/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/YaOPRQgb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/yb8Mlmld/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/Yerm6Kwd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/Yerm6Qkd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第31集",
+                "url": "https://hn.bfvvs.com/play/1aKLRWzb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第32集",
+                "url": "https://hn.bfvvs.com/play/QeZzRlEe/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第33集",
+                "url": "https://hn.bfvvs.com/play/Yerm6ykd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第34集",
+                "url": "https://hn.bfvvs.com/play/5eV79g9a/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第35集",
+                "url": "https://hn.bfvvs.com/play/Pdy9xlzd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第36集",
+                "url": "https://hn.bfvvs.com/play/5eV7KpBa/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第37集",
+                "url": "https://hn.bfvvs.com/play/pengj5Ya/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第38集",
+                "url": "https://hn.bfvvs.com/play/1aKLvrlb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第39集",
+                "url": "https://hn.bfvvs.com/play/yb8M0q2d/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第40集",
+                "url": "https://hn.bfvvs.com/play/pengjZPa/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第41集",
+                "url": "https://hn.bfvvs.com/play/YaOPz7Qb/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第42集",
+                "url": "https://hn.bfvvs.com/play/yb8M06Wd/index.m3u8",
+                "duration_sec": 2707
+              },
+              {
+                "title": "第43集",
+                "url": "https://hn.bfvvs.com/play/DbDQl95d/index.m3u8",
+                "duration_sec": 2707
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_renshijian",
+          "name": "人世间",
+          "group": "经典剧轮播",
+          "number": 50,
+          "mode": "virtual_loop",
+          "sources": [],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/5eV6J5eE/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/QeZjZvep/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/Rb4XW2bB/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/yb84Xlbv/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/lejDAWbj/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/penKG4a7/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/YerOgwaO/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/lejDAzbj/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/penKGDa7/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/YerOMkaO/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/PdyYJwdQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/DbD4JYbl/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/1aK45zbQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/YaO45Gbx/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/5eV609eE/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/QeZjmEep/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/Rb4XY0bB/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/yb84B5bv/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/lejDOzbj/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/penKNDa7/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/YerOXkaO/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/PdyYMwdQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/DbD4PYbl/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/1aK4mzbQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/YaO4qGbx/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/5eV6l9eE/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/QeZjpEep/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/Rb4X40bB/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/yb84O5bv/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/lejDLzbj/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第31集",
+                "url": "https://hn.bfvvs.com/play/penK8Da7/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第32集",
+                "url": "https://hn.bfvvs.com/play/YerOBkaO/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第33集",
+                "url": "https://hn.bfvvs.com/play/lejD5Ybj/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第34集",
+                "url": "https://hn.bfvvs.com/play/penK7Ya7/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第35集",
+                "url": "https://hn.bfvvs.com/play/YerOBBaO/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第36集",
+                "url": "https://hn.bfvvs.com/play/PdyY7zdQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第37集",
+                "url": "https://hn.bfvvs.com/play/DbD46Abl/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第38集",
+                "url": "https://hn.bfvvs.com/play/1aK4zlbQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第39集",
+                "url": "https://hn.bfvvs.com/play/YaO4LBbx/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第40集",
+                "url": "https://hn.bfvvs.com/play/5eV6oBeE/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第41集",
+                "url": "https://hn.bfvvs.com/play/QeZjv2ep/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第42集",
+                "url": "https://hn.bfvvs.com/play/Rb4XVgbB/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第43集",
+                "url": "https://hn.bfvvs.com/play/yb84K2bv/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第44集",
+                "url": "https://hn.bfvvs.com/play/lejD6Ybj/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第45集",
+                "url": "https://hn.bfvvs.com/play/penK6Ya7/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第46集",
+                "url": "https://hn.bfvvs.com/play/YerOVBaO/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第47集",
+                "url": "https://hn.bfvvs.com/play/PdyY2zdQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第48集",
+                "url": "https://hn.bfvvs.com/play/DbD4WAbl/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第49集",
+                "url": "https://hn.bfvvs.com/play/1aK49lbQ/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第50集",
+                "url": "https://hn.bfvvs.com/play/YaO46Bbx/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第51集",
+                "url": "https://hn.bfvvs.com/play/5eV6nBeE/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第52集",
+                "url": "https://hn.bfvvs.com/play/QeZjr2ep/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第53集",
+                "url": "https://hn.bfvvs.com/play/Rb4XGgbB/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第54集",
+                "url": "https://hn.bfvvs.com/play/yb84Y2bv/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第55集",
+                "url": "https://hn.bfvvs.com/play/lejDJYbj/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第56集",
+                "url": "https://hn.bfvvs.com/play/penKJYa7/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第57集",
+                "url": "https://hn.bfvvs.com/play/YerO7BaO/index.m3u8",
+                "duration_sec": 2700
+              },
+              {
+                "title": "第58集",
+                "url": "https://hn.bfvvs.com/play/lejDJBbj/index.m3u8",
+                "duration_sec": 2700
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_tuanzhang",
+          "name": "我的团长我的团",
+          "group": "经典剧轮播",
+          "number": 51,
+          "mode": "virtual_loop",
+          "sources": [],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/oeEkg8kb/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/PdyPLKgb/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/DbDk3m5a/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/1aKr3wJe/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/YaOY3AQd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/5eVO3XOa/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/QeZ6728e/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/Rb4xM1kb/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/yb82QjWe/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/lejRpzBe/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/pen5wEPd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/YerkALWa/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/lejRpz4e/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/pen5wEpd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/YerkALLa/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/PdyPLVRb/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/1aKr3g8e/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/QeZ67Age/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/lejRpX4e/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/5eVO34oa/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/yb82Qpre/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/pen5wLpd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/lejRpEye/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/YerkAJ2a/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/DbDk3z6a/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/YaOY3ORd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/Rb4xM57b/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/lejRpxye/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/YerkAK2a/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/7axM0nrb/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第31集",
+                "url": "https://hn.bfvvs.com/play/YaOY3QRd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第32集",
+                "url": "https://hn.bfvvs.com/play/QeZ675Qe/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第33集",
+                "url": "https://hn.bfvvs.com/play/lejRpyye/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第34集",
+                "url": "https://hn.bfvvs.com/play/YerkAQ2a/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第35集",
+                "url": "https://hn.bfvvs.com/play/pen5wM7d/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第36集",
+                "url": "https://hn.bfvvs.com/play/DbDk3MKa/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第37集",
+                "url": "https://hn.bfvvs.com/play/YaOY31rd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第38集",
+                "url": "https://hn.bfvvs.com/play/QeZ67l5e/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第39集",
+                "url": "https://hn.bfvvs.com/play/lejRp7ve/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第40集",
+                "url": "https://hn.bfvvs.com/play/YerkAypa/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第41集",
+                "url": "https://hn.bfvvs.com/play/DbDk3pKa/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第42集",
+                "url": "https://hn.bfvvs.com/play/YaOY3Vrd/index.m3u8",
+                "duration_sec": 2672
+              },
+              {
+                "title": "第43集",
+                "url": "https://hn.bfvvs.com/play/Rb4xNmxb/index.m3u8",
+                "duration_sec": 2672
+              }
+            ]
+          }
+        },
+        {
+          "id": "drama_fanhua",
+          "name": "繁花",
+          "group": "经典剧轮播",
+          "number": 52,
+          "mode": "virtual_loop",
+          "sources": [
+            {
+              "url": "huya://23749083",
+              "label": "官方无广轮播",
+              "priority": 98,
+              "is_ipv6": false
+            }
+          ],
+          "virtual_loop": {
+            "epoch_sec": 1767225600,
+            "episodes": [
+              {
+                "title": "第01集",
+                "url": "https://hn.bfvvs.com/play/DbDKyVna/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第02集",
+                "url": "https://hn.bfvvs.com/play/1aMnLV3b/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第03集",
+                "url": "https://hn.bfvvs.com/play/5eVzXV1e/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第04集",
+                "url": "https://hn.bfvvs.com/play/yb8rG9le/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第05集",
+                "url": "https://hn.bfvvs.com/play/mepWEq1d/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第06集",
+                "url": "https://hn.bfvvs.com/play/RdGND2yb/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第07集",
+                "url": "https://hn.bfvvs.com/play/mepDwvye/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第08集",
+                "url": "https://hn.bfvvs.com/play/Ddw6YgXb/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第09集",
+                "url": "https://hn.bfvvs.com/play/rb2p4ZMe/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第10集",
+                "url": "https://hn.bfvvs.com/play/DbDKMZka/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第11集",
+                "url": "https://hn.bfvvs.com/play/Pe9Zw7Pa/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第12集",
+                "url": "https://hn.bfvvs.com/play/Le38n0ra/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第13集",
+                "url": "https://hn.bfvvs.com/play/nelyQwja/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第14集",
+                "url": "https://hn.bfvvs.com/play/YerGZ12a/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第15集",
+                "url": "https://hn.bfvvs.com/play/qaQxk1qe/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第16集",
+                "url": "https://hn.bfvvs.com/play/YerG0ABa/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第17集",
+                "url": "https://hn.bfvvs.com/play/QeZK84Ea/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第18集",
+                "url": "https://hn.bfvvs.com/play/9b6wW6Qd/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第19集",
+                "url": "https://hn.bfvvs.com/play/vbmxpVAa/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第20集",
+                "url": "https://hn.bfvvs.com/play/NbWJyzWa/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第21集",
+                "url": "https://hn.bfvvs.com/play/vbmxpVpa/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第22集",
+                "url": "https://hn.bfvvs.com/play/kazOJo7b/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第23集",
+                "url": "https://hn.bfvvs.com/play/Pdy4JgPb/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第24集",
+                "url": "https://hn.bfvvs.com/play/Xe0nXzKb/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第25集",
+                "url": "https://hn.bfvvs.com/play/Rb4rY0ne/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第26集",
+                "url": "https://hn.bfvvs.com/play/Xe0nA2Vb/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第27集",
+                "url": "https://hn.bfvvs.com/play/DdwNnEgb/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第28集",
+                "url": "https://hn.bfvvs.com/play/5eVDJ5Bb/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第29集",
+                "url": "https://hn.bfvvs.com/play/YerGMr4a/index.m3u8",
+                "duration_sec": 2716
+              },
+              {
+                "title": "第30集",
+                "url": "https://hn.bfvvs.com/play/9aAL9GPe/index.m3u8",
+                "duration_sec": 2716
               }
             ]
           }

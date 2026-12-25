@@ -323,19 +323,27 @@ def fetch_vod_virtual_loop(
         base_url = api.get("base_url", "")
         if not base_url:
             continue
-        url = base_url + urllib.parse.quote(query)
-        raw = fetch_text(url, timeout=12.0) or fetch_text(url, timeout=12.0)
-        if not raw:
-            continue
-        try:
-            data = json.loads(raw)
-        except Exception:
+        all_items: list[dict[str, Any]] = []
+        for pg in (1, 2):
+            url = f"{base_url}{urllib.parse.quote(query)}&pg={pg}"
+            raw = fetch_text(url, timeout=12.0) or fetch_text(url, timeout=12.0)
+            if not raw:
+                break
+            try:
+                data = json.loads(raw)
+            except Exception:
+                break
+            page_items = data.get("list") or []
+            all_items.extend(page_items)
+            if pg >= int(data.get("pagecount") or 1):
+                break
+        if not all_items:
             continue
 
         best_score = (-1, -1, -1)
         best_eps: list[tuple[str, str]] = []
         best_name = ""
-        for item in data.get("list") or []:
+        for item in all_items:
             vod_name = str(item.get("vod_name", "")).strip()
             vod_year = str(item.get("vod_year", "")).strip()
             if exact_name and vod_name != exact_name:
