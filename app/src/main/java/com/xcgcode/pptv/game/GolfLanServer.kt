@@ -379,7 +379,7 @@ class GolfLanServer(
               d.onclick=function(){selAv=i;document.querySelectorAll('.av').forEach(function(e,idx){e.className='av'+(idx===i?' sel':'');});};
               grid.appendChild(d);
             });
-            var ws=null, myName='', angle=0, dragging=false, sx=0, sy=0, power=0, lastSend=0;
+            var ws=null, myName='', angle=0, dragging=false, sx=0, sy=0, power=0, lastSend=0, myTurn=true;
             function send(o){if(ws&&ws.readyState===1) ws.send(JSON.stringify(o));}
             function emote(e){send({type:'emote',emoji:e}); if(navigator.vibrate)navigator.vibrate(15);}
             function joinRoom(){
@@ -397,13 +397,16 @@ class GolfLanServer(
                 try{
                   var m=JSON.parse(ev.data);
                   if(m.type==='state'){
+                    myTurn=(m.mode!=='TURN_BASED')||!!m.isMyTurn;
                     document.getElementById('holeBadge').innerText=m.phase==='LOBBY'?'大厅等待':('第'+m.hole+'洞 · '+m.strokes+'杆');
                     document.getElementById('startBtn').className=(m.phase==='LOBBY'||m.phase==='PODIUM')?'btn':'btn hidden';
-                    if(m.sunk) document.getElementById('padHint').innerText='🎉 已进洞！看电视等大家收尾';
+                    if(m.sunk) document.getElementById('padHint').innerText='🎉 已进洞！看电视给家人加油';
+                    else if(m.phase==='PLAYING'&&!myTurn) document.getElementById('padHint').innerText='👀 正在围观 '+(m.turnPlayerEmoji||'')+' '+(m.turnPlayerName||'')+' 挥杆...';
                     else if(m.ballMoving) document.getElementById('padHint').innerText='球滚动中，抬头看电视...';
-                    else document.getElementById('padHint').innerText='按住屏幕向后拉瞄准，松手击球！';
+                    else document.getElementById('padHint').innerText='🎯 轮到你了！按住向后拉瞄准，松手击球！';
                   } else if(m.type==='haptic' && navigator.vibrate){
                     if(m.kind==='SINK') navigator.vibrate([40,50,80]);
+                    else if(m.kind==='MY_TURN') navigator.vibrate([35,55,65]);
                     else if(m.kind==='BUMP') navigator.vibrate(45);
                     else navigator.vibrate(25);
                   }
@@ -413,6 +416,7 @@ class GolfLanServer(
             }
             var pad=document.getElementById('pad');
             pad.addEventListener('touchstart',function(e){
+              if(!myTurn)return;
               var t=e.touches[0]; sx=t.clientX; sy=t.clientY; dragging=true; power=0;
               if(navigator.vibrate)navigator.vibrate(12);
             });

@@ -45,6 +45,11 @@ class GolfGameController(
     private val playerToClientId = ConcurrentHashMap<String, String>()
 
     private var phase = GolfPhase.LOBBY
+    private var playMode = GolfPlayMode.TURN_BASED
+    private var activePlayerId: String? = null
+    private var turnTimerSec = 25f
+    private var waitingForShotSettle = false
+    private var settleTimerSec = 0f
     private var courseIndex = 0
     private var elapsedSec = 0f
     private var holeCountdownSec = -1f
@@ -105,6 +110,18 @@ class GolfGameController(
         discoveryJob = null
         lanServer.stop()
         _serverAddress.value = null
+    }
+
+    fun togglePlayMode() {
+        synchronized(lock) {
+            playMode = if (playMode == GolfPlayMode.TURN_BASED) {
+                GolfPlayMode.SIMULTANEOUS
+            } else {
+                GolfPlayMode.TURN_BASED
+            }
+        }
+        publishSnapshot()
+        syncAllClients(force = true)
     }
 
     /**
@@ -188,6 +205,9 @@ class GolfGameController(
         holeCountdownSec = -1f
         summaryRemainingSec = 0f
         sunkCounter = 0
+        waitingForShotSettle = false
+        settleTimerSec = 0f
+        turnTimerSec = 25f
         particles.clear()
         callouts.clear()
 
@@ -221,6 +241,55 @@ class GolfGameController(
                 trail = emptyList()
             )
         }
+
+        // 每洞轮换先手玩家，保证公平竞技感
+        activePlayerId = if (playMode == GolfPlayMode.TURN_BASED && list.isNotEmpty()) {
+            list[idx % list.size].id
+        } else {
+            null
+        }
+        activePlayerId?.let { firstId ->
+            playersById[firstId]?.let { fp ->
+                addCalloutLocked("🎯 ${fp.name} 先手发球!", fp.x, fp.y - 34f, Color(0xFFFDE047))
+            }
+            sendHaptic(firstId, "MY_TURN")
+        }
+    }
+
+    private fun advanceTurnLocked(): String? {
+        if (playMode != GolfPlayMode.TURN_BASED) return null
+        val ordered = playersById.values.toList()
+        val unsunk = ordered.filter { !it.sunk }
+        if (unsunk.isEmpty()) {
+            activePlayerId = null
+            return null
+        }
+        val curIdx = ordered.indexOfFirst { it.id == activePlayerId }
+        var nextPlayer: GolfPlayerState? = null
+        // 优先挑选在线且未进洞的下一位玩家
+        for (step in 1..ordered.size) {
+            val cand = ordered[(curIdx + step) % ordered.size]
+            if (!cand.sunk && cand.connected) {
+                nextPlayer = cand
+                break
+            }
+        }
+        if (nextPlayer == null) {
+            nextPlayer = unsunk.first()
+        }
+        activePlayerId = nextPlayer.id
+        turnTimerSec = 25f
+        waitingForShotSettle = false
+        settleTimerSec = 0f
+        // 清除非当前轮次玩家的残留蓄力态
+        for (id in playersById.keys.toList()) {
+            val p = playersById[id] ?: continue
+            if (id != activePlayerId && (p.isCharging || p.chargePower > 0f)) {
+                playersById[id] = p.copy(isCharging = false, chargePower = 0f)
+            }
+        }
+        addCalloutLocked("🎯 轮到 ${nextPlayer.name}!", nextPlayer.x, nextPlayer.y - 34f, Color(0xFFFDE047))
+        return nextPlayer.id
     }
 
     private fun handleIncomingMessage(clientId: String, text: String) {
@@ -271,6 +340,9 @@ class GolfGameController(
                     val charging = obj.optBoolean("charging", false)
                     val power = obj.optDouble("power", 0.0).toFloat().coerceIn(0f, 1f)
                     synchronized(lock) {
+                        if (playMode == GolfPlayMode.TURN_BASED && phase == GolfPhase.PLAYING) {
+                            if (pid != activePlayerId || waitingForShotSettle) return
+                        }
                         val p = playersById[pid] ?: return
                         if (!p.sunk) {
                             playersById[pid] = p.copy(
@@ -290,6 +362,9 @@ class GolfGameController(
                     var struck = false
                     synchronized(lock) {
                         if (phase != GolfPhase.PLAYING) return
+                        if (playMode == GolfPlayMode.TURN_BASED) {
+                            if (pid != activePlayerId || waitingForShotSettle) return
+                        }
                         val p = playersById[pid] ?: return
                         if (p.sunk || p.isMoving) return
                         val speed = 220f + power * 1060f
@@ -305,6 +380,10 @@ class GolfGameController(
                             strokesThisHole = p.strokesThisHole + 1,
                             totalStrokes = p.totalStrokes + 1
                         )
+                        if (playMode == GolfPlayMode.TURN_BASED) {
+                            waitingForShotSettle = true
+                            settleTimerSec = 0f
+                        }
                         spawnParticlesLocked(p.x, p.y, p.avatar.color, count = (8 + power * 12).toInt(), speed = 220f)
                         if (power > 0.85f) {
                             addCalloutLocked("🔥 全力暴击!", p.x, p.y - 26f, Color(0xFFFBBF24))
@@ -329,6 +408,7 @@ class GolfGameController(
                     }
                 }
 
+                "toggle_mode" -> togglePlayMode()
                 "start", "restart" -> startMatch()
                 "next_hole" -> nextHoleNow()
             }
@@ -735,13 +815,49 @@ class GolfGameController(
                 }
             }
 
-            // 推进冲刺倒计时与本洞结束判定
+            // 推进回合切换与本洞结束判定
             val allPlayers = playersById.values.toList()
             val allSunk = allPlayers.isNotEmpty() && allPlayers.all { it.sunk }
-            if (holeCountdownSec >= 0f) {
-                holeCountdownSec = max(0f, holeCountdownSec - dt)
+
+            if (playMode == GolfPlayMode.TURN_BASED && !allSunk && allPlayers.isNotEmpty()) {
+                val anyBallMoving = allPlayers.any { !it.sunk && it.isMoving }
+                if (waitingForShotSettle) {
+                    if (!anyBallMoving) {
+                        settleTimerSec += dt
+                        if (settleTimerSec >= 0.45f) {
+                            val nextId = advanceTurnLocked()
+                            if (nextId != null) {
+                                hapticsToSend.add(nextId to "MY_TURN")
+                            }
+                        }
+                    } else {
+                        settleTimerSec = 0f
+                    }
+                } else {
+                    val active = playersById[activePlayerId]
+                    if (active == null || active.sunk || (!active.connected && allPlayers.any { !it.sunk && it.connected })) {
+                        val nextId = advanceTurnLocked()
+                        if (nextId != null) hapticsToSend.add(nextId to "MY_TURN")
+                    } else {
+                        turnTimerSec = max(0f, turnTimerSec - dt)
+                        if (turnTimerSec <= 0f) {
+                            if (allPlayers.count { !it.sunk } > 1) {
+                                addCalloutLocked("⏰ 超时换人", active.x, active.y - 28f, Color(0xFFFCA5A5))
+                                val nextId = advanceTurnLocked()
+                                if (nextId != null) hapticsToSend.add(nextId to "MY_TURN")
+                            } else {
+                                turnTimerSec = 25f
+                            }
+                        }
+                    }
+                }
+            } else if (playMode == GolfPlayMode.SIMULTANEOUS) {
+                if (holeCountdownSec >= 0f) {
+                    holeCountdownSec = max(0f, holeCountdownSec - dt)
+                }
             }
-            if (allSunk || (holeCountdownSec == 0f && allPlayers.isNotEmpty())) {
+
+            if (allSunk || (playMode == GolfPlayMode.SIMULTANEOUS && holeCountdownSec == 0f && allPlayers.isNotEmpty())) {
                 // 超时未进洞按 Par + 4 结算
                 val maxCap = course.par + 4
                 for (id in playersById.keys.toList()) {
@@ -759,6 +875,8 @@ class GolfGameController(
                 phase = GolfPhase.HOLE_SUMMARY
                 summaryRemainingSec = 3.8f
                 holeCountdownSec = -1f
+                activePlayerId = null
+                waitingForShotSettle = false
             }
         }
 
@@ -962,12 +1080,19 @@ class GolfGameController(
         val snap = _snapshot.value
         val ranked = snap.players.sortedWith(compareBy<GolfPlayerState> { it.totalStrokes }.thenBy { it.sunkOrder })
         val rankMap = ranked.mapIndexed { idx, p -> p.id to (idx + 1) }.toMap()
+        val turnPlayer = snap.players.firstOrNull { it.id == snap.activePlayerId }
 
         for (p in snap.players) {
             val cid = playerToClientId[p.id] ?: continue
+            val isMyTurn = snap.playMode == GolfPlayMode.SIMULTANEOUS || p.id == snap.activePlayerId
             val msg = JSONObject().apply {
                 put("type", "state")
                 put("phase", snap.phase.name)
+                put("mode", snap.playMode.name)
+                put("isMyTurn", isMyTurn)
+                put("turnPlayerName", turnPlayer?.name.orEmpty())
+                put("turnPlayerEmoji", turnPlayer?.avatar?.emoji ?: "⛳")
+                put("turnSecondsLeft", snap.turnSecondsLeft.toInt().coerceAtLeast(0))
                 put("hole", snap.course.number)
                 put("totalHoles", snap.totalCourses)
                 put("holeName", snap.course.name)
@@ -987,6 +1112,9 @@ class GolfGameController(
         val next = synchronized(lock) {
             GolfSnapshot(
                 phase = phase,
+                playMode = playMode,
+                activePlayerId = activePlayerId,
+                turnSecondsLeft = turnTimerSec,
                 courseIndex = courseIndex,
                 totalCourses = GolfCourses.all.size,
                 course = GolfCourses.all[courseIndex],

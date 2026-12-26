@@ -142,6 +142,7 @@ fun GolfTvHostScreen(
             GolfPhase.LOBBY -> GolfLobbyView(
                 snap = snap,
                 serverAddr = serverAddr,
+                onToggleMode = { controller.togglePlayMode() },
                 onStartMatch = {
                     if (snap.players.isEmpty()) controller.startSoloPracticeIfEmpty() else controller.startMatch()
                 },
@@ -175,6 +176,7 @@ fun GolfTvHostScreen(
 private fun GolfLobbyView(
     snap: GolfSnapshot,
     serverAddr: Pair<String, Int>?,
+    onToggleMode: () -> Unit,
     onStartMatch: () -> Unit,
     onExit: () -> Unit
 ) {
@@ -323,15 +325,20 @@ private fun GolfLobbyView(
                 }
 
                 // 底部电视遥控器操作栏
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GolfActionBtn(
-                        text = if (snap.players.isEmpty()) "单人预览球场" else "🚀 全员开始 9 洞开打 (${snap.players.size}人)",
+                        text = if (snap.players.isEmpty()) "单人预览球场" else "🚀 开始 9 洞 (${snap.players.size}人)",
                         primary = true,
                         modifier = Modifier.focusRequester(startFocus),
                         onClick = onStartMatch
                     )
                     GolfActionBtn(
-                        text = "返回皮皮首页",
+                        text = if (snap.playMode == GolfPlayMode.TURN_BASED) "🏆 轮流竞技(点切换)" else "⚡ 全员混战(点切换)",
+                        primary = false,
+                        onClick = onToggleMode
+                    )
+                    GolfActionBtn(
+                        text = "返回首页",
                         primary = false,
                         onClick = onExit
                     )
@@ -703,9 +710,26 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
             val ballCenter = Offset(wx(p.x), wy(p.y))
             val ballScale = if (p.sunk) (1f - p.sinkAnimProgress * 0.85f).coerceAtLeast(0.15f) else 1f
             val ballR = ws(GolfCourses.BALL_RADIUS * ballScale)
+            val isActiveTurn = snap.playMode == GolfPlayMode.SIMULTANEOUS || p.id == snap.activePlayerId
 
-            // 实时瞄准激光线与蓄力弧（停球且未进洞时展示，抬头看电视即可精准对准！）
-            if (!p.sunk && !p.isMoving && p.connected) {
+            // 轮流竞技模式下，为当前击球手绘制醒目金色聚光呼吸环
+            if (snap.playMode == GolfPlayMode.TURN_BASED && isActiveTurn && !p.sunk) {
+                val haloR = ws(GolfCourses.BALL_RADIUS + 14f + sin(snap.elapsedSec * 5f) * 4f)
+                drawCircle(
+                    color = Color(0x55FDE047),
+                    radius = haloR + ws(6f),
+                    center = ballCenter
+                )
+                drawCircle(
+                    color = Color(0xFFFDE047),
+                    radius = haloR,
+                    center = ballCenter,
+                    style = Stroke(width = ws(3.5f))
+                )
+            }
+
+            // 实时瞄准激光线与蓄力弧（仅轮到该玩家且停球未进洞时展示，全场聚焦不杂乱）
+            if (isActiveTurn && !p.sunk && !p.isMoving && p.connected) {
                 val aimLen = if (p.isCharging) ws(95f + p.chargePower * 220f) else ws(115f)
                 val endX = ballCenter.x + cos(p.aimAngle) * aimLen
                 val endY = ballCenter.y + sin(p.aimAngle) * aimLen
@@ -874,8 +898,24 @@ private fun GolfHudOverlay(
             )
         }
 
-        // 中：冲刺倒计时
-        if (snap.holeCountdownSec >= 0f) {
+        // 中：轮流竞技当前击球手聚光横幅 / 全员混战冲刺倒计时
+        val turnPlayer = snap.players.firstOrNull { it.id == snap.activePlayerId }
+        if (snap.playMode == GolfPlayMode.TURN_BASED && turnPlayer != null) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xE6B45309), Color(0xE69F1239))))
+                    .border(2.dp, Color(0xFFFDE047), RoundedCornerShape(22.dp))
+                    .padding(horizontal = 20.dp, vertical = 7.dp)
+            ) {
+                Text(
+                    text = "🎯 轮到 ${turnPlayer.avatar.emoji} ${turnPlayer.name} 挥杆 · ${snap.turnSecondsLeft.toInt()}s",
+                    color = Color(0xFFFFFBEB),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        } else if (snap.holeCountdownSec >= 0f) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
@@ -898,13 +938,20 @@ private fun GolfHudOverlay(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             snap.players.take(6).forEach { p ->
+                val isTurn = snap.playMode == GolfPlayMode.TURN_BASED && p.id == snap.activePlayerId
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (p.sunk) Color(0xCC14532D) else Color(0xB8111827))
-                        .border(1.5.dp, p.avatar.color, RoundedCornerShape(12.dp))
+                        .background(
+                            when {
+                                p.sunk -> Color(0xCC14532D)
+                                isTurn -> Color(0xDD78350F)
+                                else -> Color(0xB8111827)
+                            }
+                        )
+                        .border(if (isTurn) 2.5.dp else 1.5.dp, if (isTurn) Color(0xFFFDE047) else p.avatar.color, RoundedCornerShape(12.dp))
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(text = p.avatar.emoji, fontSize = 15.sp)

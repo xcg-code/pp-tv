@@ -11,6 +11,11 @@ import java.util.concurrent.TimeUnit
 data class PhoneClubRemoteState(
     val connected: Boolean = false,
     val phase: GolfPhase = GolfPhase.LOBBY,
+    val playMode: GolfPlayMode = GolfPlayMode.TURN_BASED,
+    val isMyTurn: Boolean = true,
+    val turnPlayerName: String = "",
+    val turnPlayerEmoji: String = "⛳",
+    val turnSecondsLeft: Int = 25,
     val holeNumber: Int = 1,
     val totalHoles: Int = 9,
     val holeName: String = "",
@@ -85,9 +90,20 @@ class GolfPhoneClient(
                         "state" -> {
                             val phaseStr = obj.optString("phase", "LOBBY")
                             val phase = runCatching { GolfPhase.valueOf(phaseStr) }.getOrDefault(GolfPhase.LOBBY)
+                            val modeStr = obj.optString("mode", "TURN_BASED")
+                            val mode = runCatching { GolfPlayMode.valueOf(modeStr) }.getOrDefault(GolfPlayMode.TURN_BASED)
+                            val isMyTurn = obj.optBoolean("isMyTurn", true)
+                            val turnName = obj.optString("turnPlayerName", "")
+                            val turnEmoji = obj.optString("turnPlayerEmoji", "⛳")
+                            val turnSec = obj.optInt("turnSecondsLeft", 25)
                             latestState = latestState.copy(
                                 connected = true,
                                 phase = phase,
+                                playMode = mode,
+                                isMyTurn = isMyTurn,
+                                turnPlayerName = turnName,
+                                turnPlayerEmoji = turnEmoji,
+                                turnSecondsLeft = turnSec,
                                 holeNumber = obj.optInt("hole", 1),
                                 totalHoles = obj.optInt("totalHoles", 9),
                                 holeName = obj.optString("holeName", ""),
@@ -99,11 +115,13 @@ class GolfPhoneClient(
                                 sunk = obj.optBoolean("sunk", false),
                                 ballMoving = obj.optBoolean("ballMoving", false),
                                 statusText = when {
-                                    phase == GolfPhase.LOBBY -> "已进房！等待全员开始发球"
+                                    phase == GolfPhase.LOBBY -> "已进房！当前：${mode.label}"
                                     phase == GolfPhase.PODIUM -> "🏆 比赛结束！看看电视颁奖台"
                                     phase == GolfPhase.HOLE_SUMMARY -> "本洞结算中，马上切下一洞..."
-                                    obj.optBoolean("sunk", false) -> "🎉 已进洞！看电视等家人收尾"
+                                    obj.optBoolean("sunk", false) -> "🎉 已进洞！看电视给家人加油"
+                                    mode == GolfPlayMode.TURN_BASED && !isMyTurn -> "👀 正在围观 $turnEmoji $turnName 挥杆..."
                                     obj.optBoolean("ballMoving", false) -> "球滚动中，抬头看电视..."
+                                    mode == GolfPlayMode.TURN_BASED -> "🎯 轮到你挥杆啦！（${turnSec}s）"
                                     else -> "抬头瞄准，按住屏幕挥手机击球！"
                                 }
                             )

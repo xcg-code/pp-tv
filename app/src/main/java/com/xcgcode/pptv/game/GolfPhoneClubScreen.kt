@@ -25,6 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -86,6 +88,10 @@ fun GolfPhoneClubScreen(
     var playerName by remember { mutableStateOf(prefs.getString("player_name", "") ?: "") }
     var selectedAvatarId by remember { mutableIntStateOf(prefs.getInt("player_avatar", 0)) }
     var manualIp by remember { mutableStateOf(prefs.getString("last_tv_ip", "") ?: "") }
+    // 每台手机独立保存个人体感灵敏度
+    var swingSens by remember { mutableFloatStateOf(prefs.getFloat("swing_sens", 1.0f).coerceIn(0.6f, 1.6f)) }
+    var aimSens by remember { mutableFloatStateOf(prefs.getFloat("aim_sens", 1.5f).coerceIn(0.8f, 2.2f)) }
+    var showSensPanel by remember { mutableStateOf(false) }
 
     val discoveredHosts = remember { mutableStateListOf<DiscoveredTvHost>() }
     var remoteState by remember { mutableStateOf(PhoneClubRemoteState()) }
@@ -130,7 +136,20 @@ fun GolfPhoneClubScreen(
                     client.sendSwing(angle, power, spin)
                 }
             }
-        ).also { motionSensorRef = it }
+        ).also {
+            it.swingSensitivity = swingSens
+            it.aimSensitivity = aimSens
+            motionSensorRef = it
+        }
+    }
+
+    LaunchedEffect(swingSens, aimSens) {
+        motionSensor.swingSensitivity = swingSens
+        motionSensor.aimSensitivity = aimSens
+        prefs.edit()
+            .putFloat("swing_sens", swingSens)
+            .putFloat("aim_sens", aimSens)
+            .apply()
     }
 
     LaunchedEffect(lastShotBanner) {
@@ -370,12 +389,28 @@ fun GolfPhoneClubScreen(
     } else {
         // ====== 阶段 2：真·体感球杆握持主控屏（抬头看电视，全屏盲按直接挥手机！） ======
         val av = GolfAvatars.byId(selectedAvatarId)
+        val isSpectating = remoteState.phase == GolfPhase.PLAYING &&
+            remoteState.playMode == GolfPlayMode.TURN_BASED &&
+            !remoteState.isMyTurn &&
+            !remoteState.sunk
+        val canGripSwing = remoteState.connected &&
+            remoteState.phase == GolfPhase.PLAYING &&
+            !remoteState.sunk &&
+            !isSpectating
+        LaunchedEffect(canGripSwing) {
+            if (!canGripSwing && isGripPressed) {
+                isGripPressed = false
+                motionSensor.setGripHeld(false)
+            }
+        }
         val gripColor by animateColorAsState(
             targetValue = when {
                 remoteState.sunk -> Color(0xFF14532D)
+                isSpectating -> Color(0xFF111624)
                 isGripPressed && liveChargePower > 0.8f -> Color(0xFF9F1239)
                 isGripPressed && liveChargePower > 0.4f -> Color(0xFFB45309)
                 isGripPressed -> Color(0xFF065F46)
+                remoteState.phase == GolfPhase.PLAYING && remoteState.isMyTurn -> Color(0xFF1B2B24)
                 else -> Color(0xFF131D2B)
             },
             label = "grip_bg"
@@ -386,7 +421,7 @@ fun GolfPhoneClubScreen(
                 .fillMaxSize()
                 .background(Color(0xFF0A0E17))
                 .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // 顶部状态栏
             Row(
@@ -395,46 +430,57 @@ fun GolfPhoneClubScreen(
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xFF151C2C))
                     .border(1.dp, av.color.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = av.emoji, fontSize = 26.sp)
+                    Text(text = av.emoji, fontSize = 24.sp)
                     Column {
                         Text(
                             text = playerName.ifBlank { av.label },
                             color = Color.White,
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = if (remoteState.connected) {
-                                "第${remoteState.holeNumber}洞 · 本洞${remoteState.strokes}杆 · 排名#${remoteState.rank}"
+                                "第${remoteState.holeNumber}洞 · ${remoteState.strokes}杆 · #${remoteState.rank}"
                             } else {
                                 "连接中断，点击重连"
                             },
                             color = if (remoteState.connected) Color(0xFF86EFAC) else Color(0xFFFCA5A5),
-                            fontSize = 12.sp
+                            fontSize = 11.sp
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "⚙️ 灵敏度",
+                        color = if (showSensPanel) Color(0xFF1A0F1F) else Color(0xFFBAE6FD),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (showSensPanel) Color(0xFF38BDF8) else Color(0xFF1A293B))
+                            .clickable { showSensPanel = !showSensPanel }
+                            .padding(horizontal = 9.dp, vertical = 6.dp)
+                    )
                     Text(
                         text = "🎯 居中",
                         color = Color(0xFFFDE68A),
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
                             .background(Color(0xFF28203B))
                             .clickable { motionSensor.recenterTo(0f) }
-                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                            .padding(horizontal = 9.dp, vertical = 6.dp)
                     )
                     Text(
                         text = "断开",
                         color = Color(0xFFCBD5E1),
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
                             .background(Color(0xFF1E293B))
@@ -442,12 +488,81 @@ fun GolfPhoneClubScreen(
                                 client.disconnect()
                                 connectedHost = null
                             }
-                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                            .padding(horizontal = 9.dp, vertical = 6.dp)
                     )
                 }
             }
 
-            // 大厅/颁奖台一键开局按钮（家里任意一台手机都能直接帮电视开球！）
+            // 个人独立灵敏度调节抽屉（即时生效、本机记忆，互不影响其他家人）
+            if (showSensPanel) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xFF161D2E))
+                        .border(1.dp, Color(0x6638BDF8), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SensPresetChip("💪 稳重(大挥)", swingSens <= 0.85f) {
+                            swingSens = 0.75f
+                            aimSens = 1.15f
+                        }
+                        SensPresetChip("⛳ 标准", swingSens in 0.86f..1.20f) {
+                            swingSens = 1.0f
+                            aimSens = 1.5f
+                        }
+                        SensPresetChip("🪶 省力(轻甩)", swingSens > 1.20f) {
+                            swingSens = 1.40f
+                            aimSens = 1.85f
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("挥杆力度灵敏度", color = Color(0xFFE2E8F0), fontSize = 12.sp)
+                        Text("${(swingSens * 100).toInt()}%", color = Color(0xFFFDE68A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Slider(
+                        value = swingSens,
+                        onValueChange = { swingSens = it },
+                        valueRange = 0.6f..1.6f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = Color(0xFFF59E0B),
+                            activeTrackColor = Color(0xFFF59E0B),
+                            inactiveTrackColor = Color(0xFF334155)
+                        ),
+                        modifier = Modifier.height(26.dp)
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("瞄准转向灵敏度", color = Color(0xFFE2E8F0), fontSize = 12.sp)
+                        Text("${(aimSens * 100 / 1.5f).toInt()}%", color = Color(0xFF7DD3FC), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Slider(
+                        value = aimSens,
+                        onValueChange = { aimSens = it },
+                        valueRange = 0.8f..2.2f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = Color(0xFF38BDF8),
+                            activeTrackColor = Color(0xFF38BDF8),
+                            inactiveTrackColor = Color(0xFF334155)
+                        ),
+                        modifier = Modifier.height(26.dp)
+                    )
+                }
+            }
+
+            // 大厅/颁奖台一键开局与模式切换按钮
             if (!remoteState.connected) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -463,25 +578,47 @@ fun GolfPhoneClubScreen(
                     Text(text = "重新连接客厅电视", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             } else if (remoteState.phase == GolfPhase.LOBBY || remoteState.phase == GolfPhase.PODIUM) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFF59E0B), Color(0xFFE11D48))))
-                        .clickable { client.sendCommand("start") }
-                        .padding(vertical = 14.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = if (remoteState.phase == GolfPhase.LOBBY) "🚀 全员已就绪 · 开始 9 洞开打！" else "🏆 再来一局 9 洞！",
-                        color = Color.White,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFFF59E0B), Color(0xFFE11D48))))
+                            .clickable { client.sendCommand("start") }
+                            .padding(vertical = 13.dp)
+                    ) {
+                        Text(
+                            text = if (remoteState.phase == GolfPhase.LOBBY) "🚀 开始 9 洞！" else "🏆 再来一局！",
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color(0xFF1E293B))
+                            .border(1.dp, Color(0x66F6B987), RoundedCornerShape(14.dp))
+                            .clickable { client.sendCommand("toggle_mode") }
+                            .padding(vertical = 13.dp)
+                    ) {
+                        Text(
+                            text = if (remoteState.playMode == GolfPlayMode.TURN_BASED) "🏆 轮流竞技" else "⚡ 全员混战",
+                            color = Color(0xFFFDE68A),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
-            // 巨型全屏盲按「体感握杆区」（全程不用看手机，大拇指随便按住即可真挥杆！）
+            // 巨型全屏盲按「体感握杆区」（轮到你时亮金提示直接挥手机，围观时自动锁定防误触）
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -490,13 +627,18 @@ fun GolfPhoneClubScreen(
                     .clip(RoundedCornerShape(28.dp))
                     .background(gripColor)
                     .border(
-                        width = if (isGripPressed) 3.5.dp else 2.dp,
-                        color = if (isGripPressed) Color(0xFFFDE047) else Color(0x66F6B987),
+                        width = if (isGripPressed || (canGripSwing && remoteState.isMyTurn)) 3.5.dp else 1.5.dp,
+                        color = when {
+                            isGripPressed -> Color(0xFFFDE047)
+                            canGripSwing && remoteState.isMyTurn -> Color(0xFF4ADE80)
+                            else -> Color(0x33FFFFFF)
+                        },
                         shape = RoundedCornerShape(28.dp)
                     )
-                    .pointerInput(Unit) {
+                    .pointerInput(canGripSwing) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
+                            if (!canGripSwing) return@awaitEachGesture
                             isGripPressed = true
                             motionSensor.setGripHeld(true)
                             while (true) {
@@ -508,16 +650,16 @@ fun GolfPhoneClubScreen(
                             motionSensor.setGripHeld(false)
                         }
                     }
-                    .padding(24.dp)
+                    .padding(22.dp)
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(116.dp)
+                            .size(104.dp)
                             .clip(CircleShape)
                             .background(if (isGripPressed) Color(0x33FDE047) else Color(0x22FFFFFF))
                             .border(2.dp, if (isGripPressed) Color(0xFFFDE047) else Color(0x44FFFFFF), CircleShape)
@@ -525,33 +667,35 @@ fun GolfPhoneClubScreen(
                         Text(
                             text = when {
                                 remoteState.sunk -> "🏆"
+                                isSpectating -> remoteState.turnPlayerEmoji
                                 isGripPressed -> "🏌️"
                                 else -> "⛳"
                             },
-                            fontSize = 54.sp
+                            fontSize = 48.sp
                         )
                     }
 
                     Text(
                         text = when {
                             lastShotBanner.isNotBlank() -> lastShotBanner
+                            isSpectating -> "👀 正在围观 ${remoteState.turnPlayerEmoji} ${remoteState.turnPlayerName} 挥杆"
                             isGripPressed && liveChargePower > 0.14f -> "蓄力 ${(liveChargePower * 100).toInt()}% · 向前挥出！"
                             isGripPressed -> "方向已锁定！现在挥动手机击球！"
                             else -> remoteState.statusText
                         },
-                        color = Color(0xFFFFFBEB),
-                        fontSize = 20.sp,
+                        color = if (isSpectating) Color(0xFFCBD5E1) else Color(0xFFFFFBEB),
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center
                     )
 
                     Text(
-                        text = if (isGripPressed) {
-                            "轻挥 = 温柔推杆  |  猛挥 = 火焰抽射\n松开手指可取消本次挥杆"
-                        } else {
-                            "① 抬头看电视，左右轻转手机瞄准\n② 大拇指按住本区域锁定方向，直接挥手机打球！"
+                        text = when {
+                            isSpectating -> "抬头看电视吃瓜！点下面表情给 TA 加油或搞心态"
+                            isGripPressed -> "轻挥 = 温柔推杆  |  猛挥 = 火焰抽射\n松开手指可取消本次挥杆"
+                            else -> "① 抬头看电视，左右轻转手机瞄准\n② 按住本区域锁定方向，直接挥手机击球！"
                         },
-                        color = Color(0xFFCBD5E1),
+                        color = Color(0xFF94A3B8),
                         fontSize = 13.sp,
                         textAlign = TextAlign.Center,
                         lineHeight = 20.sp
@@ -584,5 +728,29 @@ fun GolfPhoneClubScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.SensPresetChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) Color(0xFFF59E0B) else Color(0xFF1E293B))
+            .clickable { onClick() }
+            .padding(vertical = 7.dp)
+    ) {
+        Text(
+            text = text,
+            color = if (selected) Color(0xFF1A0F1F) else Color(0xFFE2E8F0),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }

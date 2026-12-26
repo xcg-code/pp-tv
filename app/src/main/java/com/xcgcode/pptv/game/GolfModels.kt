@@ -9,6 +9,11 @@ enum class GolfPhase {
     PODIUM
 }
 
+enum class GolfPlayMode(val label: String, val desc: String) {
+    TURN_BASED("轮流竞技", "一人一杆 · 全场围观更刺激"),
+    SIMULTANEOUS("全员混战", "全员同时开打 · 适合人多狂欢")
+}
+
 data class PetAvatar(
     val id: Int,
     val emoji: String,
@@ -158,6 +163,9 @@ data class FloatingCallout(
 
 data class GolfSnapshot(
     val phase: GolfPhase = GolfPhase.LOBBY,
+    val playMode: GolfPlayMode = GolfPlayMode.TURN_BASED,
+    val activePlayerId: String? = null,
+    val turnSecondsLeft: Float = 25f,
     val courseIndex: Int = 0,
     val totalCourses: Int = 9,
     val course: GolfCourse = GolfCourses.all.first(),

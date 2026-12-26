@@ -46,6 +46,13 @@ class MotionGolfSensor(
     private val gravityEst = FloatArray(3)
     private var gravityInited = false
 
+    // 个人灵敏度参数（每台手机独立调节并本机保存，实时生效）
+    @Volatile
+    var swingSensitivity: Float = 1.0f // 0.6f(稳重大挥) .. 1.6f(轻松省力)
+
+    @Volatile
+    var aimSensitivity: Float = 1.5f   // 0.8f(精细微调) .. 2.2f(轻转全屏)
+
     // 挥杆实时状态
     @Volatile
     private var gripHeld = false
@@ -146,6 +153,7 @@ class MotionGolfSensor(
 
     fun triggerHapticByKind(kind: String) {
         when (kind) {
+            "MY_TURN" -> vibratePattern(longArrayOf(0, 35, 55, 65))
             "SINK" -> vibratePattern(longArrayOf(0, 45, 55, 95))
             "BUMP" -> vibratePulse(52L, 240)
             "WATER" -> vibratePattern(longArrayOf(0, 30, 35, 30))
@@ -168,9 +176,9 @@ class MotionGolfSensor(
                     hasZeroAzimuth = true
                 }
                 if (!gripHeld) {
-                    // 1.5x 舒适灵敏度：手腕左右轻转 ±50° 即可覆盖电视果岭全角度
+                    // 按个人瞄准灵敏度映射：手腕左右轻转即可丝滑覆盖电视果岭全角度
                     val delta = wrapAngle(az - zeroAzimuthRad)
-                    currentAimRad = wrapAngle(delta * 1.5f)
+                    currentAimRad = wrapAngle(delta * aimSensitivity.coerceIn(0.6f, 2.5f))
                     emitAimThrottled(currentAimRad, charging = false, power = 0f)
                 }
             }
@@ -185,7 +193,7 @@ class MotionGolfSensor(
                 if (!hasGameRotVector && lastGyroTsNs != 0L && !gripHeld) {
                     val dt = (event.timestamp - lastGyroTsNs) / 1_000_000_000f
                     if (dt in 0.001f..0.1f) {
-                        currentAimRad = wrapAngle(currentAimRad - gz * dt * 1.6f)
+                        currentAimRad = wrapAngle(currentAimRad - gz * dt * aimSensitivity.coerceIn(0.6f, 2.5f))
                         emitAimThrottled(currentAimRad, charging = false, power = 0f)
                     }
                 }
@@ -228,8 +236,9 @@ class MotionGolfSensor(
         val nowMs = SystemClock.elapsedRealtime()
         if (nowMs - lastSwingFiredMs < 650L) return
 
-        // 综合 3D 挥杆角速度与线性加速度（不论推杆、侧挥或坐姿甩腕都能精准识别）
-        val motionScore = (latestGyroMag / 10.0f) * 0.65f + (latestLinAccelMag / 22.0f) * 0.35f
+        // 综合 3D 挥杆角速度与线性加速度，再乘以个人挥杆灵敏度倍率
+        val rawMotion = (latestGyroMag / 10.0f) * 0.65f + (latestLinAccelMag / 22.0f) * 0.35f
+        val motionScore = rawMotion * swingSensitivity.coerceIn(0.55f, 1.8f)
 
         if (motionScore > peakMotionScore) {
             peakMotionScore = motionScore
