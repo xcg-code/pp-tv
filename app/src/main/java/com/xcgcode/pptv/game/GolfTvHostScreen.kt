@@ -69,7 +69,9 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.delay
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
@@ -420,6 +422,29 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
             typeface = Typeface.DEFAULT_BOLD
         }
     }
+    val pillBgPaint = remember {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+        }
+    }
+    // 外围风景树与花丛固定点位（零每帧随机抖动）
+    val sceneryTrees = remember(course.number) {
+        listOf(
+            Triple(42f, 165f, 44f),
+            Triple(36f, 415f, 50f),
+            Triple(48f, 690f, 46f),
+            Triple(1558f, 180f, 48f),
+            Triple(1564f, 460f, 44f),
+            Triple(1552f, 740f, 52f),
+            Triple(290f, 882f, 38f),
+            Triple(1290f, 884f, 42f)
+        )
+    }
+    val ambientMotes = remember {
+        List(18) { i ->
+            Triple((i * 97 + 60) % 1540 + 30f, (i * 53 + 110) % 760 + 90f, 0.6f + (i % 4) * 0.35f)
+        }
+    }
 
     Canvas(modifier = Modifier.fillMaxSize()) {
         val scale = min(size.width / GolfCourses.WORLD_W, size.height / GolfCourses.WORLD_H)
@@ -434,38 +459,90 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
         fun wy(y: Float) = oy + y * scale
         fun ws(v: Float) = v * scale
 
-        // 1. 全屏背景渐变
+        // 1. 度假海岛/极光氛围外景底图 + 阳光光晕
         drawRect(
             brush = Brush.verticalGradient(listOf(course.bgTop, course.bgBottom)),
             size = size
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(Color(0x38FDE68A), Color(0x1438BDF8), Color.Transparent),
+                center = Offset(wx(260f), wy(120f)),
+                radius = ws(680f)
+            ),
+            radius = ws(680f),
+            center = Offset(wx(260f), wy(120f))
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(Color(0x28F472B6), Color.Transparent),
+                center = Offset(wx(1420f), wy(760f)),
+                radius = ws(520f)
+            ),
+            radius = ws(520f),
+            center = Offset(wx(1420f), wy(760f))
         )
 
         val b = course.bounds
         val bw = ws(b.right - b.left)
         val bh = ws(b.bottom - b.top)
 
-        // 2. 外木框阴影与暖木护栏
+        // 外围草坪裙边与木质露台底座（2.5D 立体沙盘感）
         drawRoundRect(
-            color = Color(0x66000000),
-            topLeft = Offset(wx(b.left - 18f), wy(b.top - 12f)),
-            size = Size(ws(b.right - b.left + 36f), ws(b.bottom - b.top + 38f)),
+            color = Color(0x88000000),
+            topLeft = Offset(wx(b.left - 24f), wy(b.top - 8f)),
+            size = Size(ws(b.right - b.left + 52f), ws(b.bottom - b.top + 54f)),
+            cornerRadius = CornerRadius(ws(34f), ws(34f))
+        )
+        // 2.5D 底座深色厚度前立面
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                listOf(Color(0xFF5A331C), Color(0xFF3A1F10)),
+                startY = wy(b.top),
+                endY = wy(b.bottom + 32f)
+            ),
+            topLeft = Offset(wx(b.left - 20f), wy(b.top - 6f)),
+            size = Size(ws(b.right - b.left + 40f), ws(b.bottom - b.top + 36f)),
             cornerRadius = CornerRadius(ws(26f), ws(26f))
         )
+        // 2.5D 顶部暖柚木护栏框 + 铜钉装饰
         drawRoundRect(
-            brush = Brush.linearGradient(listOf(Color(0xFF9C6644), Color(0xFF6B4226))),
-            topLeft = Offset(wx(b.left - 14f), wy(b.top - 14f)),
-            size = Size(ws(b.right - b.left + 28f), ws(b.bottom - b.top + 28f)),
-            cornerRadius = CornerRadius(ws(22f), ws(22f))
+            brush = Brush.linearGradient(
+                listOf(Color(0xFFC08552), Color(0xFF9C6644), Color(0xFF7B4B2A)),
+                start = Offset(wx(b.left - 20f), wy(b.top - 20f)),
+                end = Offset(wx(b.right + 20f), wy(b.bottom + 20f))
+            ),
+            topLeft = Offset(wx(b.left - 20f), wy(b.top - 20f)),
+            size = Size(ws(b.right - b.left + 40f), ws(b.bottom - b.top + 38f)),
+            cornerRadius = CornerRadius(ws(24f), ws(24f))
         )
+        drawRoundRect(
+            color = Color(0x55FFF1D6),
+            topLeft = Offset(wx(b.left - 19f), wy(b.top - 19f)),
+            size = Size(ws(b.right - b.left + 38f), ws(b.bottom - b.top + 36f)),
+            cornerRadius = CornerRadius(ws(23f), ws(23f)),
+            style = Stroke(width = ws(2.5f))
+        )
+        // 四角黄铜铆钉
+        val cornerStuds = listOf(
+            Offset(wx(b.left - 10f), wy(b.top - 10f)),
+            Offset(wx(b.right + 10f), wy(b.top - 10f)),
+            Offset(wx(b.left - 10f), wy(b.bottom + 8f)),
+            Offset(wx(b.right + 10f), wy(b.bottom + 8f))
+        )
+        for (stud in cornerStuds) {
+            drawCircle(color = Color(0xFF5C3A21), radius = ws(5.5f), center = stud)
+            drawCircle(color = Color(0xFFFDE68A), radius = ws(3.8f), center = Offset(stud.x - ws(0.8f), stud.y - ws(0.8f)))
+        }
 
-        // 3. 翠绿双色修剪草坪条纹
+        // 3. 精细修剪草坪（双色竖条纹 + 棋盘微光 + 四周内凹阴影 AO）
         drawRoundRect(
             color = course.turfLight,
             topLeft = Offset(wx(b.left), wy(b.top)),
             size = Size(bw, bh),
-            cornerRadius = CornerRadius(ws(12f), ws(12f))
+            cornerRadius = CornerRadius(ws(10f), ws(10f))
         )
-        val stripeWidth = 70f
+        val stripeWidth = 64f
         var sx = b.left
         var alt = false
         while (sx < b.right) {
@@ -480,228 +557,433 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
             sx += stripeWidth
             alt = !alt
         }
+        // 柔和横向交叉割草微光（球场真实立体条纹感）
+        var sy = b.top
+        var altY = false
+        while (sy < b.bottom) {
+            if (altY) {
+                val sh = min(64f, b.bottom - sy)
+                drawRect(
+                    color = Color(0x0EFFFFFF),
+                    topLeft = Offset(wx(b.left), wy(sy)),
+                    size = Size(bw, ws(sh))
+                )
+            }
+            sy += 64f
+            altY = !altY
+        }
+        // 顶部与左侧内凹环境光遮蔽阴影（让草坪真正嵌在木框里面！）
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(Color(0x52000000), Color.Transparent),
+                startY = wy(b.top),
+                endY = wy(b.top + 28f)
+            ),
+            topLeft = Offset(wx(b.left), wy(b.top)),
+            size = Size(bw, ws(28f))
+        )
+        drawRect(
+            brush = Brush.horizontalGradient(
+                listOf(Color(0x3D000000), Color.Transparent),
+                startX = wx(b.left),
+                endX = wx(b.left + 24f)
+            ),
+            topLeft = Offset(wx(b.left), wy(b.top)),
+            size = Size(ws(24f), bh)
+        )
 
-        // 4. 冰面滑梯区
+        // 果岭洞口周围的嫩绿推杆光环
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(Color(0x4086EFAC), Color(0x1A4ADE80), Color.Transparent),
+                center = Offset(wx(course.holeX), wy(course.holeY)),
+                radius = ws(115f)
+            ),
+            radius = ws(115f),
+            center = Offset(wx(course.holeX), wy(course.holeY))
+        )
+
+        // 4. 冰面滑梯区（霜晶质感 + 动态斜向玻璃反光）
         for (ice in course.iceZones) {
+            val iw = ws(ice.right - ice.left)
+            val ih = ws(ice.bottom - ice.top)
+            drawRoundRect(
+                color = Color(0x330C4A6E),
+                topLeft = Offset(wx(ice.left - 3f), wy(ice.top - 3f)),
+                size = Size(iw + ws(6f), ih + ws(6f)),
+                cornerRadius = CornerRadius(ws(18f), ws(18f))
+            )
             drawRoundRect(
                 brush = Brush.linearGradient(
-                    listOf(Color(0xCC7DD3FC), Color(0xCCBAE6FD)),
+                    listOf(Color(0xD87DD3FC), Color(0xE0E0F2FE), Color(0xD838BDF8)),
                     start = Offset(wx(ice.left), wy(ice.top)),
                     end = Offset(wx(ice.right), wy(ice.bottom))
                 ),
                 topLeft = Offset(wx(ice.left), wy(ice.top)),
-                size = Size(ws(ice.right - ice.left), ws(ice.bottom - ice.top)),
-                cornerRadius = CornerRadius(ws(14f), ws(14f))
+                size = Size(iw, ih),
+                cornerRadius = CornerRadius(ws(15f), ws(15f))
+            )
+            // 斜向冰面晶莹高光条
+            val sheen = ((snap.elapsedSec * 40f) % (ice.right - ice.left))
+            val glX = ice.left + sheen
+            drawLine(
+                color = Color(0x55FFFFFF),
+                start = Offset(wx(glX.coerceIn(ice.left + 12f, ice.right - 12f)), wy(ice.top + 10f)),
+                end = Offset(wx((glX - 60f).coerceIn(ice.left + 12f, ice.right - 12f)), wy(ice.bottom - 10f)),
+                strokeWidth = ws(16f),
+                cap = StrokeCap.Round
             )
             drawRoundRect(
-                color = Color(0xAAFFFFFF),
+                color = Color(0xCCFFFFFF),
                 topLeft = Offset(wx(ice.left), wy(ice.top)),
-                size = Size(ws(ice.right - ice.left), ws(ice.bottom - ice.top)),
-                cornerRadius = CornerRadius(ws(14f), ws(14f)),
+                size = Size(iw, ih),
+                cornerRadius = CornerRadius(ws(15f), ws(15f)),
                 style = Stroke(width = ws(3f))
             )
         }
 
-        // 5. 沙坑区
+        // 5. 沙坑区（下凹阴影唇边 + 细沙耙纹）
         for (sand in course.sandZones) {
+            val sw = ws(sand.right - sand.left)
+            val sh = ws(sand.bottom - sand.top)
+            drawRoundRect(
+                color = Color(0xFF92600A),
+                topLeft = Offset(wx(sand.left), wy(sand.top)),
+                size = Size(sw, sh),
+                cornerRadius = CornerRadius(ws(28f), ws(28f))
+            )
             drawRoundRect(
                 brush = Brush.radialGradient(
-                    listOf(Color(0xFFFDE68A), Color(0xFFEAB308)),
-                    center = Offset(wx((sand.left + sand.right) / 2f), wy((sand.top + sand.bottom) / 2f)),
-                    radius = ws(maxOf(sand.right - sand.left, sand.bottom - sand.top) * 0.7f)
+                    listOf(Color(0xFFFEF3C7), Color(0xFFFCD34D), Color(0xFFD97706)),
+                    center = Offset(wx((sand.left + sand.right) * 0.45f), wy((sand.top + sand.bottom) * 0.42f)),
+                    radius = ws(maxOf(sand.right - sand.left, sand.bottom - sand.top) * 0.72f)
                 ),
-                topLeft = Offset(wx(sand.left), wy(sand.top)),
-                size = Size(ws(sand.right - sand.left), ws(sand.bottom - sand.top)),
-                cornerRadius = CornerRadius(ws(26f), ws(26f))
+                topLeft = Offset(wx(sand.left + 3f), wy(sand.top + 6f)),
+                size = Size(sw - ws(6f), sh - ws(8f)),
+                cornerRadius = CornerRadius(ws(25f), ws(25f))
             )
-        }
-
-        // 6. 水塘区（带动态水波纹）
-        for (water in course.waterZones) {
-            drawRoundRect(
-                brush = Brush.verticalGradient(
-                    listOf(Color(0xFF0284C7), Color(0xFF0369A1)),
-                    startY = wy(water.top),
-                    endY = wy(water.bottom)
-                ),
-                topLeft = Offset(wx(water.left), wy(water.top)),
-                size = Size(ws(water.right - water.left), ws(water.bottom - water.top)),
-                cornerRadius = CornerRadius(ws(14f), ws(14f))
-            )
-            val waveShift = sin(snap.elapsedSec * 2.5f) * 10f
-            var wyPos = water.top + 36f
-            while (wyPos < water.bottom - 20f) {
+            // 日式枯山水沙坑耙纹
+            var ry = sand.top + 28f
+            while (ry < sand.bottom - 22f) {
                 drawLine(
-                    color = Color(0x44BAE6FD),
-                    start = Offset(wx(water.left + 22f + waveShift), wy(wyPos)),
-                    end = Offset(wx(water.right - 22f + waveShift), wy(wyPos)),
-                    strokeWidth = ws(3f),
+                    color = Color(0x38B45309),
+                    start = Offset(wx(sand.left + 26f), wy(ry)),
+                    end = Offset(wx(sand.right - 26f), wy(ry)),
+                    strokeWidth = ws(2.5f),
                     cap = StrokeCap.Round
                 )
-                wyPos += 42f
+                ry += 22f
             }
         }
 
-        // 7. 发光加速带（流动箭头）
+        // 6. 碧蓝水塘（浅滩石岸 + 深浅渐变 + 动态水波 + 浮动荷叶与粉荷花）
+        for (water in course.waterZones) {
+            val ww = ws(water.right - water.left)
+            val wh = ws(water.bottom - water.top)
+            // 浅石护岸外圈
+            drawRoundRect(
+                color = Color(0xFF155E75),
+                topLeft = Offset(wx(water.left - 3f), wy(water.top - 3f)),
+                size = Size(ww + ws(6f), wh + ws(6f)),
+                cornerRadius = CornerRadius(ws(18f), ws(18f))
+            )
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color(0xFF0EA5E9), Color(0xFF0284C7), Color(0xFF0369A1)),
+                    startY = wy(water.top),
+                    endY = wy(water.bottom)
+                ),
+                topLeft = Offset(wx(water.left), wy(water.top + 4f)),
+                size = Size(ww, wh - ws(4f)),
+                cornerRadius = CornerRadius(ws(15f), ws(15f))
+            )
+            // 内岸顶阴影
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color(0x55082F49), Color.Transparent),
+                    startY = wy(water.top + 4f),
+                    endY = wy(water.top + 22f)
+                ),
+                topLeft = Offset(wx(water.left + 4f), wy(water.top + 4f)),
+                size = Size(ww - ws(8f), ws(18f))
+            )
+            // 动态亮晶晶水波纹
+            val waveShift = sin(snap.elapsedSec * 2.2f) * 14f
+            var wyPos = water.top + 34f
+            var rowIdx = 0
+            while (wyPos < water.bottom - 20f) {
+                val dir = if (rowIdx % 2 == 0) 1f else -1f
+                drawLine(
+                    color = Color(0x48E0F2FE),
+                    start = Offset(wx(water.left + 24f + waveShift * dir), wy(wyPos)),
+                    end = Offset(wx(water.right - 24f + waveShift * dir), wy(wyPos)),
+                    strokeWidth = ws(3f),
+                    cap = StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(ws(36f), ws(24f)), 0f)
+                )
+                wyPos += 38f
+                rowIdx++
+            }
+            // 精致小荷叶 + 粉荷花点缀
+            if (water.right - water.left > 140f && water.bottom - water.top > 95f) {
+                val lx = water.left + (water.right - water.left) * 0.28f + sin(snap.elapsedSec * 1.3f) * 4f
+                val ly = water.top + (water.bottom - water.top) * 0.55f + cos(snap.elapsedSec * 1.1f) * 3f
+                drawCircle(color = Color(0xFF15803D), radius = ws(16f), center = Offset(wx(lx), wy(ly)))
+                drawCircle(color = Color(0xFF22C55E), radius = ws(13f), center = Offset(wx(lx - 1f), wy(ly - 1f)))
+                drawCircle(color = Color(0xFFF9A8D4), radius = ws(6.5f), center = Offset(wx(lx + 2f), wy(ly - 2f)))
+                drawCircle(color = Color(0xFFFDE047), radius = ws(2.6f), center = Offset(wx(lx + 2f), wy(ly - 2f)))
+            }
+        }
+
+        // 7. 发光能量加速带（金属槽边框 + 多层呼吸流光箭头）
         for (pad in course.boostPads) {
             val z = pad.zone
             drawRoundRect(
-                color = Color(0xCC10B981),
+                color = Color(0xFF064E3B),
+                topLeft = Offset(wx(z.left - 3f), wy(z.top - 3f)),
+                size = Size(ws(z.right - z.left + 6f), ws(z.bottom - z.top + 6f)),
+                cornerRadius = CornerRadius(ws(13f), ws(13f))
+            )
+            drawRoundRect(
+                brush = Brush.linearGradient(
+                    listOf(Color(0xDD059669), Color(0xDD10B981), Color(0xDD34D399)),
+                    start = Offset(wx(z.left), wy(z.top)),
+                    end = Offset(wx(z.right), wy(z.bottom))
+                ),
                 topLeft = Offset(wx(z.left), wy(z.top)),
                 size = Size(ws(z.right - z.left), ws(z.bottom - z.top)),
                 cornerRadius = CornerRadius(ws(10f), ws(10f))
             )
-            drawRoundRect(
-                color = Color(0xFF6EE7B7),
-                topLeft = Offset(wx(z.left), wy(z.top)),
-                size = Size(ws(z.right - z.left), ws(z.bottom - z.top)),
-                cornerRadius = CornerRadius(ws(10f), ws(10f)),
-                style = Stroke(width = ws(2.5f))
-            )
             val cx = (z.left + z.right) * 0.5f
             val cy = (z.top + z.bottom) * 0.5f
-            val phase = (snap.elapsedSec * 2.2f) % 1f
+            val phase = (snap.elapsedSec * 2.5f) % 1f
             for (k in -1..1) {
                 val shift = (k + phase - 0.5f) * 44f
                 val ax = cx + pad.dirX * shift
                 val ay = cy + pad.dirY * shift
-                drawBoostChevron(wx(ax), wy(ay), pad.dirX, pad.dirY, ws(14f))
+                drawBoostChevron(wx(ax), wy(ay), pad.dirX, pad.dirY, ws(16f))
             }
         }
 
-        // 8. 时空传送门
+        // 8. 星云漩涡传送门
         for (portal in course.portals) {
             drawPortalGlow(wx(portal.ax), wy(portal.ay), ws(portal.radius), Color(0xFFA855F7), snap.elapsedSec)
             drawPortalGlow(wx(portal.bx), wy(portal.by), ws(portal.radius), Color(0xFFF59E0B), -snap.elapsedSec)
         }
 
-        // 9. 静态护栏墙
+        // 9. 2.5D 立体厚实木质内墙（阴影 + 暗色前立面 + 高光木纹顶面 + 金属铆钉）
         for (wall in course.walls) {
+            val ww = ws(wall.right - wall.left)
+            val wh = ws(wall.bottom - wall.top)
+            // 地面投影
             drawRoundRect(
                 color = Color(0x55000000),
-                topLeft = Offset(wx(wall.left + 4f), wy(wall.top + 6f)),
-                size = Size(ws(wall.right - wall.left), ws(wall.bottom - wall.top)),
-                cornerRadius = CornerRadius(ws(8f), ws(8f))
+                topLeft = Offset(wx(wall.left + 7f), wy(wall.top + 11f)),
+                size = Size(ww, wh + ws(4f)),
+                cornerRadius = CornerRadius(ws(10f), ws(10f))
+            )
+            // 3D 前立面厚度
+            drawRoundRect(
+                color = Color(0xFF5A331C),
+                topLeft = Offset(wx(wall.left), wy(wall.top + 8f)),
+                size = Size(ww, wh),
+                cornerRadius = CornerRadius(ws(9f), ws(9f))
+            )
+            // 受光顶面
+            drawRoundRect(
+                brush = Brush.linearGradient(
+                    listOf(Color(0xFFC88F5E), Color(0xFF9C6644)),
+                    start = Offset(wx(wall.left), wy(wall.top)),
+                    end = Offset(wx(wall.right), wy(wall.bottom))
+                ),
+                topLeft = Offset(wx(wall.left), wy(wall.top)),
+                size = Size(ww, wh - ws(4f)),
+                cornerRadius = CornerRadius(ws(9f), ws(9f))
             )
             drawRoundRect(
-                brush = Brush.linearGradient(listOf(Color(0xFFB07D56), Color(0xFF7F5539))),
-                topLeft = Offset(wx(wall.left), wy(wall.top)),
-                size = Size(ws(wall.right - wall.left), ws(wall.bottom - wall.top)),
-                cornerRadius = CornerRadius(ws(8f), ws(8f))
-            )
-            drawRoundRect(
-                color = Color(0x66FFE4C4),
-                topLeft = Offset(wx(wall.left), wy(wall.top)),
-                size = Size(ws(wall.right - wall.left), ws(wall.bottom - wall.top)),
+                color = Color(0x66FFF3DB),
+                topLeft = Offset(wx(wall.left + 1f), wy(wall.top + 1f)),
+                size = Size(ww - ws(2f), wh - ws(6f)),
                 cornerRadius = CornerRadius(ws(8f), ws(8f)),
                 style = Stroke(width = ws(2f))
             )
         }
 
-        // 10. 旋转风车与移动闸门
+        // 10. 立体旋转风车与移动闸门（带风车木翼格栅 + 红色尖顶塔心）
         for (mw in course.movingWalls) {
             val angle = mw.angularSpeed * snap.elapsedSec + mw.phaseOffset
             val cx = mw.pivotX + sin(mw.slideSpeed * snap.elapsedSec + mw.phaseOffset) * mw.slideAmpX
             val cy = mw.pivotY + sin(mw.slideSpeed * snap.elapsedSec + mw.phaseOffset) * mw.slideAmpY
             val ux = cos(angle) * mw.halfLength
             val uy = sin(angle) * mw.halfLength
+            // 地面深阴影
             drawLine(
                 color = Color(0x55000000),
-                start = Offset(wx(cx - ux + 4f), wy(cy - uy + 6f)),
-                end = Offset(wx(cx + ux + 4f), wy(cy + uy + 6f)),
+                start = Offset(wx(cx - ux + 7f), wy(cy - uy + 12f)),
+                end = Offset(wx(cx + ux + 7f), wy(cy + uy + 12f)),
+                strokeWidth = ws(mw.thickness + 2f),
+                cap = StrokeCap.Round
+            )
+            // 暗木底层厚度
+            drawLine(
+                color = Color(0xFFB45309),
+                start = Offset(wx(cx - ux), wy(cy - uy + 4f)),
+                end = Offset(wx(cx + ux), wy(cy + uy + 4f)),
                 strokeWidth = ws(mw.thickness),
                 cap = StrokeCap.Round
             )
+            // 暖金受光扇叶
             drawLine(
-                color = Color(0xFFF59E0B),
+                color = Color(0xFFFBBF24),
                 start = Offset(wx(cx - ux), wy(cy - uy)),
                 end = Offset(wx(cx + ux), wy(cy + uy)),
-                strokeWidth = ws(mw.thickness),
+                strokeWidth = ws(mw.thickness * 0.88f),
                 cap = StrokeCap.Round
             )
+            // 中心高光条纹
             drawLine(
                 color = Color(0xFFFFFBEB),
-                start = Offset(wx(cx - ux * 0.85f), wy(cy - uy * 0.85f)),
-                end = Offset(wx(cx + ux * 0.85f), wy(cy + uy * 0.85f)),
-                strokeWidth = ws(mw.thickness * 0.35f),
+                start = Offset(wx(cx - ux * 0.88f), wy(cy - uy * 0.88f)),
+                end = Offset(wx(cx + ux * 0.88f), wy(cy + uy * 0.88f)),
+                strokeWidth = ws(mw.thickness * 0.28f),
                 cap = StrokeCap.Round
             )
-            drawCircle(
-                color = Color(0xFFEA580C),
-                radius = ws(mw.thickness * 0.72f),
-                center = Offset(wx(cx), wy(cy))
-            )
-        }
-
-        // 11. Q 弹蘑菇柱
-        for (bumper in course.bumpers) {
-            val pulse = 1f + sin(snap.elapsedSec * 4f + bumper.x * 0.01f) * 0.04f
-            val br = ws(bumper.radius * pulse)
-            drawCircle(
-                color = Color(0x55000000),
-                radius = br,
-                center = Offset(wx(bumper.x + 4f), wy(bumper.y + 6f))
-            )
+            // 立体红顶风车轴心
+            drawCircle(color = Color(0x66000000), radius = ws(mw.thickness * 0.88f), center = Offset(wx(cx + 3f), wy(cy + 6f)))
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color(0xFFFDA4AF), Color(0xFFE11D48)),
-                    center = Offset(wx(bumper.x - bumper.radius * 0.25f), wy(bumper.y - bumper.radius * 0.25f)),
-                    radius = br * 1.2f
+                    listOf(Color(0xFFFB7185), Color(0xFFBE123C)),
+                    center = Offset(wx(cx - 4f), wy(cy - 4f)),
+                    radius = ws(mw.thickness)
                 ),
-                radius = br,
-                center = Offset(wx(bumper.x), wy(bumper.y))
+                radius = ws(mw.thickness * 0.84f),
+                center = Offset(wx(cx), wy(cy))
             )
-            drawCircle(
-                color = Color(0xFFFFF1F2),
-                radius = br,
-                center = Offset(wx(bumper.x), wy(bumper.y)),
-                style = Stroke(width = ws(3.5f))
-            )
+            drawCircle(color = Color(0xFFFDE68A), radius = ws(mw.thickness * 0.34f), center = Offset(wx(cx), wy(cy)))
         }
 
-        // 12. 发球区标记与球洞旗杆
-        drawCircle(
-            color = Color(0x33FFFFFF),
-            radius = ws(42f),
-            center = Offset(wx(course.teeX), wy(course.teeY)),
+        // 11. 3D 糖果感 Q 弹蘑菇柱（发光外圈 + 3D 穹顶高光 + 星星徽章）
+        for (bumper in course.bumpers) {
+            val pulse = 1f + sin(snap.elapsedSec * 4.2f + bumper.x * 0.01f) * 0.045f
+            val br = ws(bumper.radius * pulse)
+            val bc = Offset(wx(bumper.x), wy(bumper.y))
+            // 柔和霓虹光圈
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0x55FB7185), Color.Transparent),
+                    center = bc,
+                    radius = br * 1.48f
+                ),
+                radius = br * 1.48f,
+                center = bc
+            )
+            // 地面投影
+            drawCircle(
+                color = Color(0x5A000000),
+                radius = br,
+                center = Offset(bc.x + ws(5f), bc.y + ws(9f))
+            )
+            // 3D 糖果立体半球
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color(0xFFFFE4E6), Color(0xFFFB7185), Color(0xFFBE123C)),
+                    center = Offset(bc.x - br * 0.3f, bc.y - br * 0.32f),
+                    radius = br * 1.3f
+                ),
+                radius = br,
+                center = bc
+            )
+            // 奶油白弹力外圈 + 顶部镜面高光月牙
+            drawCircle(color = Color(0xFFFFF1F2), radius = br * 0.94f, center = bc, style = Stroke(width = ws(3.8f)))
+            drawCircle(color = Color(0xAAFFFFFF), radius = br * 0.24f, center = Offset(bc.x - br * 0.32f, bc.y - br * 0.32f))
+            drawCircle(color = Color(0xFFFDE047), radius = br * 0.26f, center = bc)
+        }
+
+        // 12. 精致木纹发球垫 + 3D 球洞与三波飘动丝绸旗帜
+        drawRoundRect(
+            color = Color(0x4414532D),
+            topLeft = Offset(wx(course.teeX - 44f), wy(course.teeY - 44f)),
+            size = Size(ws(88f), ws(88f)),
+            cornerRadius = CornerRadius(ws(18f), ws(18f))
+        )
+        drawRoundRect(
+            color = Color(0x66BBF7D0),
+            topLeft = Offset(wx(course.teeX - 44f), wy(course.teeY - 44f)),
+            size = Size(ws(88f), ws(88f)),
+            cornerRadius = CornerRadius(ws(18f), ws(18f)),
             style = Stroke(width = ws(2.5f))
         )
-        // 球洞光圈与黑洞
+        // 两个小白发球标桩
+        drawCircle(color = Color.White, radius = ws(5f), center = Offset(wx(course.teeX - 30f), wy(course.teeY - 30f)))
+        drawCircle(color = Color.White, radius = ws(5f), center = Offset(wx(course.teeX - 30f), wy(course.teeY + 30f)))
+
         val cupCenter = Offset(wx(course.holeX), wy(course.holeY))
+        // 球洞脉冲金环 + 3D 内壁深度
         drawCircle(
-            color = Color(0x44FDE047),
-            radius = ws(GolfCourses.CUP_RADIUS + 8f + sin(snap.elapsedSec * 3.5f) * 3f),
+            color = Color(0x55FDE047),
+            radius = ws(GolfCourses.CUP_RADIUS + 10f + sin(snap.elapsedSec * 3.5f) * 3.5f),
             center = cupCenter,
             style = Stroke(width = ws(3f))
         )
-        drawCircle(color = Color(0xFF0F172A), radius = ws(GolfCourses.CUP_RADIUS), center = cupCenter)
-        drawCircle(color = Color(0xFFCBD5E1), radius = ws(GolfCourses.CUP_RADIUS), center = cupCenter, style = Stroke(width = ws(3f)))
+        drawCircle(color = Color(0xFF020617), radius = ws(GolfCourses.CUP_RADIUS), center = cupCenter)
+        drawCircle(
+            brush = Brush.verticalGradient(
+                listOf(Color(0xFF334155), Color(0xFF020617)),
+                startY = cupCenter.y - ws(GolfCourses.CUP_RADIUS),
+                endY = cupCenter.y + ws(GolfCourses.CUP_RADIUS)
+            ),
+            radius = ws(GolfCourses.CUP_RADIUS * 0.85f),
+            center = Offset(cupCenter.x, cupCenter.y + ws(3f))
+        )
+        drawCircle(color = Color(0xFFE2E8F0), radius = ws(GolfCourses.CUP_RADIUS), center = cupCenter, style = Stroke(width = ws(3.5f)))
 
-        // 飘动小红旗
-        val poleTop = Offset(cupCenter.x, cupCenter.y - ws(64f))
-        drawLine(color = Color(0xFFFFFBEB), start = cupCenter, end = poleTop, strokeWidth = ws(4f), cap = StrokeCap.Round)
-        val wave = sin(snap.elapsedSec * 5f) * ws(4f)
+        // 旗杆地面斜阴影 + 金属旗杆 + 丝绸波浪红旗
+        drawLine(
+            color = Color(0x3D000000),
+            start = cupCenter,
+            end = Offset(cupCenter.x + ws(48f), cupCenter.y + ws(20f)),
+            strokeWidth = ws(4.5f),
+            cap = StrokeCap.Round
+        )
+        val poleTop = Offset(cupCenter.x, cupCenter.y - ws(74f))
+        drawLine(color = Color(0xFFF8FAFC), start = cupCenter, end = poleTop, strokeWidth = ws(4.5f), cap = StrokeCap.Round)
+        drawCircle(color = Color(0xFFFACC15), radius = ws(5f), center = poleTop)
+        val w1 = sin(snap.elapsedSec * 5.2f) * ws(4.5f)
+        val w2 = cos(snap.elapsedSec * 5.2f) * ws(3.5f)
         val flagPath = Path().apply {
-            moveTo(poleTop.x, poleTop.y)
-            lineTo(poleTop.x + ws(42f), poleTop.y + ws(12f) + wave)
-            lineTo(poleTop.x, poleTop.y + ws(26f))
+            moveTo(poleTop.x + ws(2f), poleTop.y + ws(2f))
+            quadraticBezierTo(
+                poleTop.x + ws(24f), poleTop.y + ws(4f) + w1,
+                poleTop.x + ws(50f), poleTop.y + ws(15f) + w2
+            )
+            quadraticBezierTo(
+                poleTop.x + ws(24f), poleTop.y + ws(28f) + w1,
+                poleTop.x + ws(2f), poleTop.y + ws(30f)
+            )
             close()
         }
-        drawPath(flagPath, color = Color(0xFFEF4444))
+        drawPath(
+            path = flagPath,
+            brush = Brush.horizontalGradient(
+                listOf(Color(0xFFEF4444), Color(0xFFFB7185)),
+                startX = poleTop.x,
+                endX = poleTop.x + ws(52f)
+            )
+        )
 
-        // 13. 玩家球拖尾、实时瞄准线、力度蓄力条、萌宠球体与气泡
+        // 13. 玩家球拖尾、带真实一跳反弹预测的瞄准激光线、3D 萌宠球体与磨砂名牌
         for (p in snap.players) {
             if (p.sunk && p.sinkAnimProgress >= 0.99f) continue
 
-            // 拖尾
+            // 霓虹丝滑拖尾
             if (p.trail.size >= 2) {
                 for (i in 1 until p.trail.size) {
-                    val alpha = (i.toFloat() / p.trail.size) * 0.55f
+                    val frac = i.toFloat() / p.trail.size
                     drawLine(
-                        color = p.avatar.color.copy(alpha = alpha),
+                        color = p.avatar.color.copy(alpha = frac * 0.6f),
                         start = Offset(wx(p.trail[i - 1].x), wy(p.trail[i - 1].y)),
                         end = Offset(wx(p.trail[i].x), wy(p.trail[i].y)),
-                        strokeWidth = ws(GolfCourses.BALL_RADIUS * 1.15f * (i.toFloat() / p.trail.size)),
+                        strokeWidth = ws(GolfCourses.BALL_RADIUS * 1.25f * frac),
                         cap = StrokeCap.Round
                     )
                 }
@@ -712,12 +994,16 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
             val ballR = ws(GolfCourses.BALL_RADIUS * ballScale)
             val isActiveTurn = snap.playMode == GolfPlayMode.SIMULTANEOUS || p.id == snap.activePlayerId
 
-            // 轮流竞技模式下，为当前击球手绘制醒目金色聚光呼吸环
+            // 轮流竞技聚光呼吸光环
             if (snap.playMode == GolfPlayMode.TURN_BASED && isActiveTurn && !p.sunk) {
-                val haloR = ws(GolfCourses.BALL_RADIUS + 14f + sin(snap.elapsedSec * 5f) * 4f)
+                val haloR = ws(GolfCourses.BALL_RADIUS + 15f + sin(snap.elapsedSec * 5f) * 4.5f)
                 drawCircle(
-                    color = Color(0x55FDE047),
-                    radius = haloR + ws(6f),
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x66FDE047), Color.Transparent),
+                        center = ballCenter,
+                        radius = haloR * 1.45f
+                    ),
+                    radius = haloR * 1.45f,
                     center = ballCenter
                 )
                 drawCircle(
@@ -728,29 +1014,53 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
                 )
             }
 
-            // 实时瞄准激光线与蓄力弧（仅轮到该玩家且停球未进洞时展示，全场聚焦不杂乱）
+            // 实时瞄准激光线（带真实撞墙 1 次反弹折射预测！）+ 分段力度弧
             if (isActiveTurn && !p.sunk && !p.isMoving && p.connected) {
-                val aimLen = if (p.isCharging) ws(95f + p.chargePower * 220f) else ws(115f)
-                val endX = ballCenter.x + cos(p.aimAngle) * aimLen
-                val endY = ballCenter.y + sin(p.aimAngle) * aimLen
+                val aimWorldLen = if (p.isCharging) 130f + p.chargePower * 290f else 175f
                 val aimColor = when {
-                    !p.isCharging -> p.avatar.color.copy(alpha = 0.8f)
+                    !p.isCharging -> p.avatar.color.copy(alpha = 0.9f)
                     p.chargePower < 0.45f -> Color(0xFF4ADE80)
                     p.chargePower < 0.80f -> Color(0xFFFACC15)
                     else -> Color(0xFFFB7185)
                 }
-                drawLine(
-                    color = aimColor,
-                    start = ballCenter,
-                    end = Offset(endX, endY),
-                    strokeWidth = ws(if (p.isCharging) 6.5f else 4f),
-                    cap = StrokeCap.Round,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(ws(12f), ws(9f)), -snap.elapsedSec * ws(45f))
+                val segments = raycastAimWithBounce(
+                    startX = p.x,
+                    startY = p.y,
+                    angleRad = p.aimAngle,
+                    maxLen = aimWorldLen,
+                    course = course
                 )
-                drawCircle(color = aimColor, radius = ws(5.5f), center = Offset(endX, endY))
+                segments.forEachIndexed { segIdx, seg ->
+                    val segAlpha = if (segIdx == 0) 1f else 0.72f
+                    drawLine(
+                        color = aimColor.copy(alpha = segAlpha),
+                        start = Offset(wx(seg.first.x), wy(seg.first.y)),
+                        end = Offset(wx(seg.second.x), wy(seg.second.y)),
+                        strokeWidth = ws(if (p.isCharging) 6.5f else 4.2f),
+                        cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(ws(12f), ws(9f)), -snap.elapsedSec * ws(52f))
+                    )
+                    if (segIdx == 0 && segments.size > 1) {
+                        // 撞墙反弹光点
+                        drawCircle(color = Color.White, radius = ws(5.5f), center = Offset(wx(seg.second.x), wy(seg.second.y)))
+                    }
+                }
+                segments.lastOrNull()?.let { lastSeg ->
+                    drawCircle(color = aimColor, radius = ws(6.5f), center = Offset(wx(lastSeg.second.x), wy(lastSeg.second.y)))
+                    drawCircle(color = Color.White, radius = ws(3f), center = Offset(wx(lastSeg.second.x), wy(lastSeg.second.y)))
+                }
 
                 if (p.isCharging) {
-                    val arcR = ws(GolfCourses.BALL_RADIUS + 14f)
+                    val arcR = ws(GolfCourses.BALL_RADIUS + 15f)
+                    drawArc(
+                        color = Color(0x55000000),
+                        startAngle = -90f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        topLeft = Offset(ballCenter.x - arcR, ballCenter.y - arcR),
+                        size = Size(arcR * 2f, arcR * 2f),
+                        style = Stroke(width = ws(6.5f))
+                    )
                     drawArc(
                         color = aimColor,
                         startAngle = -90f,
@@ -758,22 +1068,22 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
                         useCenter = false,
                         topLeft = Offset(ballCenter.x - arcR, ballCenter.y - arcR),
                         size = Size(arcR * 2f, arcR * 2f),
-                        style = Stroke(width = ws(5.5f), cap = StrokeCap.Round)
+                        style = Stroke(width = ws(6.5f), cap = StrokeCap.Round)
                     )
                 }
             }
 
-            // 球体阴影 + 3D 球体 + 彩色外框
-            drawCircle(
-                color = Color(0x55000000),
-                radius = ballR,
-                center = Offset(ballCenter.x + ws(3f), ballCenter.y + ws(5f))
+            // 3D 球体地面投影 + 釉面球体 + 高光点 + 彩色光环
+            drawOval(
+                color = Color(0x66000000),
+                topLeft = Offset(ballCenter.x - ballR * 0.85f + ws(4f), ballCenter.y - ballR * 0.55f + ws(9f)),
+                size = Size(ballR * 1.75f, ballR * 1.3f)
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color.White, Color(0xFFF1F5F9), p.avatar.color.copy(alpha = 0.35f)),
-                    center = Offset(ballCenter.x - ballR * 0.3f, ballCenter.y - ballR * 0.3f),
-                    radius = ballR * 1.4f
+                    listOf(Color.White, Color(0xFFF8FAFC), p.avatar.color.copy(alpha = 0.45f)),
+                    center = Offset(ballCenter.x - ballR * 0.32f, ballCenter.y - ballR * 0.34f),
+                    radius = ballR * 1.45f
                 ),
                 radius = ballR,
                 center = ballCenter
@@ -782,31 +1092,75 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
                 color = p.avatar.color,
                 radius = ballR,
                 center = ballCenter,
-                style = Stroke(width = ws(3.5f))
+                style = Stroke(width = ws(3.8f))
+            )
+            // 左上瓷面反光点
+            drawCircle(
+                color = Color(0xCCFFFFFF),
+                radius = ballR * 0.22f,
+                center = Offset(ballCenter.x - ballR * 0.35f, ballCenter.y - ballR * 0.35f)
             )
 
-            // 球面萌宠头像 + 头顶名字 + 表情气泡
+            // 萌宠头像 + 磨砂圆角名字胶囊 + 表情气泡
             drawIntoCanvas { canvas ->
                 val nc = canvas.nativeCanvas
-                emojiPaint.textSize = ballR * 1.25f
-                nc.drawText(p.avatar.emoji, ballCenter.x, ballCenter.y + ballR * 0.44f, emojiPaint)
+                emojiPaint.textSize = ballR * 1.22f
+                nc.drawText(p.avatar.emoji, ballCenter.x, ballCenter.y + ballR * 0.43f, emojiPaint)
 
                 if (!p.sunk) {
-                    namePaint.textSize = ws(14.5f)
-                    namePaint.color = Color(0xCC000000).toArgb()
-                    nc.drawText(p.name, ballCenter.x + ws(1.5f), ballCenter.y - ballR - ws(6.5f), namePaint)
+                    namePaint.textSize = ws(13.5f)
+                    val tw = namePaint.measureText(p.name)
+                    val pillW = tw + ws(16f)
+                    val pillH = ws(21f)
+                    val pillTop = ballCenter.y - ballR - ws(26f)
+                    pillBgPaint.color = if (isActiveTurn && snap.playMode == GolfPlayMode.TURN_BASED) {
+                        Color(0xDD78350F).toArgb()
+                    } else {
+                        Color(0xB80F172A).toArgb()
+                    }
+                    nc.drawRoundRect(
+                        ballCenter.x - pillW * 0.5f,
+                        pillTop,
+                        ballCenter.x + pillW * 0.5f,
+                        pillTop + pillH,
+                        ws(10f),
+                        ws(10f),
+                        pillBgPaint
+                    )
                     namePaint.color = Color.White.toArgb()
-                    nc.drawText(p.name, ballCenter.x, ballCenter.y - ballR - ws(8f), namePaint)
+                    nc.drawText(p.name, ballCenter.x, pillTop + ws(15.5f), namePaint)
 
                     if (!p.emote.isNullOrBlank()) {
-                        emojiPaint.textSize = ws(28f)
-                        nc.drawText(p.emote, ballCenter.x, ballCenter.y - ballR - ws(28f), emojiPaint)
+                        emojiPaint.textSize = ws(30f)
+                        nc.drawText(p.emote, ballCenter.x, pillTop - ws(8f), emojiPaint)
                     }
                 }
             }
         }
 
-        // 14. 礼花/撞击粒子与飘字提示
+        // 14. 外围微风摇曳的 3 层立体绿树丛（增强 2.5D 立体景深）
+        for ((tx, ty, tr) in sceneryTrees) {
+            val sway = sin(snap.elapsedSec * 1.6f + tx * 0.02f) * 3.5f
+            val tc = Offset(wx(tx + sway), wy(ty))
+            drawCircle(color = Color(0x48000000), radius = ws(tr), center = Offset(tc.x + ws(6f), tc.y + ws(10f)))
+            drawCircle(color = Color(0xFF14532D), radius = ws(tr), center = tc)
+            drawCircle(color = Color(0xFF15803D), radius = ws(tr * 0.78f), center = Offset(tc.x - ws(4f), tc.y - ws(5f)))
+            drawCircle(color = Color(0xFF4ADE80), radius = ws(tr * 0.44f), center = Offset(tc.x - ws(8f), tc.y - ws(9f)))
+        }
+
+        // 15. 氛围飘浮光斑微粒
+        for ((mx, my, spd) in ambientMotes) {
+            val driftX = sin(snap.elapsedSec * spd + my * 0.01f) * 18f
+            val driftY = cos(snap.elapsedSec * spd * 0.8f + mx * 0.01f) * 12f
+            val alpha = 0.14f + 0.14f * ((sin(snap.elapsedSec * 2f + mx) + 1f) * 0.5f)
+            drawCircle(
+                color = Color(0xFFFFFBEB).copy(alpha = alpha),
+                radius = ws(3.5f),
+                center = Offset(wx(mx + driftX), wy(my + driftY))
+            )
+        }
+
+        // 16. 礼花/撞击粒子与描边飘字提示
         for (pt in snap.particles) {
             val alpha = (pt.life / pt.maxLife).coerceIn(0f, 1f)
             drawCircle(
@@ -819,12 +1173,76 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
             val nc = canvas.nativeCanvas
             for (c in snap.callouts) {
                 val alpha = (c.life / c.maxLife).coerceIn(0f, 1f)
-                namePaint.textSize = ws(22f)
+                namePaint.textSize = ws(23f)
+                namePaint.color = Color(0xCC000000).copy(alpha = alpha).toArgb()
+                nc.drawText(c.text, wx(c.x) + ws(2f), wy(c.y) + ws(2f), namePaint)
                 namePaint.color = c.color.copy(alpha = alpha).toArgb()
                 nc.drawText(c.text, wx(c.x), wy(c.y), namePaint)
             }
         }
     }
+}
+
+/**
+ * 实时计算瞄准射线遇到木护栏/内墙时的 1 次物理反弹轨迹预览（类似 Switch 专业高尔夫）。
+ */
+private fun raycastAimWithBounce(
+    startX: Float,
+    startY: Float,
+    angleRad: Float,
+    maxLen: Float,
+    course: GolfCourse
+): List<Pair<Vec2, Vec2>> {
+    val r = GolfCourses.BALL_RADIUS
+    val step = 6f
+    var cx = startX
+    var cy = startY
+    var dx = cos(angleRad)
+    var dy = sin(angleRad)
+    var segStart = Vec2(cx, cy)
+    val result = mutableListOf<Pair<Vec2, Vec2>>()
+    var bounced = false
+    var traveled = 0f
+
+    while (traveled < maxLen) {
+        val nx = cx + dx * step
+        val ny = cy + dy * step
+        var hitX = false
+        var hitY = false
+
+        if (nx - r < course.bounds.left || nx + r > course.bounds.right) hitX = true
+        if (ny - r < course.bounds.top || ny + r > course.bounds.bottom) hitY = true
+
+        if (!hitX && !hitY) {
+            for (w in course.walls) {
+                val inExpanded = nx in (w.left - r)..(w.right + r) && ny in (w.top - r)..(w.bottom + r)
+                if (inExpanded) {
+                    val prevInX = cx in (w.left - r)..(w.right + r)
+                    if (prevInX) hitY = true else hitX = true
+                    break
+                }
+            }
+        }
+
+        if (hitX || hitY) {
+            result.add(segStart to Vec2(cx, cy))
+            if (bounced) return result
+            bounced = true
+            if (hitX) dx = -dx
+            if (hitY) dy = -dy
+            segStart = Vec2(cx, cy)
+            traveled += step
+            continue
+        }
+
+        cx = nx
+        cy = ny
+        traveled += step
+    }
+    if (hypot(cx - segStart.x, cy - segStart.y) > 4f) {
+        result.add(segStart to Vec2(cx, cy))
+    }
+    return result
 }
 
 private fun DrawScope.drawBoostChevron(cx: Float, cy: Float, dx: Float, dy: Float, size: Float) {

@@ -304,7 +304,9 @@ class GolfLanServer(
     }
 
     /**
-     * 亲友未安装 App 时微信/浏览器扫码的兜底网页球杆（全屏按住拉弓瞄准松手击球 + 萌宠选角 + 表情互动）。
+     * 微信/手机浏览器免装扫码主控球杆页（零安装、苹果安卓通吃）：
+     * - 自动检测浏览器是否允许体感传感器：允许时直接支持「真挥杆模式」，拦截时无缝使用「抬头单手盲拉弹射」；
+     * - 支持个人灵敏度滑块调节、轮流竞技围观锁、快捷模式切换与客厅打 Call 表情。
      */
     private fun buildWebFallbackControllerHtml(): String = """
         <!doctype html>
@@ -312,25 +314,32 @@ class GolfLanServer(
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-          <title>皮皮体感高尔夫 · 手机球杆</title>
+          <title>皮皮体感高尔夫 · 扫码即玩</title>
           <style>
             *{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none;}
             body{margin:0;background:radial-gradient(circle at top,#241536,#0c0814);color:#fff6ea;font-family:-apple-system,BlinkMacSystemFont,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
             .panel{padding:18px;display:flex;flex-direction:column;gap:14px;height:100%;}
             h1{margin:0;font-size:22px;color:#f6b987;text-align:center;}
             .sub{font-size:13px;color:#cbd5e1;text-align:center;margin-top:-6px;}
-            input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #475569;background:#141b2d;color:#fff;font-size:16px;outline:none;}
+            input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #475569;background:#141b2d;color:#fff;font-size:16px;outline:none;}
             .avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
             .av{padding:10px 4px;border-radius:14px;background:#171c2e;border:2px solid transparent;text-align:center;font-size:26px;}
             .av.sel{border-color:#f6b987;background:#2b1c36;}
             .av span{display:block;font-size:11px;color:#e2e8f0;margin-top:2px;}
-            .btn{padding:14px;border-radius:14px;border:none;font-size:17px;font-weight:700;background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;}
-            .btn2{padding:10px 14px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:14px;}
-            #playView{display:none;flex:1;flex-direction:column;padding:12px;gap:10px;}
-            .topbar{display:flex;justify-content:space-between;align-items:center;background:#171326;border:1px solid #3b274d;border-radius:14px;padding:10px 14px;font-size:14px;}
-            #pad{flex:1;border-radius:22px;border:2px dashed #f6b98766;background:radial-gradient(circle at center,#1d2d25,#0e1714);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
-            #padHint{font-size:18px;font-weight:700;color:#fde68a;pointer-events:none;text-align:center;padding:0 20px;}
-            #powerTxt{font-size:36px;font-weight:800;color:#4ade80;margin-top:8px;pointer-events:none;}
+            .btn{padding:13px;border-radius:14px;border:none;font-size:16px;font-weight:700;background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;}
+            .btn2{padding:10px 12px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:13px;font-weight:600;}
+            .pill{padding:6px 10px;border-radius:10px;background:#1e293b;color:#bae6fd;font-size:12px;border:1px solid #334155;}
+            .pill.on{background:#38bdf8;color:#0f172a;font-weight:700;}
+            #playView{display:none;flex:1;flex-direction:column;padding:12px;gap:9px;}
+            .topbar{display:flex;justify-content:space-between;align-items:center;background:#171326;border:1px solid #3b274d;border-radius:14px;padding:10px 12px;font-size:13px;}
+            #sensBox{display:none;background:#141b2d;border:1px solid #38bdf866;border-radius:14px;padding:10px 12px;font-size:12px;gap:6px;flex-direction:column;}
+            #sensBox input[type=range]{width:100%;accent-color:#f59e0b;}
+            #pad{flex:1;border-radius:24px;border:2px solid #f6b98766;background:radial-gradient(circle at center,#1d3328,#0e1714);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:background .2s,border-color .2s;}
+            #pad.wait{background:radial-gradient(circle at center,#151a2a,#0b0f1a);border-color:#334155;}
+            #pad.armed{background:radial-gradient(circle at center,#78350f,#1c130a);border-color:#fde047;}
+            #padHint{font-size:19px;font-weight:800;color:#fffbeb;pointer-events:none;text-align:center;padding:0 18px;}
+            #padSub{font-size:13px;color:#cbd5e1;margin-top:8px;pointer-events:none;text-align:center;padding:0 22px;line-height:1.5;}
+            #powerTxt{font-size:38px;font-weight:900;color:#4ade80;margin-top:6px;pointer-events:none;}
             .emotes{display:flex;justify-content:space-around;gap:8px;}
             .em{flex:1;padding:10px 0;border-radius:12px;background:#1e162e;border:1px solid #3b2d52;font-size:20px;text-align:center;}
             .hidden{display:none!important;}
@@ -338,25 +347,37 @@ class GolfLanServer(
         </head>
         <body>
           <div id="joinView" class="panel">
-            <h1>⛳ 皮皮萌宠高尔夫</h1>
-            <div class="sub">扫码免装版 · 抬头看电视，单手拉杆击球</div>
-            <input id="nick" maxlength="8" placeholder="输入你的昵称（如：爸爸 / 妈妈 / 小皮）" />
+            <h1>⛳ 皮皮体感高尔夫</h1>
+            <div class="sub">免装 App · 微信/浏览器扫码直接开打</div>
+            <input type="text" id="nick" maxlength="8" placeholder="输入昵称（如：爸爸 / 妈妈 / 小皮）" />
             <div class="avatars" id="avGrid"></div>
-            <button class="btn" onclick="joinRoom()">加入电视房间</button>
-            <div id="connTip" class="sub">提示：安卓装「皮皮家族TV」切体感球杆模式支持真挥杆哦</div>
+            <button class="btn" onclick="joinRoom()">扫码进入电视房间</button>
+            <div class="sub">支持体感挥杆（自动探测浏览器支持）与单手盲拉弹射</div>
           </div>
           <div id="playView">
             <div class="topbar">
               <div id="playerBadge">🦫 准备就绪</div>
-              <div id="holeBadge">大厅等待开始</div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span id="holeBadge" style="color:#fde68a;font-weight:700;">大厅</span>
+                <button id="motionBtn" class="pill" onclick="toggleMotionMode()">🎯 拉杆</button>
+                <button class="pill" onclick="toggleSens()">⚙️ 灵敏度</button>
+              </div>
+            </div>
+            <div id="sensBox">
+              <div style="display:flex;justify-content:space-between;"><span>挥杆/拉杆力度灵敏度</span><span id="swVal" style="color:#fde68a;font-weight:700;">100%</span></div>
+              <input id="swRange" type="range" min="60" max="160" value="100" oninput="setSens()" />
+              <div style="display:flex;justify-content:space-between;"><span>瞄准转向灵敏度</span><span id="amVal" style="color:#7dd3fc;font-weight:700;">100%</span></div>
+              <input id="amRange" type="range" min="70" max="170" value="100" oninput="setSens()" />
+              <div id="sensorNote" style="color:#94a3b8;font-size:11px;">若手机浏览器拦截局域网 http 陀螺仪，可使用拉杆盲操或打开安卓 App 体验 100Hz 原生真挥杆</div>
             </div>
             <div id="pad">
-              <div id="padHint">按住向后拉瞄准，松手击球！</div>
+              <div id="padHint">抬头看电视，按住屏幕瞄准发球！</div>
               <div id="powerTxt"></div>
+              <div id="padSub">单手按住向后拉瞄准，松手击球</div>
             </div>
-            <div style="display:flex;gap:8px;">
-              <button id="startBtn" class="btn" style="flex:1;" onclick="send({type:'start'})">全员开始发球</button>
-              <button class="btn2" onclick="send({type:'next_hole'})">下一洞</button>
+            <div id="lobbyBar" style="display:flex;gap:8px;">
+              <button id="startBtn" class="btn" style="flex:1.4;" onclick="send({type:'start'})">🚀 开始 9 洞</button>
+              <button id="modeBtn" class="btn2" style="flex:1;" onclick="send({type:'toggle_mode'})">🏆 轮流竞技</button>
             </div>
             <div class="emotes">
               <div class="em" onclick="emote('🔥')">🔥</div>
@@ -368,26 +389,107 @@ class GolfLanServer(
           </div>
           <script>
             var avatars=[['🦫','卡皮巴拉'],['🐱','奶酪橘猫'],['🐶','元气柴犬'],['🐰','蜜桃小兔'],['🐻','焦糖小熊'],['🐧','冰爽企鹅'],['🦊','闪电狐狸'],['🐼','功夫熊猫']];
-            var selAv=Math.floor(Math.random()*avatars.length);
+            var selAv=parseInt(localStorage.getItem('pptv_av')||Math.floor(Math.random()*avatars.length),10);
             var pid=localStorage.getItem('pptv_pid')||('w_'+Math.random().toString(36).slice(2,8));
             localStorage.setItem('pptv_pid',pid);
+            document.getElementById('nick').value=localStorage.getItem('pptv_nick')||'';
             var grid=document.getElementById('avGrid');
             avatars.forEach(function(a,i){
               var d=document.createElement('div');
               d.className='av'+(i===selAv?' sel':'');
               d.innerHTML=a[0]+'<span>'+a[1]+'</span>';
-              d.onclick=function(){selAv=i;document.querySelectorAll('.av').forEach(function(e,idx){e.className='av'+(idx===i?' sel':'');});};
+              d.onclick=function(){selAv=i;localStorage.setItem('pptv_av',i);document.querySelectorAll('.av').forEach(function(e,idx){e.className='av'+(idx===i?' sel':'');});};
               grid.appendChild(d);
             });
-            var ws=null, myName='', angle=0, dragging=false, sx=0, sy=0, power=0, lastSend=0, myTurn=true;
+            var swSens=parseFloat(localStorage.getItem('pptv_sw')||'1.0');
+            var amSens=parseFloat(localStorage.getItem('pptv_am')||'1.0');
+            document.getElementById('swRange').value=Math.round(swSens*100);
+            document.getElementById('amRange').value=Math.round(amSens*100);
+            document.getElementById('swVal').innerText=Math.round(swSens*100)+'%';
+            document.getElementById('amVal').innerText=Math.round(amSens*100)+'%';
+            function setSens(){
+              swSens=parseInt(document.getElementById('swRange').value,10)/100;
+              amSens=parseInt(document.getElementById('amRange').value,10)/100;
+              localStorage.setItem('pptv_sw',swSens); localStorage.setItem('pptv_am',amSens);
+              document.getElementById('swVal').innerText=Math.round(swSens*100)+'%';
+              document.getElementById('amVal').innerText=Math.round(amSens*100)+'%';
+            }
+            function toggleSens(){
+              var b=document.getElementById('sensBox');
+              b.style.display=(b.style.display==='flex')?'none':'flex';
+            }
+            var ws=null, myName='', angle=0, dragging=false, sx=0, sy=0, power=0, lastSend=0, myTurn=true, phase='LOBBY';
+            var motionMode=false, sensorAlive=false, zeroAlpha=null, gripDown=false, peakM=0, firedM=false, lastSwingMs=0;
             function send(o){if(ws&&ws.readyState===1) ws.send(JSON.stringify(o));}
             function emote(e){send({type:'emote',emoji:e}); if(navigator.vibrate)navigator.vibrate(15);}
+            function toggleMotionMode(){
+              motionMode=!motionMode;
+              var mb=document.getElementById('motionBtn');
+              mb.className=motionMode?'pill on':'pill';
+              mb.innerText=motionMode?'🏌️ 体感':'🎯 拉杆';
+              zeroAlpha=null;
+              if(motionMode && !sensorAlive){
+                document.getElementById('sensorNote').innerText='当前浏览器受限于局域网 http 安全策略未开放陀螺仪，已保留拉杆操作（如需真挥杆可用安卓 App 体感球杆模式）';
+                document.getElementById('sensBox').style.display='flex';
+              }
+              updatePadText();
+            }
+            window.addEventListener('deviceorientation',function(e){
+              if(e.alpha===null||e.alpha===undefined)return;
+              sensorAlive=true;
+              if(!motionMode||!myTurn||gripDown||phase!=='PLAYING')return;
+              if(zeroAlpha===null) zeroAlpha=e.alpha;
+              var diff=((zeroAlpha-e.alpha+540)%360)-180;
+              angle=(diff*Math.PI/180)*1.5*amSens;
+              var now=Date.now();
+              if(now-lastSend>35){lastSend=now;send({type:'aim',angle:angle,charging:false,power:0});}
+            });
+            window.addEventListener('devicemotion',function(e){
+              var acc=e.acceleration||e.accelerationIncludingGravity;
+              if(!acc||(acc.x===null&&acc.y===null))return;
+              sensorAlive=true;
+              if(!motionMode||!gripDown||firedM||!myTurn||phase!=='PLAYING')return;
+              var now=Date.now();
+              if(now-lastSwingMs<650)return;
+              var rr=e.rotationRate||{};
+              var gMag=Math.hypot(rr.alpha||0,rr.beta||0,rr.gamma||0)/57.3;
+              var aMag=Math.hypot(acc.x||0,acc.y||0,acc.z||0);
+              var score=((gMag/10)*0.65+(aMag/22)*0.35)*swSens;
+              if(score>peakM) peakM=score;
+              var lp=Math.min(1,Math.max(0.1,(peakM-0.1)/0.9));
+              if(peakM>0.18){
+                document.getElementById('powerTxt').innerText=Math.round(lp*100)+'%';
+                if(now-lastSend>35){lastSend=now;send({type:'aim',angle:angle,charging:true,power:lp});}
+              }
+              if(peakM>=0.26 && score<peakM*0.7){
+                firedM=true; lastSwingMs=now;
+                var fp=Math.min(1,Math.max(0.18,(peakM-0.12)/0.9));
+                peakM=0;
+                document.getElementById('powerTxt').innerText='⛳ '+Math.round(fp*100)+'%';
+                send({type:'swing',angle:angle,power:fp,spin:0});
+                if(navigator.vibrate)navigator.vibrate(50);
+              }
+            });
             function joinRoom(){
               myName=(document.getElementById('nick').value||'').trim()||avatars[selAv][1];
+              localStorage.setItem('pptv_nick',myName);
               document.getElementById('joinView').style.display='none';
               document.getElementById('playView').style.display='flex';
               document.getElementById('playerBadge').innerText=avatars[selAv][0]+' '+myName;
               connectWs();
+            }
+            var lastTurnInfo={sunk:false,moving:false,turnEmoji:'',turnName:'',sec:25};
+            function updatePadText(){
+              var p=document.getElementById('pad');
+              var h=document.getElementById('padHint');
+              var s=document.getElementById('padSub');
+              if(phase==='LOBBY'){p.className='';h.innerText='已入座！等待开始发球';s.innerText='点击下方「开始 9 洞」即可开打';return;}
+              if(lastTurnInfo.sunk){p.className='wait';h.innerText='🎉 已进洞！';s.innerText='看电视给家人加油打 Call';return;}
+              if(phase==='PLAYING'&&!myTurn){p.className='wait';h.innerText='👀 正在围观 '+lastTurnInfo.turnEmoji+' '+lastTurnInfo.turnName+' 挥杆';s.innerText='点下方表情刷弹幕搞心态！';return;}
+              if(lastTurnInfo.moving){p.className='wait';h.innerText='球滚动中，抬头看电视...';s.innerText='';return;}
+              p.className=gripDown?'armed':'';
+              h.innerText='🎯 轮到你了！（'+lastTurnInfo.sec+'s）';
+              s.innerText=(motionMode&&sensorAlive)?'左右转手机瞄准 · 按住此处直接挥手机！':'按住屏幕任意位置向后拉瞄准，松手击球！';
             }
             function connectWs(){
               var proto=location.protocol==='https:'?'wss://':'ws://';
@@ -397,13 +499,13 @@ class GolfLanServer(
                 try{
                   var m=JSON.parse(ev.data);
                   if(m.type==='state'){
+                    phase=m.phase;
                     myTurn=(m.mode!=='TURN_BASED')||!!m.isMyTurn;
-                    document.getElementById('holeBadge').innerText=m.phase==='LOBBY'?'大厅等待':('第'+m.hole+'洞 · '+m.strokes+'杆');
-                    document.getElementById('startBtn').className=(m.phase==='LOBBY'||m.phase==='PODIUM')?'btn':'btn hidden';
-                    if(m.sunk) document.getElementById('padHint').innerText='🎉 已进洞！看电视给家人加油';
-                    else if(m.phase==='PLAYING'&&!myTurn) document.getElementById('padHint').innerText='👀 正在围观 '+(m.turnPlayerEmoji||'')+' '+(m.turnPlayerName||'')+' 挥杆...';
-                    else if(m.ballMoving) document.getElementById('padHint').innerText='球滚动中，抬头看电视...';
-                    else document.getElementById('padHint').innerText='🎯 轮到你了！按住向后拉瞄准，松手击球！';
+                    lastTurnInfo={sunk:!!m.sunk,moving:!!m.ballMoving,turnEmoji:m.turnPlayerEmoji||'',turnName:m.turnPlayerName||'',sec:m.turnSecondsLeft||25};
+                    document.getElementById('holeBadge').innerText=m.phase==='LOBBY'?'大厅':('第'+m.hole+'洞·'+m.strokes+'杆');
+                    document.getElementById('lobbyBar').className=(m.phase==='LOBBY'||m.phase==='PODIUM')?'':'hidden';
+                    document.getElementById('modeBtn').innerText=(m.mode==='TURN_BASED')?'🏆 轮流竞技':'⚡ 全员混战';
+                    updatePadText();
                   } else if(m.type==='haptic' && navigator.vibrate){
                     if(m.kind==='SINK') navigator.vibrate([40,50,80]);
                     else if(m.kind==='MY_TURN') navigator.vibrate([35,55,65]);
@@ -416,33 +518,40 @@ class GolfLanServer(
             }
             var pad=document.getElementById('pad');
             pad.addEventListener('touchstart',function(e){
-              if(!myTurn)return;
-              var t=e.touches[0]; sx=t.clientX; sy=t.clientY; dragging=true; power=0;
-              if(navigator.vibrate)navigator.vibrate(12);
+              if(!myTurn||phase!=='PLAYING')return;
+              var t=e.touches[0]; sx=t.clientX; sy=t.clientY;
+              gripDown=true; dragging=true; power=0; peakM=0; firedM=false;
+              if(navigator.vibrate)navigator.vibrate(14);
+              updatePadText();
             });
             pad.addEventListener('touchmove',function(e){
               if(!dragging)return;
+              if(motionMode&&sensorAlive)return;
               var t=e.touches[0];
               var dx=sx-t.clientX, dy=sy-t.clientY;
               var dist=Math.hypot(dx,dy);
               if(dist>14){
                 angle=Math.atan2(dy,dx);
-                power=Math.min(1,Math.max(0.12,(dist-14)/180));
+                power=Math.min(1,Math.max(0.12,((dist-14)/180)*swSens));
                 document.getElementById('powerTxt').innerText=Math.round(power*100)+'%';
                 var now=Date.now();
                 if(now-lastSend>35){lastSend=now;send({type:'aim',angle:angle,charging:true,power:power});}
               }
             });
             pad.addEventListener('touchend',function(){
-              if(!dragging)return; dragging=false;
-              document.getElementById('powerTxt').innerText='';
-              if(power>=0.14){
-                send({type:'swing',angle:angle,power:power,spin:0});
-                if(navigator.vibrate)navigator.vibrate(40);
-              } else {
-                send({type:'aim',angle:angle,charging:false,power:0});
+              if(!dragging)return;
+              gripDown=false; dragging=false;
+              if(!(motionMode&&sensorAlive)){
+                document.getElementById('powerTxt').innerText='';
+                if(power>=0.14){
+                  send({type:'swing',angle:angle,power:power,spin:0});
+                  if(navigator.vibrate)navigator.vibrate(40);
+                } else {
+                  send({type:'aim',angle:angle,charging:false,power:0});
+                }
               }
               power=0;
+              updatePadText();
             });
           </script>
         </body>
