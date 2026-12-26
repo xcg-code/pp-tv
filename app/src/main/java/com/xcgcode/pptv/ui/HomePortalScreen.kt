@@ -1,5 +1,10 @@
 package com.xcgcode.pptv.ui
 
+import android.app.UiModeManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -36,6 +41,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,6 +66,8 @@ fun HomePortalScreen(
     onEnterGolfPhoneClub: () -> Unit,
     onCheckUpdate: () -> Unit
 ) {
+    val context = LocalContext.current
+    val isTv = remember(context) { isTelevisionDevice(context) }
     val liveTvFocus = remember { FocusRequester() }
     var clockText by remember { mutableStateOf(formatNowClock()) }
 
@@ -148,8 +156,14 @@ fun HomePortalScreen(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    if (!isTv) {
+                        HomeSmallPillButton(
+                            text = "⛳ 发起房间",
+                            onClick = onEnterGolfTvHost
+                        )
+                    }
                     HomeSmallPillButton(
                         text = if (state.checkingUpdate) "检查中..." else "检查更新 v${BuildConfig.VERSION_NAME}",
                         onClick = onCheckUpdate
@@ -163,12 +177,12 @@ fun HomePortalScreen(
                 }
             }
 
-            // 中部三大功能卡片
+            // 中部双核心大卡片（电视端只展示电视直播 + 客厅高尔夫，手机端展示电视直播 + 100Hz 体感球杆）
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(270.dp),
-                horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    .height(286.dp),
+                horizontalArrangement = Arrangement.spacedBy(28.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PortalFeatureCard(
@@ -179,37 +193,39 @@ fun HomePortalScreen(
                     gradient = listOf(Color(0xFF9F1239), Color(0xFFEA580C)),
                     borderAccent = Color(0xFFFDBA74),
                     modifier = Modifier
-                        .weight(1.12f)
+                        .weight(1f)
                         .fillMaxHeight()
                         .focusRequester(liveTvFocus),
                     onClick = onEnterLiveTv
                 )
 
-                PortalFeatureCard(
-                    emoji = "⛳",
-                    badge = "电视大屏开房",
-                    title = "客厅体感高尔夫",
-                    subtitle = "9 大奇趣机关球洞\n全家 2~12 人挥手机互撞",
-                    gradient = listOf(Color(0xFF065F46), Color(0xFF0284C7)),
-                    borderAccent = Color(0xFF6EE7B7),
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    onClick = onEnterGolfTvHost
-                )
-
-                PortalFeatureCard(
-                    emoji = "🏌️",
-                    badge = "安卓手机专用",
-                    title = "手机变体感球杆",
-                    subtitle = "100Hz 真实陀螺仪挥杆\n同 Wi-Fi 自动发现秒连电视",
-                    gradient = listOf(Color(0xFF5B21B6), Color(0xFFDB2777)),
-                    borderAccent = Color(0xFFF0ABFC),
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    onClick = onEnterGolfPhoneClub
-                )
+                if (isTv) {
+                    PortalFeatureCard(
+                        emoji = "⛳",
+                        badge = "2~12 人联机",
+                        title = "客厅体感高尔夫",
+                        subtitle = "2.5D 立体 9 洞果岭 · 轮流竞技\n手机扫码或同 Wi-Fi 挥杆互撞",
+                        gradient = listOf(Color(0xFF065F46), Color(0xFF0284C7)),
+                        borderAccent = Color(0xFF6EE7B7),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onClick = onEnterGolfTvHost
+                    )
+                } else {
+                    PortalFeatureCard(
+                        emoji = "🏌️",
+                        badge = "100Hz 真挥杆",
+                        title = "手机变体感球杆",
+                        subtitle = "同 Wi-Fi 自动发现客厅电视\n全程抬头看电视 · 真实挥手机打球",
+                        gradient = listOf(Color(0xFF5B21B6), Color(0xFFDB2777)),
+                        borderAccent = Color(0xFFF0ABFC),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        onClick = onEnterGolfPhoneClub
+                    )
+                }
             }
 
             // 底部温和提示栏
@@ -219,7 +235,11 @@ fun HomePortalScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "电视遥控器左右选卡片 · 按确认键进入  |  手机直接点卡片进入",
+                    text = if (isTv) {
+                        "遥控器左右选卡片 · 按确认键进入"
+                    } else {
+                        "点击进入电视直播或一键变身客厅高尔夫体感球杆"
+                    },
                     color = Color(0xFFB5A4BC),
                     fontSize = 13.sp
                 )
@@ -333,6 +353,15 @@ private fun HomeSmallPillButton(
             fontWeight = FontWeight.SemiBold
         )
     }
+}
+
+private fun isTelevisionDevice(context: Context): Boolean {
+    val uiMode = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+    if (uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION) return true
+    val pm = context.packageManager
+    if (pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return true
+    if (!pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) return true
+    return Build.MODEL.contains("TV", ignoreCase = true)
 }
 
 private fun formatNowClock(): String =
