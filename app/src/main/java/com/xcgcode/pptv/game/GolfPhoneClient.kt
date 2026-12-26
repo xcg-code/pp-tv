@@ -15,6 +15,7 @@ data class PhoneClubRemoteState(
     val isMyTurn: Boolean = true,
     val turnPlayerName: String = "",
     val turnPlayerEmoji: String = "⛳",
+    val turnPlayerAvatarId: Int = 0,
     val turnSecondsLeft: Int = 25,
     val holeNumber: Int = 1,
     val totalHoles: Int = 9,
@@ -95,6 +96,7 @@ class GolfPhoneClient(
                             val isMyTurn = obj.optBoolean("isMyTurn", true)
                             val turnName = obj.optString("turnPlayerName", "")
                             val turnEmoji = obj.optString("turnPlayerEmoji", "⛳")
+                            val turnAvId = obj.optInt("turnPlayerAvatarId", 0)
                             val turnSec = obj.optInt("turnSecondsLeft", 25)
                             latestState = latestState.copy(
                                 connected = true,
@@ -103,6 +105,7 @@ class GolfPhoneClient(
                                 isMyTurn = isMyTurn,
                                 turnPlayerName = turnName,
                                 turnPlayerEmoji = turnEmoji,
+                                turnPlayerAvatarId = turnAvId,
                                 turnSecondsLeft = turnSec,
                                 holeNumber = obj.optInt("hole", 1),
                                 totalHoles = obj.optInt("totalHoles", 9),

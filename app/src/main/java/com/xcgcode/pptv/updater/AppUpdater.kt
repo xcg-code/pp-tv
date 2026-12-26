@@ -18,12 +18,34 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
+import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileInputStream
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.URI
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
+
+sealed interface UpdateCheckResult {
+    data class UpdateAvailable(val info: AppVersionInfo, val sourceHost: String) : UpdateCheckResult
+    data class UpToDate(val remoteVersion: String, val sourceHost: String) : UpdateCheckResult
+    data class Failed(val reason: String) : UpdateCheckResult
+}
+
+/**
+ * 优先返回 IPv4 地址，避免纯 IPv4 家庭宽带（如海信电视）在连接 Cloudflare / GitHub 代理时
+ * 卡在不可达的 IPv6 AAAA 握手而导致检查更新超时。
+ */
+private object Ipv4FirstDns : Dns {
+    override fun lookup(hostname: String): List<InetAddress> {
+        val all = Dns.SYSTEM.lookup(hostname)
+        val v4 = all.filterIsInstance<Inet4Address>()
+        return if (v4.isNotEmpty()) v4 + all.filterNot { it is Inet4Address } else all
+    }
+}
 
 class AppUpdater(
     private val context: Context,
@@ -33,75 +55,150 @@ class AppUpdater(
     private val json = Json { ignoreUnknownKeys = true }
 
     private val checkClient = OkHttpClient.Builder()
-        .connectTimeout(2500, TimeUnit.MILLISECONDS)
-        .readTimeout(3000, TimeUnit.MILLISECONDS)
+        .dns(Ipv4FirstDns)
+        .connectTimeout(6, TimeUnit.SECONDS)
+        .readTimeout(6, TimeUnit.SECONDS)
+        .callTimeout(8, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .build()
 
     private val client = OkHttpClient.Builder()
+        .dns(Ipv4FirstDns)
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .build()
 
+    private data class MirrorFetchResult(
+        val host: String,
+        val info: AppVersionInfo?,
+        val error: String?
+    )
+
     /**
-     * 并发竞速查询所有镜像节点的 version.json：
-     * 任意镜像一检测到新版本立即返回（通常 < 1 秒），彻底避免串行等待 raw.githubusercontent.com 超时。
+     * 并发竞速查询所有镜像与 CDN 节点的 version.json：
+     * - 任何节点响应新版后再给其余快节点 900ms 汇合窗口，确保始终拿到最高版本号；
+     * - 明确区分「已是最新」与「网络/镜像全部失败」，不再把超时误报为已是最新。
      */
-    suspend fun checkForUpdate(): AppVersionInfo? = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(): UpdateCheckResult = withContext(Dispatchers.IO) {
         val urls = DefaultSeedConfig.versionCheckUrls
-        if (urls.isEmpty()) return@withContext null
+        if (urls.isEmpty()) return@withContext UpdateCheckResult.Failed("未配置更新源")
         val ts = System.currentTimeMillis()
 
-        withTimeoutOrNull(4500L) {
+        val result = withTimeoutOrNull(10_500L) {
             coroutineScope {
-                val resultChan = Channel<AppVersionInfo?>(capacity = urls.size)
+                val resultChan = Channel<MirrorFetchResult>(capacity = urls.size)
                 val jobs = urls.map { rawUrl ->
                     launch(Dispatchers.IO) {
-                        val info = fetchSingleVersion(rawUrl, ts)
-                        resultChan.trySend(info)
+                        val res = fetchSingleVersion(rawUrl, ts)
+                        resultChan.trySend(res)
                     }
                 }
 
                 var bestInfo: AppVersionInfo? = null
+                var bestHost = ""
                 var received = 0
+                var firstUpdateFoundAtMs = 0L
+
                 while (received < urls.size) {
-                    val info = resultChan.receive()
+                    val waitMs = if (firstUpdateFoundAtMs > 0L) {
+                        (900L - (System.currentTimeMillis() - firstUpdateFoundAtMs)).coerceAtLeast(1L)
+                    } else {
+                        9_500L
+                    }
+                    val item = withTimeoutOrNull(waitMs) { resultChan.receive() } ?: break
                     received++
+                    val info = item.info
                     if (info != null && info.apkUrl.isNotBlank()) {
-                        if (bestInfo == null || info.versionCode > bestInfo.versionCode) {
+                        if (bestInfo == null || isStrictlyHigher(info, bestInfo)) {
                             bestInfo = info
+                            bestHost = item.host
                         }
-                        // 任意节点查到新版本立即返回，取消其余慢节点请求
-                        if (info.versionCode > BuildConfig.VERSION_CODE) {
-                            jobs.forEach { it.cancel() }
-                            onLog("UPDATE", "发现新版本 v${info.versionName}(code=${info.versionCode})")
-                            return@coroutineScope info
+                        if (isNewerThanLocal(info) && firstUpdateFoundAtMs == 0L) {
+                            firstUpdateFoundAtMs = System.currentTimeMillis()
                         }
                     }
                 }
-                bestInfo?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
+                jobs.forEach { it.cancel() }
+
+                val finalBest = bestInfo
+                when {
+                    finalBest == null -> {
+                        onLog("UPDATE", "检查失败：全部 ${urls.size} 个更新镜像无有效响应")
+                        UpdateCheckResult.Failed("所有更新镜像均超时或不可达")
+                    }
+                    isNewerThanLocal(finalBest) -> {
+                        onLog("UPDATE", "发现新版本 v${finalBest.versionName}(code=${finalBest.versionCode}) from=$bestHost")
+                        UpdateCheckResult.UpdateAvailable(finalBest, bestHost)
+                    }
+                    else -> {
+                        onLog("UPDATE", "已是最新：云端 v${finalBest.versionName}(code=${finalBest.versionCode}) 本机 v${BuildConfig.VERSION_NAME}(code=${BuildConfig.VERSION_CODE}) from=$bestHost")
+                        UpdateCheckResult.UpToDate(finalBest.versionName, bestHost)
+                    }
+                }
             }
+        }
+        result ?: UpdateCheckResult.Failed("检查更新超时").also {
+            onLog("UPDATE", "检查更新整体超时(10.5s)")
         }
     }
 
-    private fun fetchSingleVersion(rawUrl: String, ts: Long): AppVersionInfo? {
+    private fun isNewerThanLocal(remote: AppVersionInfo): Boolean {
+        if (remote.versionCode > BuildConfig.VERSION_CODE) return true
+        return compareSemVer(remote.versionName, BuildConfig.VERSION_NAME) > 0
+    }
+
+    private fun isStrictlyHigher(a: AppVersionInfo, b: AppVersionInfo): Boolean {
+        if (a.versionCode != b.versionCode) return a.versionCode > b.versionCode
+        return compareSemVer(a.versionName, b.versionName) > 0
+    }
+
+    private fun compareSemVer(a: String, b: String): Int {
+        val pa = a.trim().removePrefix("v").removePrefix("V").split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val pb = b.trim().removePrefix("v").removePrefix("V").split(".").map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+        val n = maxOf(pa.size, pb.size)
+        for (i in 0 until n) {
+            val va = pa.getOrElse(i) { 0 }
+            val vb = pb.getOrElse(i) { 0 }
+            if (va != vb) return va.compareTo(vb)
+        }
+        return 0
+    }
+
+    private fun fetchSingleVersion(rawUrl: String, ts: Long): MirrorFetchResult {
+        val host = runCatching { URI(rawUrl).host.orEmpty() }.getOrDefault(rawUrl)
         val sep = if (rawUrl.contains("?")) "&" else "?"
         val url = "${rawUrl}${sep}t=$ts"
-        val text = runCatching {
+        val startMs = System.currentTimeMillis()
+        return runCatching {
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", "PpFamilyTV/${BuildConfig.VERSION_NAME}")
                 .header("Cache-Control", "no-cache")
                 .build()
             checkClient.newCall(request).execute().use { resp ->
-                if (!resp.isSuccessful) return@use null
-                resp.body?.string()
+                val cost = System.currentTimeMillis() - startMs
+                if (!resp.isSuccessful) {
+                    onLog("UPDATE", "镜像失败 $host HTTP ${resp.code} (${cost}ms)")
+                    return@use MirrorFetchResult(host, null, "HTTP ${resp.code}")
+                }
+                val bodyText = resp.body?.string().orEmpty()
+                val parsed = runCatching { json.decodeFromString<AppVersionInfo>(bodyText) }.getOrNull()
+                if (parsed == null) {
+                    onLog("UPDATE", "镜像返回非JSON $host (${cost}ms)")
+                    MirrorFetchResult(host, null, "invalid_json")
+                } else {
+                    onLog("UPDATE", "镜像响应 $host v${parsed.versionName}(code=${parsed.versionCode}) ${cost}ms")
+                    MirrorFetchResult(host, parsed, null)
+                }
             }
-        }.getOrNull() ?: return null
-        return runCatching { json.decodeFromString<AppVersionInfo>(text) }.getOrNull()
+        }.getOrElse { err ->
+            val cost = System.currentTimeMillis() - startMs
+            onLog("UPDATE", "镜像异常 $host ${err.javaClass.simpleName} (${cost}ms)")
+            MirrorFetchResult(host, null, err.javaClass.simpleName)
+        }
     }
 
     suspend fun downloadApk(
@@ -110,10 +207,10 @@ class AppUpdater(
     ): File? = withContext(Dispatchers.IO) {
         val candidates = buildList {
             if (apkUrl.startsWith("https://github.com/")) {
-                add("https://hk.gh-proxy.com/$apkUrl")
                 add("https://gh-proxy.org/$apkUrl")
-                add("https://gh-proxy.com/$apkUrl")
                 add("https://ghproxy.net/$apkUrl")
+                add("https://gh-proxy.com/$apkUrl")
+                add("https://hk.gh-proxy.com/$apkUrl")
             }
             add(apkUrl)
         }.distinct()

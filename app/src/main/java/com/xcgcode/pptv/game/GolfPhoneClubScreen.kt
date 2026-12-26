@@ -241,7 +241,7 @@ fun GolfPhoneClubScreen(
             }
 
             Text(
-                text = "1. 先挑你的萌宠角色 & 名字",
+                text = "1. 选择你的专属 3D 潮流角色 & 昵称",
                 color = Color(0xFFF6B987),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold
@@ -284,13 +284,58 @@ fun GolfPhoneClubScreen(
                                         shape = RoundedCornerShape(14.dp)
                                     )
                                     .clickable { selectedAvatarId = av.id }
-                                    .padding(vertical = 10.dp)
+                                    .padding(vertical = 8.dp)
                             ) {
-                                Text(text = av.emoji, fontSize = 26.sp)
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(text = av.label, color = Color(0xFFE2E8F0), fontSize = 11.sp)
+                                PetMascotPortrait(
+                                    avatarId = av.id,
+                                    size = 58.dp,
+                                    expression = if (sel) PetExpression.HAPPY else PetExpression.IDLE,
+                                    roundedCard = true
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(text = av.label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(text = av.title, color = av.trailColor, fontSize = 10.sp)
                             }
                         }
+                    }
+                }
+
+                // 当前选中角色的专属潮流档案与天赋卡片
+                val chosen = GolfAvatars.byId(selectedAvatarId)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xB8201730))
+                        .border(1.5.dp, chosen.color.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp)
+                ) {
+                    PetMascotPortrait(
+                        avatarId = chosen.id,
+                        size = 64.dp,
+                        expression = PetExpression.HAPPY,
+                        roundedCard = true
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            text = "${chosen.label} · 「${chosen.title}」",
+                            color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = "✨ 天赋【${chosen.skillName}】：${chosen.skillDesc}",
+                            color = Color(0xFFFDE68A),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "“${chosen.sinkQuote}”",
+                            color = Color(0xFFCBD5E1),
+                            fontSize = 11.sp
+                        )
                     }
                 }
             }
@@ -435,12 +480,16 @@ fun GolfPhoneClubScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = av.emoji, fontSize = 24.sp)
+                    PetMascotPortrait(
+                        avatarId = av.id,
+                        size = 38.dp,
+                        expression = if (remoteState.sunk) PetExpression.HAPPY else PetExpression.IDLE
+                    )
                     Column {
                         Text(
-                            text = playerName.ifBlank { av.label },
+                            text = "${playerName.ifBlank { av.label }} · ${av.skillName}",
                             color = Color.White,
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
@@ -656,23 +705,30 @@ fun GolfPhoneClubScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(104.dp)
-                            .clip(CircleShape)
-                            .background(if (isGripPressed) Color(0x33FDE047) else Color(0x22FFFFFF))
-                            .border(2.dp, if (isGripPressed) Color(0xFFFDE047) else Color(0x44FFFFFF), CircleShape)
-                    ) {
-                        Text(
-                            text = when {
-                                remoteState.sunk -> "🏆"
-                                isSpectating -> remoteState.turnPlayerEmoji
-                                isGripPressed -> "🏌️"
-                                else -> "⛳"
-                            },
-                            fontSize = 48.sp
+                    if (isSpectating) {
+                        PetMascotPortrait(
+                            avatarId = remoteState.turnPlayerAvatarId,
+                            size = 104.dp,
+                            roundedCard = true
                         )
+                    } else {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(104.dp)
+                                .clip(CircleShape)
+                                .background(if (isGripPressed) Color(0x33FDE047) else Color(0x22FFFFFF))
+                                .border(2.dp, if (isGripPressed) Color(0xFFFDE047) else Color(0x44FFFFFF), CircleShape)
+                        ) {
+                            Text(
+                                text = when {
+                                    remoteState.sunk -> "🏆"
+                                    isGripPressed -> "🏌️"
+                                    else -> "⛳"
+                                },
+                                fontSize = 48.sp
+                            )
+                        }
                     }
 
                     Text(

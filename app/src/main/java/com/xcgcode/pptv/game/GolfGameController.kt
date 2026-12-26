@@ -29,7 +29,8 @@ import kotlin.random.Random
  * - 实时同步状态与精准触觉反馈（撞墙/撞球/落水/传送/进洞）回传到每台手机。
  */
 class GolfGameController(
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val avatarByteProvider: (Int) -> ByteArray? = { null }
 ) {
     private val soundEngine = GolfSoundEngine(scope)
     private val lock = Any()
@@ -67,7 +68,8 @@ class GolfGameController(
     private val lanServer = GolfLanServer(
         scope = scope,
         onClientMessage = { clientId, text -> handleIncomingMessage(clientId, text) },
-        onClientDisconnected = { clientId -> handleClientDisconnected(clientId) }
+        onClientDisconnected = { clientId -> handleClientDisconnected(clientId) },
+        avatarByteProvider = avatarByteProvider
     )
 
     fun startHost() {
@@ -460,12 +462,17 @@ class GolfGameController(
             // 更新粒子与飘字
             updateParticlesLocked(dt)
 
-            // 更新表情倒计时
+            // 更新表情与晕眩微表情倒计时
             for (id in playersById.keys.toList()) {
                 val p = playersById[id] ?: continue
-                if (p.emoteTimer > 0f) {
-                    val left = (p.emoteTimer - dt).coerceAtLeast(0f)
-                    playersById[id] = p.copy(emoteTimer = left, emote = if (left > 0f) p.emote else null)
+                if (p.emoteTimer > 0f || p.dizzyTimer > 0f) {
+                    val leftE = (p.emoteTimer - dt).coerceAtLeast(0f)
+                    val leftD = (p.dizzyTimer - dt).coerceAtLeast(0f)
+                    playersById[id] = p.copy(
+                        emoteTimer = leftE,
+                        emote = if (leftE > 0f) p.emote else null,
+                        dizzyTimer = leftD
+                    )
                 }
             }
 
@@ -512,9 +519,10 @@ class GolfGameController(
 
                     val speed = hypot(vx, vy)
                     if (speed > 2f) {
-                        // 轻微挥杆弧线效果（手腕旋转彩蛋）
+                        // 轻微挥杆弧线效果（🦊烈焰狐狸天赋：弧线幅度 +35%）
                         if (abs(spin) > 0.01f && speed > 100f) {
-                            val turn = spin * subDt * 1.15f
+                            val spinMult = if (p.avatarId == 6) 1.35f else 1.0f
+                            val turn = spin * subDt * 1.15f * spinMult
                             val cs = cos(turn)
                             val sn = sin(turn)
                             val nvx = vx * cs - vy * sn
@@ -524,12 +532,12 @@ class GolfGameController(
                             spin *= (1f - subDt * 1.8f).coerceAtLeast(0f)
                         }
 
-                        // 地形摩擦
+                        // 地形摩擦（🦫卡皮巴拉：沙坑阻力减半；🐧极地企鹅：冰面控球更稳）
                         val inIce = course.iceZones.any { it.contains(x, y) }
                         val inSand = course.sandZones.any { it.contains(x, y) }
                         val damping = when {
-                            inSand -> 3.4f
-                            inIce -> 0.24f
+                            inSand -> if (p.avatarId == 0) 1.65f else 3.4f
+                            inIce -> if (p.avatarId == 5) 0.48f else 0.24f
                             else -> 0.92f
                         }
                         val factor = (1f - damping * subDt).coerceAtLeast(0f)
@@ -549,11 +557,12 @@ class GolfGameController(
                         }
                     }
 
-                    // 加速带
+                    // 加速带（🐶元气柴犬天赋：加速带推力 +25%）
+                    val boostMult = if (p.avatarId == 2) 1.25f else 1.0f
                     for (pad in course.boostPads) {
                         if (pad.zone.contains(x, y)) {
-                            vx += pad.dirX * pad.force * subDt
-                            vy += pad.dirY * pad.force * subDt
+                            vx += pad.dirX * pad.force * boostMult * subDt
+                            vy += pad.dirY * pad.force * boostMult * subDt
                         }
                     }
 
@@ -568,30 +577,31 @@ class GolfGameController(
                     x += vx * subDt
                     y += vy * subDt
 
-                    // 外边框反弹
+                    // 外边框反弹（🐰蜜桃小兔天赋：弹性更强）
+                    val wallRest = if (p.avatarId == 3) 0.92f else 0.84f
                     val r = GolfCourses.BALL_RADIUS
                     if (x - r < course.bounds.left) {
                         x = course.bounds.left + r
-                        vx = abs(vx) * 0.84f
+                        vx = abs(vx) * wallRest
                         playWallSound = true
                     } else if (x + r > course.bounds.right) {
                         x = course.bounds.right - r
-                        vx = -abs(vx) * 0.84f
+                        vx = -abs(vx) * wallRest
                         playWallSound = true
                     }
                     if (y - r < course.bounds.top) {
                         y = course.bounds.top + r
-                        vy = abs(vy) * 0.84f
+                        vy = abs(vy) * wallRest
                         playWallSound = true
                     } else if (y + r > course.bounds.bottom) {
                         y = course.bounds.bottom - r
-                        vy = -abs(vy) * 0.84f
+                        vy = -abs(vy) * wallRest
                         playWallSound = true
                     }
 
                     // 静态矩形墙碰撞
                     for (wall in course.walls) {
-                        val res = resolveCircleRect(x, y, vx, vy, r, wall, restitution = 0.84f)
+                        val res = resolveCircleRect(x, y, vx, vy, r, wall, restitution = wallRest)
                         if (res != null) {
                             x = res.x; y = res.y; vx = res.vx; vy = res.vy
                             playWallSound = true
@@ -608,7 +618,7 @@ class GolfGameController(
                         }
                     }
 
-                    // 圆形弹性蘑菇柱碰撞
+                    // 圆形弹性蘑菇柱碰撞（🐰蜜桃小兔弹性更足）
                     for (bumper in course.bumpers) {
                         val dx = x - bumper.x
                         val dy = y - bumper.y
@@ -623,13 +633,14 @@ class GolfGameController(
                             if (dot < 0f) {
                                 vx -= 2f * dot * nx
                                 vy -= 2f * dot * ny
-                                val boosted = max(380f, hypot(vx, vy) * bumper.bounceBoost).coerceAtMost(1350f)
+                                val bBoost = bumper.bounceBoost + if (p.avatarId == 3) 0.10f else 0f
+                                val boosted = max(380f, hypot(vx, vy) * bBoost).coerceAtMost(1380f)
                                 val mag = hypot(vx, vy).coerceAtLeast(1f)
                                 vx = (vx / mag) * boosted
                                 vy = (vy / mag) * boosted
                                 playBumpSound = true
                                 hapticsToSend.add(id to "BUMP")
-                                spawnParticlesLocked(x - nx * r, y - ny * r, Color(0xFFF472B6), 7, 180f)
+                                spawnParticlesLocked(x - nx * r, y - ny * r, p.avatar.trailColor, 8, 190f)
                             }
                         }
                     }
@@ -683,25 +694,28 @@ class GolfGameController(
                             totalStrokes = p.totalStrokes + 1,
                             waterSplashes = p.waterSplashes + 1,
                             portalCooldown = 0.3f,
+                            dizzyTimer = 1.2f,
                             trail = emptyList()
                         )
                         continue
                     }
 
-                    // 球洞吸球与进洞判定
+                    // 球洞吸球与进洞判定（🐱奶酪橘猫：吸洞+25%；🐼功夫熊猫：高速吃球更稳）
                     val dxCup = course.holeX - x
                     val dyCup = course.holeY - y
                     val distCup = hypot(dxCup, dyCup)
-                    if (distCup < GolfCourses.CUP_RADIUS + 8f) {
+                    val pullRadius = if (p.avatarId == 1) GolfCourses.CUP_RADIUS + 18f else GolfCourses.CUP_RADIUS + 8f
+                    val maxSinkSpeed = if (p.avatarId == 7) 840f else 680f
+                    if (distCup < pullRadius) {
                         val curSpeed = hypot(vx, vy)
-                        if (distCup < GolfCourses.CUP_RADIUS * 0.88f && curSpeed < 680f) {
+                        if (distCup < GolfCourses.CUP_RADIUS * 0.90f && curSpeed < maxSinkSpeed) {
                             sunkCounter++
                             val isHoleInOne = p.strokesThisHole == 1
                             val label = when {
-                                isHoleInOne -> "🏆 一杆进洞!!"
-                                p.strokesThisHole < course.par -> "🦅 小鸟球!"
-                                p.strokesThisHole == course.par -> "✨ 标准杆!"
-                                else -> "⛳ 进洞!"
+                                isHoleInOne -> "🏆 一杆进洞!! ${p.avatar.sinkQuote}"
+                                p.strokesThisHole < course.par -> "🦅 小鸟球! ${p.avatar.sinkQuote}"
+                                p.strokesThisHole == course.par -> "✨ 标准杆! ${p.avatar.sinkQuote}"
+                                else -> "⛳ 进洞! ${p.avatar.sinkQuote}"
                             }
                             playersById[id] = p.copy(
                                 x = course.holeX,
@@ -719,14 +733,13 @@ class GolfGameController(
                             playSinkSound = true
                             hapticsToSend.add(id to "SINK")
                             spawnCelebrationBurst(course.holeX, course.holeY)
-                            addCalloutLocked("${p.name} $label", course.holeX, course.holeY - 38f, Color(0xFFFDE047))
+                            addCalloutLocked("${p.name}：$label", course.holeX, course.holeY - 40f, Color(0xFFFDE047))
                             if (holeCountdownSec < 0f) {
                                 holeCountdownSec = 25f
                             }
                             continue
-                        } else if (distCup > 0.01f && curSpeed < 500f) {
-                            // 果岭洞口温柔吸力
-                            val pull = 280f * subDt
+                        } else if (distCup > 0.01f && curSpeed < 540f) {
+                            val pull = (if (p.avatarId == 1) 360f else 280f) * subDt
                             vx += (dxCup / distCup) * pull
                             vy += (dyCup / distCup) * pull
                         }
@@ -767,21 +780,25 @@ class GolfGameController(
                             val velAlongNormal = rvx * nx + rvy * ny
                             if (velAlongNormal < 0f) {
                                 val impulse = -(1f + 0.94f) * velAlongNormal * 0.5f
-                                val avx = a.vx - impulse * nx
-                                val avy = a.vy - impulse * ny
-                                val bvx = b.vx + impulse * nx
-                                val bvy = b.vy + impulse * ny
-
                                 val spdA = hypot(a.vx, a.vy)
                                 val spdB = hypot(b.vx, b.vy)
                                 val strongHit = abs(velAlongNormal) > 130f
+                                // 🐻焦糖小熊天赋：撞击对手时击飞力度 +28%
+                                val aBoost = if (b.avatarId == 4 && spdB > spdA) 1.28f else 1.0f
+                                val bBoost = if (a.avatarId == 4 && spdA > spdB) 1.28f else 1.0f
+                                val avx = a.vx - impulse * nx * aBoost
+                                val avy = a.vy - impulse * ny * aBoost
+                                val bvx = b.vx + impulse * nx * bBoost
+                                val bvy = b.vy + impulse * ny * bBoost
 
                                 playersById[a.id] = a.copy(
                                     x = ax, y = ay, vx = avx, vy = avy,
+                                    dizzyTimer = if (strongHit) 1.15f else a.dizzyTimer,
                                     bumpsCaused = a.bumpsCaused + if (strongHit && spdA > spdB) 1 else 0
                                 )
                                 playersById[b.id] = b.copy(
                                     x = bx, y = by, vx = bvx, vy = bvy,
+                                    dizzyTimer = if (strongHit) 1.15f else b.dizzyTimer,
                                     bumpsCaused = b.bumpsCaused + if (strongHit && spdB > spdA) 1 else 0
                                 )
 
@@ -792,8 +809,9 @@ class GolfGameController(
                                     hapticsToSend.add(b.id to "BUMP")
                                     val mx = (ax + bx) * 0.5f
                                     val my = (ay + by) * 0.5f
-                                    spawnParticlesLocked(mx, my, Color(0xFFFDE047), 10, 220f)
-                                    addCalloutLocked("💥 砰!", mx, my - 18f, Color(0xFFFCA5A5))
+                                    val striker = if (spdA >= spdB) a else b
+                                    spawnParticlesLocked(mx, my, striker.avatar.trailColor, 12, 230f)
+                                    addCalloutLocked("💥 ${striker.avatar.bumpQuote}", mx, my - 22f, Color(0xFFFCA5A5))
                                 }
                             } else {
                                 playersById[a.id] = a.copy(x = ax, y = ay)
@@ -804,12 +822,15 @@ class GolfGameController(
                 }
             }
 
-            // 更新炫酷运动拖尾
+            // 更新炫酷角色专属运动拖尾与星光粒子
             for (id in activeIds) {
                 val p = playersById[id] ?: continue
                 if (!p.sunk && p.isMoving) {
                     val nextTrail = (p.trail + Vec2(p.x, p.y)).takeLast(14)
                     playersById[id] = p.copy(trail = nextTrail)
+                    if (hypot(p.vx, p.vy) > 420f && Random.nextFloat() < 0.38f) {
+                        spawnParticlesLocked(p.x, p.y, p.avatar.trailColor, count = 1, speed = 55f)
+                    }
                 } else if (p.trail.isNotEmpty()) {
                     playersById[id] = p.copy(trail = p.trail.drop(1))
                 }
@@ -1092,6 +1113,7 @@ class GolfGameController(
                 put("isMyTurn", isMyTurn)
                 put("turnPlayerName", turnPlayer?.name.orEmpty())
                 put("turnPlayerEmoji", turnPlayer?.avatar?.emoji ?: "⛳")
+                put("turnPlayerAvatarId", turnPlayer?.avatarId ?: 0)
                 put("turnSecondsLeft", snap.turnSecondsLeft.toInt().coerceAtLeast(0))
                 put("hole", snap.course.number)
                 put("totalHoles", snap.totalCourses)

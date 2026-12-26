@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.xcgcode.pptv.BuildConfig
 import com.xcgcode.pptv.data.AppVersionInfo
 import com.xcgcode.pptv.data.AspectMode
 import com.xcgcode.pptv.data.Channel
@@ -25,6 +26,7 @@ import com.xcgcode.pptv.debug.DebugLogCollector
 import com.xcgcode.pptv.player.TvPlayerController
 import com.xcgcode.pptv.player.VirtualLoopEngine
 import com.xcgcode.pptv.updater.AppUpdater
+import com.xcgcode.pptv.updater.UpdateCheckResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,6 +108,7 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     private var playDebounceJob: Job? = null
     private var digitCommitJob: Job? = null
     private var prefetchJob: Job? = null
+    private var updateCheckJob: Job? = null
     private var prefetchedForChannelId: String? = null
 
     private val debugLanServer = DebugLanServer(
@@ -881,39 +884,59 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkUpdateSilently(showNoUpdateToast: Boolean = false) {
-        if (_uiState.value.checkingUpdate) return
-        viewModelScope.launch {
-            if (showNoUpdateToast) {
-                _uiState.update {
-                    it.copy(
-                        checkingUpdate = true,
-                        updateCheckHint = "正在并发连接镜像检查最新版本..."
-                    )
-                }
-            }
-            val update = appUpdater.checkForUpdate()
-            if (update != null) {
-                debugLanServer.stop()
-                _uiState.update {
-                    it.copy(
-                        checkingUpdate = false,
-                        updateCheckHint = "发现新版本 v${update.versionName}",
-                        showDrawer = false,
-                        showSettings = false,
-                        showDebugExport = false,
-                        debugLanUrl = null,
-                        availableUpdate = update
-                    )
-                }
+        if (_uiState.value.checkingUpdate && !showNoUpdateToast) return
+        updateCheckJob?.cancel()
+        updateCheckJob = viewModelScope.launch {
+            if (!showNoUpdateToast) {
+                // 等待电视冷启动 Wi-Fi 与 DNS 就绪，避免 t=0ms 静默检查失败
+                delay(900L)
             } else {
                 _uiState.update {
                     it.copy(
-                        checkingUpdate = false,
-                        updateCheckHint = if (showNoUpdateToast) "检查完成：当前已是最新版本" else it.updateCheckHint
+                        checkingUpdate = true,
+                        updateCheckHint = "正在并发连接 7 个高速镜像检查最新版本..."
                     )
                 }
-                if (showNoUpdateToast) {
-                    showToast("当前已是最新版本")
+            }
+            when (val res = appUpdater.checkForUpdate()) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    val update = res.info
+                    debugLanServer.stop()
+                    _uiState.update {
+                        it.copy(
+                            checkingUpdate = false,
+                            updateCheckHint = "发现新版本 v${update.versionName}",
+                            showDrawer = false,
+                            showSettings = false,
+                            showDebugExport = false,
+                            debugLanUrl = null,
+                            availableUpdate = update
+                        )
+                    }
+                }
+                is UpdateCheckResult.UpToDate -> {
+                    val hint = "当前已是最新版本（v${BuildConfig.VERSION_NAME}）"
+                    _uiState.update {
+                        it.copy(
+                            checkingUpdate = false,
+                            updateCheckHint = if (showNoUpdateToast) hint else it.updateCheckHint
+                        )
+                    }
+                    if (showNoUpdateToast) {
+                        showToast(hint)
+                    }
+                }
+                is UpdateCheckResult.Failed -> {
+                    val hint = "检查更新失败：${res.reason}，请再点一次重试"
+                    _uiState.update {
+                        it.copy(
+                            checkingUpdate = false,
+                            updateCheckHint = if (showNoUpdateToast) hint else it.updateCheckHint
+                        )
+                    }
+                    if (showNoUpdateToast) {
+                        showToast(hint)
+                    }
                 }
             }
         }

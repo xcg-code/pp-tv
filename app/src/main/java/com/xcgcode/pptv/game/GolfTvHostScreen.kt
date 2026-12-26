@@ -2,6 +2,7 @@ package com.xcgcode.pptv.game
 
 import android.graphics.Bitmap
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,8 +82,27 @@ import kotlin.random.Random
 fun GolfTvHostScreen(
     onExitToHome: () -> Unit
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val controller = remember { GolfGameController(scope) }
+    val controller = remember(context) {
+        val appCtx = context.applicationContext
+        GolfGameController(
+            scope = scope,
+            avatarByteProvider = { id ->
+                val av = GolfAvatars.byId(id)
+                runCatching {
+                    appCtx.resources.openRawResource(av.drawableRes).use { it.readBytes() }
+                }.getOrNull() ?: runCatching {
+                    val bmp = android.graphics.BitmapFactory.decodeResource(appCtx.resources, av.drawableRes)
+                        ?: return@runCatching null
+                    val baos = java.io.ByteArrayOutputStream()
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos)
+                    bmp.recycle()
+                    baos.toByteArray()
+                }.getOrNull()
+            }
+        )
+    }
     val snap by controller.snapshot.collectAsState()
     val serverAddr by controller.serverAddress.collectAsState()
     val playingFocus = remember { FocusRequester() }
@@ -301,22 +322,34 @@ private fun GolfLobbyView(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(RoundedCornerShape(16.dp))
                                         .background(Color(0xCC181B2C))
-                                        .border(2.dp, p.avatar.color.copy(alpha = if (p.connected) 0.9f else 0.3f), RoundedCornerShape(14.dp))
-                                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                                        .border(2.dp, p.avatar.color.copy(alpha = if (p.connected) 0.9f else 0.3f), RoundedCornerShape(16.dp))
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
-                                    Text(text = p.avatar.emoji, fontSize = 24.sp)
+                                    PetMascotPortrait(
+                                        avatarId = p.avatarId,
+                                        size = 56.dp,
+                                        roundedCard = true
+                                    )
                                     Column {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text(
+                                                text = p.name,
+                                                color = Color.White,
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = p.avatar.title,
+                                                color = p.avatar.trailColor,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
                                         Text(
-                                            text = p.name,
-                                            color = Color.White,
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            text = if (p.connected) "已就绪" else "已离线",
-                                            color = if (p.connected) Color(0xFF4ADE80) else Color(0xFF94A3B8),
+                                            text = if (p.connected) "✨ ${p.avatar.skillName} · ${p.avatar.skillDesc}" else "已离线",
+                                            color = if (p.connected) Color(0xFF86EFAC) else Color(0xFF94A3B8),
                                             fontSize = 11.sp
                                         )
                                     }
@@ -410,7 +443,11 @@ private fun GolfLobbyView(
 
 @Composable
 private fun GolfCourseCanvas(snap: GolfSnapshot) {
+    val context = LocalContext.current
     val course = snap.course
+    val avatarCache = remember(context) { GolfAvatarBitmapCache(context.applicationContext) }
+    val avatarBitmapPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG) }
+    val avatarDstRect = remember { RectF() }
     val emojiPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
@@ -1073,46 +1110,43 @@ private fun GolfCourseCanvas(snap: GolfSnapshot) {
                 }
             }
 
-            // 3D 球体地面投影 + 釉面球体 + 高光点 + 彩色光环
+            // 3D 球体地面投影 + 手工 4K 矢量萌宠球体（带 6 种实时动态微表情与呼吸感！）
             drawOval(
                 color = Color(0x66000000),
-                topLeft = Offset(ballCenter.x - ballR * 0.85f + ws(4f), ballCenter.y - ballR * 0.55f + ws(9f)),
-                size = Size(ballR * 1.75f, ballR * 1.3f)
+                topLeft = Offset(ballCenter.x - ballR * 0.92f + ws(4f), ballCenter.y - ballR * 0.55f + ws(9f)),
+                size = Size(ballR * 1.88f, ballR * 1.32f)
             )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(Color.White, Color(0xFFF8FAFC), p.avatar.color.copy(alpha = 0.45f)),
-                    center = Offset(ballCenter.x - ballR * 0.32f, ballCenter.y - ballR * 0.34f),
-                    radius = ballR * 1.45f
-                ),
-                radius = ballR,
-                center = ballCenter
-            )
-            drawCircle(
-                color = p.avatar.color,
-                radius = ballR,
+            val spd = hypot(p.vx, p.vy)
+            val blinkWindow = ((snap.elapsedSec + p.avatarId * 1.37f) % 4.2f)
+            val expr = when {
+                p.sunk -> PetExpression.HAPPY
+                p.dizzyTimer > 0f -> PetExpression.DIZZY
+                p.isCharging -> PetExpression.CHARGING
+                spd > 360f -> PetExpression.EXCITED
+                blinkWindow < 0.16f -> PetExpression.BLINK
+                else -> PetExpression.IDLE
+            }
+            val breathe = if (!p.isMoving && !p.sunk) (1f + sin(snap.elapsedSec * 3.8f + p.avatarId) * 0.032f) else 1f
+            drawDesignerAvatarBall(
+                avatarId = p.avatarId,
+                bitmapCache = avatarCache,
+                bitmapPaint = avatarBitmapPaint,
+                dstRect = avatarDstRect,
                 center = ballCenter,
-                style = Stroke(width = ws(3.8f))
-            )
-            // 左上瓷面反光点
-            drawCircle(
-                color = Color(0xCCFFFFFF),
-                radius = ballR * 0.22f,
-                center = Offset(ballCenter.x - ballR * 0.35f, ballCenter.y - ballR * 0.35f)
+                radius = ballR * breathe,
+                expression = expr,
+                elapsedSec = snap.elapsedSec
             )
 
-            // 萌宠头像 + 磨砂圆角名字胶囊 + 表情气泡
+            // 磨砂圆角名字胶囊 + 表情气泡
             drawIntoCanvas { canvas ->
                 val nc = canvas.nativeCanvas
-                emojiPaint.textSize = ballR * 1.22f
-                nc.drawText(p.avatar.emoji, ballCenter.x, ballCenter.y + ballR * 0.43f, emojiPaint)
-
                 if (!p.sunk) {
                     namePaint.textSize = ws(13.5f)
                     val tw = namePaint.measureText(p.name)
                     val pillW = tw + ws(16f)
                     val pillH = ws(21f)
-                    val pillTop = ballCenter.y - ballR - ws(26f)
+                    val pillTop = ballCenter.y - ballR - ws(34f)
                     pillBgPaint.color = if (isActiveTurn && snap.playMode == GolfPlayMode.TURN_BASED) {
                         Color(0xDD78350F).toArgb()
                     } else {
@@ -1319,17 +1353,20 @@ private fun GolfHudOverlay(
         // 中：轮流竞技当前击球手聚光横幅 / 全员混战冲刺倒计时
         val turnPlayer = snap.players.firstOrNull { it.id == snap.activePlayerId }
         if (snap.playMode == GolfPlayMode.TURN_BASED && turnPlayer != null) {
-            Box(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(24.dp))
                     .background(Brush.horizontalGradient(listOf(Color(0xE6B45309), Color(0xE69F1239))))
-                    .border(2.dp, Color(0xFFFDE047), RoundedCornerShape(22.dp))
-                    .padding(horizontal = 20.dp, vertical = 7.dp)
+                    .border(2.dp, Color(0xFFFDE047), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 14.dp, vertical = 5.dp)
             ) {
+                PetMascotPortrait(avatarId = turnPlayer.avatarId, size = 28.dp)
                 Text(
-                    text = "🎯 轮到 ${turnPlayer.avatar.emoji} ${turnPlayer.name} 挥杆 · ${snap.turnSecondsLeft.toInt()}s",
+                    text = "轮到 ${turnPlayer.name} 挥杆 · ${snap.turnSecondsLeft.toInt()}s",
                     color = Color(0xFFFFFBEB),
-                    fontSize = 16.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
             }
@@ -1372,7 +1409,7 @@ private fun GolfHudOverlay(
                         .border(if (isTurn) 2.5.dp else 1.5.dp, if (isTurn) Color(0xFFFDE047) else p.avatar.color, RoundedCornerShape(12.dp))
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Text(text = p.avatar.emoji, fontSize = 15.sp)
+                    PetMascotPortrait(avatarId = p.avatarId, size = 22.dp)
                     Text(
                         text = p.name,
                         color = Color.White,
@@ -1448,7 +1485,7 @@ private fun GolfHoleSummaryOverlay(snap: GolfSnapshot) {
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(text = "#${idx + 1}", color = Color(0xFFFDE68A), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text(text = p.avatar.emoji, fontSize = 22.sp)
+                        PetMascotPortrait(avatarId = p.avatarId, size = 34.dp, roundedCard = true)
                         Text(text = p.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Text(
@@ -1531,9 +1568,15 @@ private fun GolfPodiumView(
                         else -> "🥉 季军"
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(text = p.avatar.emoji, fontSize = if (rankIdx == 0) 52.sp else 40.sp)
+                        PetMascotPortrait(
+                            avatarId = p.avatarId,
+                            size = if (rankIdx == 0) 104.dp else 78.dp,
+                            expression = if (rankIdx == 0) PetExpression.HAPPY else PetExpression.IDLE,
+                            roundedCard = true,
+                            showCrown = rankIdx == 0
+                        )
                         Text(text = p.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text(text = "总计 ${p.totalStrokes} 杆", color = Color(0xFFFDE68A), fontSize = 14.sp)
+                        Text(text = "${p.avatar.title} · 总计 ${p.totalStrokes} 杆", color = Color(0xFFFDE68A), fontSize = 13.sp)
                         Spacer(modifier = Modifier.height(8.dp))
                         Box(
                             contentAlignment = Alignment.TopCenter,

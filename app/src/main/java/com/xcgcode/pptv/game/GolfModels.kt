@@ -1,6 +1,8 @@
 package com.xcgcode.pptv.game
 
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
+import com.xcgcode.pptv.R
 
 enum class GolfPhase {
     LOBBY,
@@ -16,22 +18,77 @@ enum class GolfPlayMode(val label: String, val desc: String) {
 
 data class PetAvatar(
     val id: Int,
+    @DrawableRes val drawableRes: Int,
     val emoji: String,
     val label: String,
+    val title: String,
+    val skillName: String,
+    val skillDesc: String,
     val color: Color,
-    val hex: String
+    val trailColor: Color,
+    val hex: String,
+    val sinkQuote: String,
+    val bumpQuote: String
 )
 
 object GolfAvatars {
     val all: List<PetAvatar> = listOf(
-        PetAvatar(0, "🦫", "卡皮巴拉", Color(0xFFF59E0B), "#F59E0B"),
-        PetAvatar(1, "🐱", "奶酪橘猫", Color(0xFFFB7185), "#FB7185"),
-        PetAvatar(2, "🐶", "元气柴犬", Color(0xFF38BDF8), "#38BDF8"),
-        PetAvatar(3, "🐰", "蜜桃小兔", Color(0xFFF472B6), "#F472B6"),
-        PetAvatar(4, "🐻", "焦糖小熊", Color(0xFFA78BFA), "#A78BFA"),
-        PetAvatar(5, "🐧", "冰爽企鹅", Color(0xFF34D399), "#34D399"),
-        PetAvatar(6, "🦊", "闪电狐狸", Color(0xFFFB923C), "#FB923C"),
-        PetAvatar(7, "🐼", "功夫熊猫", Color(0xFF60A5FA), "#60A5FA")
+        PetAvatar(
+            id = 0, drawableRes = R.drawable.golf_avatar_0, emoji = "🌸",
+            label = "桃桃", title = "软糯甜心",
+            skillName = "丝滑过沙", skillDesc = "沙坑阻力减半",
+            color = Color(0xFFF472B6), trailColor = Color(0xFFFBCFE8), hex = "#F472B6",
+            sinkQuote = "轻轻松松，一杆入魂~", bumpQuote = "不好意思借过一下呀~"
+        ),
+        PetAvatar(
+            id = 1, drawableRes = R.drawable.golf_avatar_1, emoji = "💚",
+            label = "绯凛", title = "高岭女神",
+            skillName = "精准吸洞", skillDesc = "洞口吸附范围+25%",
+            color = Color(0xFF34D399), trailColor = Color(0xFFA7F3D0), hex = "#34D399",
+            sinkQuote = "优雅收杆，从不失手。", bumpQuote = "抱歉，挡到我路线了~"
+        ),
+        PetAvatar(
+            id = 2, drawableRes = R.drawable.golf_avatar_2, emoji = "⚡",
+            label = "阿驰", title = "王牌球手",
+            skillName = "疾风冲刺", skillDesc = "加速带推力+25%",
+            color = Color(0xFF38BDF8), trailColor = Color(0xFFBAE6FD), hex = "#38BDF8",
+            sinkQuote = "全速冲线，全场欢呼！", bumpQuote = "接招！王牌撞击来啦！"
+        ),
+        PetAvatar(
+            id = 3, drawableRes = R.drawable.golf_avatar_3, emoji = "🎀",
+            label = "小满", title = "元气甜妹",
+            skillName = "Q弹护体", skillDesc = "撞墙/蘑菇弹性更强",
+            color = Color(0xFFC084FC), trailColor = Color(0xFFE9D5FF), hex = "#C084FC",
+            sinkQuote = "耶！可爱就是实力✨", bumpQuote = "呀！不小心把你弹飞啦~"
+        ),
+        PetAvatar(
+            id = 4, drawableRes = R.drawable.golf_avatar_4, emoji = "🕶️",
+            label = "雷欧", title = "潮流主理人",
+            skillName = "重磅撞飞", skillDesc = "撞球击飞力度+28%",
+            color = Color(0xFF818CF8), trailColor = Color(0xFFC7D2FE), hex = "#818CF8",
+            sinkQuote = "这杆走位，满分设计感！", bumpQuote = "起飞吧您嘞💥"
+        ),
+        PetAvatar(
+            id = 5, drawableRes = R.drawable.golf_avatar_5, emoji = "🧊",
+            label = "陆枫", title = "果岭绅士",
+            skillName = "冰面稳控", skillDesc = "冰面控球更稳不打滑",
+            color = Color(0xFF60A5FA), trailColor = Color(0xFFBFDBFE), hex = "#60A5FA",
+            sinkQuote = "风度与精准，缺一不可。", bumpQuote = "承让了，借力打力~"
+        ),
+        PetAvatar(
+            id = 6, drawableRes = R.drawable.golf_avatar_6, emoji = "👑",
+            label = "琉璃", title = "鎏金名媛",
+            skillName = "弧线魔法", skillDesc = "挥杆弧线幅度+35%",
+            color = Color(0xFFF59E0B), trailColor = Color(0xFFFDE68A), hex = "#F59E0B",
+            sinkQuote = "完美弧线，天生主角👑", bumpQuote = "闪开啦，别蹭花我的球~"
+        ),
+        PetAvatar(
+            id = 7, drawableRes = R.drawable.golf_avatar_7, emoji = "🐾",
+            label = "皮皮", title = "家族吉祥物",
+            skillName = "幸运吸纳", skillDesc = "高速球也更容易吃进洞",
+            color = Color(0xFFFB923C), trailColor = Color(0xFFFED7AA), hex = "#FB923C",
+            sinkQuote = "汪呜！好运爆棚进洞啦！", bumpQuote = "皮皮冲撞，汪汪开路！"
+        )
     )
 
     fun byId(id: Int): PetAvatar = all[((id % all.size) + all.size) % all.size]
@@ -133,6 +190,7 @@ data class GolfPlayerState(
     val sunkOrder: Int = 0,
     val sinkAnimProgress: Float = 0f, // 0..1
     val portalCooldown: Float = 0f,
+    val dizzyTimer: Float = 0f,       // 被撞击或落水后触发晕眩 × × 表情
     val trail: List<Vec2> = emptyList(),
     val emote: String? = null,
     val emoteTimer: Float = 0f

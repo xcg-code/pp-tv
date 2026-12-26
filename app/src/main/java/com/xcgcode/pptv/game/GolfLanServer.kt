@@ -27,7 +27,8 @@ import java.util.concurrent.ConcurrentHashMap
 class GolfLanServer(
     private val scope: CoroutineScope,
     private val onClientMessage: (clientId: String, text: String) -> Unit,
-    private val onClientDisconnected: (clientId: String) -> Unit
+    private val onClientDisconnected: (clientId: String) -> Unit,
+    private val avatarByteProvider: (Int) -> ByteArray? = { null }
 ) {
     private class WsSession(
         val id: String,
@@ -276,22 +277,30 @@ class GolfLanServer(
     private fun handleHttpFallback(socket: Socket, reqLine: String) {
         socket.use { sock ->
             val path = reqLine.split(" ").getOrNull(1).orEmpty().substringBefore("?")
-            val bodyBytes = if (path == "/ping") {
-                "ok".toByteArray(Charsets.UTF_8)
-            } else {
-                buildWebFallbackControllerHtml().toByteArray(Charsets.UTF_8)
+            val (bodyBytes, contentType, cacheHeader) = when {
+                path == "/ping" -> Triple("ok".toByteArray(Charsets.UTF_8), "text/plain; charset=utf-8", "no-store")
+                path.startsWith("/avatar/") -> {
+                    val id = path.removePrefix("/avatar/").substringBefore(".").toIntOrNull()
+                    val img = id?.let { avatarByteProvider(it) }
+                    if (img != null) {
+                        Triple(img, "image/jpeg", "public, max-age=86400")
+                    } else {
+                        Triple(ByteArray(0), "application/octet-stream", "no-store")
+                    }
+                }
+                else -> Triple(buildWebFallbackControllerHtml().toByteArray(Charsets.UTF_8), "text/html; charset=utf-8", "no-store")
             }
-            val contentType = if (path == "/ping") "text/plain; charset=utf-8" else "text/html; charset=utf-8"
+            val statusLine = if (path.startsWith("/avatar/") && bodyBytes.isEmpty()) "HTTP/1.1 404 Not Found" else "HTTP/1.1 200 OK"
             val header = buildString {
-                append("HTTP/1.1 200 OK\r\n")
+                append("$statusLine\r\n")
                 append("Content-Type: $contentType\r\n")
                 append("Content-Length: ${bodyBytes.size}\r\n")
-                append("Cache-Control: no-store\r\n")
+                append("Cache-Control: $cacheHeader\r\n")
                 append("Connection: close\r\n\r\n")
             }.toByteArray(Charsets.UTF_8)
             val out = sock.getOutputStream()
             out.write(header)
-            out.write(bodyBytes)
+            if (bodyBytes.isNotEmpty()) out.write(bodyBytes)
             out.flush()
             runCatching { sock.shutdownOutput() }
         }
@@ -322,10 +331,14 @@ class GolfLanServer(
             h1{margin:0;font-size:22px;color:#f6b987;text-align:center;}
             .sub{font-size:13px;color:#cbd5e1;text-align:center;margin-top:-6px;}
             input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #475569;background:#141b2d;color:#fff;font-size:16px;outline:none;}
-            .avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
-            .av{padding:10px 4px;border-radius:14px;background:#171c2e;border:2px solid transparent;text-align:center;font-size:26px;}
-            .av.sel{border-color:#f6b987;background:#2b1c36;}
-            .av span{display:block;font-size:11px;color:#e2e8f0;margin-top:2px;}
+            .avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+            .av{padding:6px 4px;border-radius:14px;background:#171c2e;border:2px solid #283148;text-align:center;transition:transform .12s,border-color .15s;}
+            .av.sel{border-color:#f6b987;background:#2b1c36;transform:scale(1.04);}
+            .av img{width:54px;height:54px;border-radius:12px;object-fit:cover;display:block;margin:0 auto 4px;border:1.5px solid rgba(255,255,255,.3);}
+            .av b{display:block;font-size:12px;color:#fff;}
+            .av span{display:block;font-size:10px;color:#cbd5e1;margin-top:1px;}
+            #playerBadge{display:flex;align-items:center;gap:8px;font-weight:700;}
+            #playerBadge img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #f6b987;}
             .btn{padding:13px;border-radius:14px;border:none;font-size:16px;font-weight:700;background:linear-gradient(90deg,#f59e0b,#f43f5e);color:#fff;}
             .btn2{padding:10px 12px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:13px;font-weight:600;}
             .pill{padding:6px 10px;border-radius:10px;background:#1e293b;color:#bae6fd;font-size:12px;border:1px solid #334155;}
@@ -351,6 +364,7 @@ class GolfLanServer(
             <div class="sub">免装 App · 微信/浏览器扫码直接开打</div>
             <input type="text" id="nick" maxlength="8" placeholder="输入昵称（如：爸爸 / 妈妈 / 小皮）" />
             <div class="avatars" id="avGrid"></div>
+            <div id="skillCard" style="background:#1c152e;border:1px solid #f6b98766;border-radius:12px;padding:10px 12px;font-size:12px;color:#fde68a;text-align:center;"></div>
             <button class="btn" onclick="joinRoom()">扫码进入电视房间</button>
             <div class="sub">支持体感挥杆（自动探测浏览器支持）与单手盲拉弹射</div>
           </div>
@@ -388,19 +402,34 @@ class GolfLanServer(
             </div>
           </div>
           <script>
-            var avatars=[['🦫','卡皮巴拉'],['🐱','奶酪橘猫'],['🐶','元气柴犬'],['🐰','蜜桃小兔'],['🐻','焦糖小熊'],['🐧','冰爽企鹅'],['🦊','闪电狐狸'],['🐼','功夫熊猫']];
+            var avatars=[
+              ['桃桃','软糯甜心','丝滑过沙','沙坑阻力减半','轻轻松松，一杆入魂~'],
+              ['绯凛','高岭女神','精准吸洞','洞口吸附范围+25%','优雅收杆，从不失手。'],
+              ['阿驰','王牌球手','疾风冲刺','加速带推力+25%','全速冲线，全场欢呼！'],
+              ['小满','元气甜妹','Q弹护体','撞墙/蘑菇弹性更强','耶！可爱就是实力✨'],
+              ['雷欧','潮流主理人','重磅撞飞','撞球击飞力度+28%','这杆走位，满分设计感！'],
+              ['陆枫','果岭绅士','冰面稳控','冰面控球更稳不打滑','风度与精准，缺一不可。'],
+              ['琉璃','鎏金名媛','弧线魔法','挥杆弧线幅度+35%','完美弧线，天生主角👑'],
+              ['皮皮','家族吉祥物','幸运吸纳','高速球也更容易吃进洞','汪呜！好运爆棚进洞啦！']
+            ];
             var selAv=parseInt(localStorage.getItem('pptv_av')||Math.floor(Math.random()*avatars.length),10);
+            if(isNaN(selAv)||selAv<0||selAv>=avatars.length) selAv=0;
             var pid=localStorage.getItem('pptv_pid')||('w_'+Math.random().toString(36).slice(2,8));
             localStorage.setItem('pptv_pid',pid);
             document.getElementById('nick').value=localStorage.getItem('pptv_nick')||'';
+            function renderSkillCard(){
+              var a=avatars[selAv];
+              document.getElementById('skillCard').innerHTML='<b style="color:#fff;font-size:14px;">'+a[0]+' · 「'+a[1]+'」</b><br/>✨ 专属天赋【'+a[2]+'】：'+a[3]+'<br/><span style="color:#cbd5e1;font-size:11px;">“'+a[4]+'”</span>';
+            }
             var grid=document.getElementById('avGrid');
             avatars.forEach(function(a,i){
               var d=document.createElement('div');
               d.className='av'+(i===selAv?' sel':'');
-              d.innerHTML=a[0]+'<span>'+a[1]+'</span>';
-              d.onclick=function(){selAv=i;localStorage.setItem('pptv_av',i);document.querySelectorAll('.av').forEach(function(e,idx){e.className='av'+(idx===i?' sel':'');});};
+              d.innerHTML='<img src="/avatar/'+i+'.jpg" alt="'+a[0]+'" /><b>'+a[0]+'</b><span>'+a[1]+'</span>';
+              d.onclick=function(){selAv=i;localStorage.setItem('pptv_av',i);document.querySelectorAll('.av').forEach(function(e,idx){e.className='av'+(idx===i?' sel':'');});renderSkillCard();};
               grid.appendChild(d);
             });
+            renderSkillCard();
             var swSens=parseFloat(localStorage.getItem('pptv_sw')||'1.0');
             var amSens=parseFloat(localStorage.getItem('pptv_am')||'1.0');
             document.getElementById('swRange').value=Math.round(swSens*100);
@@ -471,11 +500,11 @@ class GolfLanServer(
               }
             });
             function joinRoom(){
-              myName=(document.getElementById('nick').value||'').trim()||avatars[selAv][1];
+              myName=(document.getElementById('nick').value||'').trim()||avatars[selAv][0];
               localStorage.setItem('pptv_nick',myName);
               document.getElementById('joinView').style.display='none';
               document.getElementById('playView').style.display='flex';
-              document.getElementById('playerBadge').innerText=avatars[selAv][0]+' '+myName;
+              document.getElementById('playerBadge').innerHTML='<img src="/avatar/'+selAv+'.jpg" /><span>'+myName+'</span>';
               connectWs();
             }
             var lastTurnInfo={sunk:false,moving:false,turnEmoji:'',turnName:'',sec:25};

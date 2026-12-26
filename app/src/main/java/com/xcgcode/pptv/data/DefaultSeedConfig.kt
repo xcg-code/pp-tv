@@ -19,10 +19,11 @@ object DefaultSeedConfig {
             }
             val repo = BuildConfig.GITHUB_REPO
             val rawChannels = "https://raw.githubusercontent.com/$repo/main/sources/dist/channels.json"
-            add("https://hk.gh-proxy.com/$rawChannels")
             add("https://gh-proxy.org/$rawChannels")
-            add("https://gh-proxy.com/$rawChannels")
             add("https://ghproxy.net/$rawChannels")
+            add("https://gh-proxy.com/$rawChannels")
+            add("https://hk.gh-proxy.com/$rawChannels")
+            add("https://cdn.jsdelivr.net/gh/$repo@main/sources/dist/channels.json")
             add(rawChannels)
         }
     }
@@ -35,10 +36,13 @@ object DefaultSeedConfig {
             }
             val repo = BuildConfig.GITHUB_REPO
             val rawVersion = "https://raw.githubusercontent.com/$repo/main/sources/dist/version.json"
-            add("https://hk.gh-proxy.com/$rawVersion")
+            // 多家极速直连镜像 + 每次发版自动刷新的 jsDelivr CDN 并发竞速，确保国内 IPv4 电视稳定秒检
             add("https://gh-proxy.org/$rawVersion")
-            add("https://gh-proxy.com/$rawVersion")
             add("https://ghproxy.net/$rawVersion")
+            add("https://cdn.jsdelivr.net/gh/$repo@main/sources/dist/version.json")
+            add("https://gcore.jsdelivr.net/gh/$repo@main/sources/dist/version.json")
+            add("https://gh-proxy.com/$rawVersion")
+            add("https://hk.gh-proxy.com/$rawVersion")
             add(rawVersion)
         }
     }
