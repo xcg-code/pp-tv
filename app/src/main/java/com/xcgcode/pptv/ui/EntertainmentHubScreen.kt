@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,21 +35,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.xcgcode.pptv.kart.KartAvatarPortrait
+import com.xcgcode.pptv.richman.RichmanAvatarPortrait
 import kotlinx.coroutines.delay
 
 /**
- * 「皮皮家庭娱乐中心」：集中收纳所有客厅多人互动游戏，保持 App 首页极简清爽，后续扩展新游戏统一放这里。
+ * 「皮皮家庭娱乐中心」：集中收纳客厅大屏互动聚会游戏，保持首页极简清爽。
  */
 @Composable
 fun EntertainmentHubScreen(
-    onEnterKartRace: () -> Unit,
+    onEnterRichman: () -> Unit,
     onBackHome: () -> Unit
 ) {
-    val kartFocus = remember { FocusRequester() }
+    val mainFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         delay(70L)
-        runCatching { kartFocus.requestFocus() }
+        runCatching { mainFocus.requestFocus() }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -60,19 +58,19 @@ fun EntertainmentHubScreen(
             val h = size.height
             drawRect(
                 brush = Brush.linearGradient(
-                    listOf(Color(0xFF0E1326), Color(0xFF1E1033), Color(0xFF0A141E)),
+                    listOf(Color(0xFF130E24), Color(0xFF231135), Color(0xFF0A141E)),
                     start = Offset(0f, 0f),
                     end = Offset(w, h)
                 )
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color(0x4538BDF8), Color.Transparent),
-                    center = Offset(w * 0.20f, h * 0.25f),
+                    listOf(Color(0x45F59E0B), Color.Transparent),
+                    center = Offset(w * 0.22f, h * 0.25f),
                     radius = w * 0.42f
                 ),
                 radius = w * 0.42f,
-                center = Offset(w * 0.20f, h * 0.25f)
+                center = Offset(w * 0.22f, h * 0.25f)
             )
             drawCircle(
                 brush = Brush.radialGradient(
@@ -91,7 +89,6 @@ fun EntertainmentHubScreen(
                 .padding(horizontal = 48.dp, vertical = 30.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // 顶部栏
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -110,7 +107,7 @@ fun EntertainmentHubScreen(
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            text = "手机微信扫码即刻同屏开玩 · 聚会不冷场",
+                            text = "电视当 4K 主舞台 · 手机微信扫码互动，聚会不冷场",
                             color = Color(0xFFCBD5E1),
                             fontSize = 13.sp
                         )
@@ -120,33 +117,29 @@ fun EntertainmentHubScreen(
                 HubBackButton(text = "← 返回首页", onClick = onBackHome)
             }
 
-            // 中部游戏库卡片区
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(310.dp),
+                    .height(312.dp),
                 horizontalArrangement = Arrangement.spacedBy(26.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // 主打游戏：萌宠卡丁赛车
                 HubGameCard(
-                    badge = "🔥 微信扫码 · 2~8人同屏",
-                    title = "🏎️ 萌宠卡丁赛车",
-                    subtitle = "4 条 4K 写实主题赛道（蔚蓝海岸 / 樱花山谷 / 霓虹都市 / 极光冰川）\n全自动油门 · 漂移紫火 · 追踪导弹 & 香蕉皮欢乐互坑",
-                    gradient = listOf(Color(0xFF0C4A6E), Color(0xFF4C1D95), Color(0xFF9D174D)),
-                    borderAccent = Color(0xFF7DD3FC),
-                    showAvatars = true,
+                    badge = "🔥 微信扫码 · 2~8人同桌互坑",
+                    title = "🏛️ 4K 客厅超级大富翁",
+                    subtitle = "「杭州·江南」与「环球名城」双 4K 立体大棋盘 · 2.5D 五星地标拔地而起\n手机摇一摇掷骰子 + 私人资产管家 + 均贫卡/路障卡/拆迁炸弹暗算全场！",
+                    gradient = listOf(Color(0xFF78350F), Color(0xFF9F1239), Color(0xFF4C1D95)),
+                    borderAccent = Color(0xFFFDE047),
                     modifier = Modifier
-                        .weight(1.45f)
+                        .weight(1.48f)
                         .fillMaxHeight()
-                        .focusRequester(kartFocus),
-                    onClick = onEnterKartRace
+                        .focusRequester(mainFocus),
+                    onClick = onEnterRichman
                 )
 
-                // 后续扩展游戏预告卡
                 Box(
                     modifier = Modifier
-                        .weight(0.65f)
+                        .weight(0.62f)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(24.dp))
                         .background(Color(0x6612182B))
@@ -163,12 +156,12 @@ fun EntertainmentHubScreen(
                                 .background(Color(0x44FFFFFF))
                                 .padding(horizontal = 12.dp, vertical = 5.dp)
                         ) {
-                            Text(text = "持续更新中", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                            Text(text = "持续扩充中", color = Color(0xFFCBD5E1), fontSize = 12.sp)
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(text = "✨ 更多客厅互动", color = Color(0xFFE2E8F0), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(text = "✨ 更多大屏派对", color = Color(0xFFE2E8F0), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             Text(
-                                text = "后续新增的家庭聚会小游戏都会统一收纳在这里，随时一键体验。",
+                                text = "后续新增的家庭聚会大屏互动玩法都会统一收纳在这里。",
                                 color = Color(0xFF94A3B8),
                                 fontSize = 13.sp,
                                 lineHeight = 20.sp
@@ -194,7 +187,6 @@ private fun HubGameCard(
     subtitle: String,
     gradient: List<Color>,
     borderAccent: Color,
-    showAvatars: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -212,7 +204,7 @@ private fun HubGameCard(
             .background(Brush.linearGradient(gradient))
             .border(
                 width = if (focused) 3.5.dp else 1.5.dp,
-                color = if (focused) Color(0xFFFFFBEB) else borderAccent.copy(alpha = 0.55f),
+                color = if (focused) Color(0xFFFFFBEB) else borderAccent.copy(alpha = 0.6f),
                 shape = RoundedCornerShape(26.dp)
             )
             .clickable { onClick() }
@@ -235,11 +227,9 @@ private fun HubGameCard(
                 ) {
                     Text(text = badge, color = Color(0xFFFDE047), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
-                if (showAvatars) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(0, 1, 2, 6, 7).forEach { id ->
-                            KartAvatarPortrait(avatarId = id, size = 44.dp, roundedCard = true)
-                        }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0, 1, 2, 6, 7).forEach { id ->
+                        RichmanAvatarPortrait(avatarId = id, size = 44.dp, roundedCard = true)
                     }
                 }
             }

@@ -39,7 +39,7 @@ enum class AppDestination {
     HOME,
     LIVE_TV,
     ENTERTAINMENT_HUB,
-    KART_RACE
+    RICHMAN
 }
 
 data class TvUiState(

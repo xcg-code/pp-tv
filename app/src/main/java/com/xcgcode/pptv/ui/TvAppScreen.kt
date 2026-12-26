@@ -38,7 +38,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.xcgcode.pptv.data.AspectMode
 import com.xcgcode.pptv.data.ChannelMode
-import com.xcgcode.pptv.kart.KartTvScreen
+import com.xcgcode.pptv.richman.RichmanTvScreen
 import kotlin.math.abs
 
 @OptIn(UnstableApi::class)
@@ -63,7 +63,7 @@ fun TvAppScreen(
         when {
             state.showSplash -> viewModel.dismissSplash()
             state.availableUpdate != null && !state.updateDownloading -> viewModel.dismissUpdate()
-            state.destination == AppDestination.KART_RACE -> viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB)
+            state.destination == AppDestination.RICHMAN -> viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB)
             state.destination == AppDestination.ENTERTAINMENT_HUB -> viewModel.navigateTo(AppDestination.HOME)
             state.showDebugExport -> viewModel.closeDebugExport()
             state.showSettings -> viewModel.closeSettings()
@@ -119,8 +119,8 @@ fun TvAppScreen(
                     return@onPreviewKeyEvent true
                 }
 
-                // 赛车游戏页面自己处理返回（赛中返回大厅 -> 大厅返回家庭娱乐）
-                if (state.destination == AppDestination.KART_RACE) {
+                // 大富翁页面自己处理返回（对局中返回大厅 -> 大厅返回家庭娱乐）
+                if (state.destination == AppDestination.RICHMAN) {
                     return@onPreviewKeyEvent false
                 }
 
@@ -204,13 +204,13 @@ fun TvAppScreen(
 
             AppDestination.ENTERTAINMENT_HUB -> {
                 EntertainmentHubScreen(
-                    onEnterKartRace = { viewModel.navigateTo(AppDestination.KART_RACE) },
+                    onEnterRichman = { viewModel.navigateTo(AppDestination.RICHMAN) },
                     onBackHome = { viewModel.navigateTo(AppDestination.HOME) }
                 )
             }
 
-            AppDestination.KART_RACE -> {
-                KartTvScreen(
+            AppDestination.RICHMAN -> {
+                RichmanTvScreen(
                     onExitToHub = { viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB) }
                 )
             }

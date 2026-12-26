@@ -185,7 +185,7 @@ fun HomePortalScreen(
                     emoji = "🎮",
                     badge = "微信扫码同屏",
                     title = "家庭娱乐",
-                    subtitle = "客厅多人互动游戏中心\n萌宠卡丁赛车 · 4K 赛道竞速",
+                    subtitle = "客厅大屏多人互动游戏中心\n4K 超级大富翁 · 摇骰买楼互坑",
                     gradient = listOf(Color(0xFF1E3A8A), Color(0xFF6D28D9)),
                     borderAccent = Color(0xFFA5B4FC),
                     modifier = Modifier

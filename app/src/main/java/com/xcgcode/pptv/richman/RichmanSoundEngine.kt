@@ -1,4 +1,4 @@
-package com.xcgcode.pptv.kart
+package com.xcgcode.pptv.richman
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -12,27 +12,20 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * 零外部音频资源依赖的街机卡丁车合成音效引擎（22050Hz PCM）：
- * 起跑 3-2-1-GO、涡轮氮气、道具箱叮咚、导弹轰炸、香蕉打滑、冲线欢呼。
+ * 零外部资源依赖的大富翁桌游合成音效引擎：
+ * 掷骰子清脆滚动、棋子跳跃哒哒声、买房叮咚、盖楼欢呼、惨痛交租警报、阴间道具释放、首富颁奖礼花！
  */
-class KartSoundEngine(private val scope: CoroutineScope) {
+class RichmanSoundEngine(private val scope: CoroutineScope) {
     private val sampleRate = 22050
 
-    fun playCountdownBeep(isGo: Boolean) {
-        if (isGo) {
-            playChime(listOf(880f to 110, 1175f to 220), 0.30f)
-        } else {
-            playTone(520f, 520f, 130, 0.24f)
-        }
-    }
-
-    fun playBoost() = playTone(260f, 880f, 220, 0.28f)
-    fun playItemPickup() = playChime(listOf(660f to 65, 880f to 65, 1175f to 105), 0.25f)
-    fun playMissileLaunch() = playTone(760f, 290f, 180, 0.26f)
-    fun playBananaSlip() = playTone(640f, 210f, 200, 0.26f)
-    fun playHitExplosion() = playNoiseBurst(230, 0.32f)
-    fun playLapChime() = playChime(listOf(587f to 80, 784f to 80, 1046f to 150), 0.28f)
-    fun playFinishFanfare() = playChime(listOf(523f to 85, 659f to 85, 784f to 95, 1046f to 240), 0.34f)
+    fun playDiceRoll() = playChime(listOf(420f to 45, 560f to 45, 480f to 45, 640f to 55, 780f to 70), 0.25f)
+    fun playHop() = playTone(480f, 720f, 55, 0.20f)
+    fun playBuyOrBuild() = playChime(listOf(523f to 75, 659f to 75, 784f to 90, 1046f to 160), 0.30f)
+    fun playCashGain() = playChime(listOf(880f to 65, 1175f to 130), 0.28f)
+    fun playPayRent() = playChime(listOf(520f to 95, 390f to 95, 280f to 180), 0.30f)
+    fun playCardCast() = playTone(320f, 980f, 200, 0.28f)
+    fun playBomb() = playNoiseBurst(240, 0.32f)
+    fun playWinFanfare() = playChime(listOf(523f to 90, 659f to 90, 784f to 90, 1046f to 140, 1318f to 260), 0.34f)
 
     private fun playTone(startHz: Float, endHz: Float, durationMs: Int, gain: Float) {
         scope.launch(Dispatchers.Default) {
@@ -57,7 +50,7 @@ class KartSoundEngine(private val scope: CoroutineScope) {
             for (i in 0 until count) {
                 val t = i.toFloat() / count
                 val env = exp(-t * 5.0).toFloat()
-                val raw = (Random.nextFloat() * 2f - 1f) * 0.65f + sin(2.0 * PI * 95.0 * i / sampleRate).toFloat() * 0.35f
+                val raw = (Random.nextFloat() * 2f - 1f) * 0.65f + sin(2.0 * PI * 90.0 * i / sampleRate).toFloat() * 0.35f
                 pcm[i] = (raw * env * gain * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
             }
             writePcm(pcm)
@@ -74,7 +67,7 @@ class KartSoundEngine(private val scope: CoroutineScope) {
                 var phase = 0.0
                 for (i in 0 until n) {
                     val t = i.toFloat() / n
-                    val env = (1f - t * 0.75f) * (if (t < 0.05f) t / 0.05f else 1f)
+                    val env = (1f - t * 0.72f) * (if (t < 0.05f) t / 0.05f else 1f)
                     phase += 2.0 * PI * hz / sampleRate
                     val wave = sin(phase) * 0.78 + sin(phase * 2.0) * 0.22
                     pcm[offset + i] = (wave * env * gain * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()

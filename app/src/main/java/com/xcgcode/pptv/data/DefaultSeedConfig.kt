@@ -35,12 +35,15 @@ object DefaultSeedConfig {
                 add("$worker/version.json")
             }
             val repo = BuildConfig.GITHUB_REPO
+            val releaseVersion = "https://github.com/$repo/releases/latest/download/version.json"
             val rawVersion = "https://raw.githubusercontent.com/$repo/main/sources/dist/version.json"
-            // 多家极速直连镜像 + 每次发版自动刷新的 jsDelivr CDN 并发竞速，确保国内 IPv4 电视稳定秒检
+            // 优先走 GitHub Release 附件零缓存通道（发版 0 秒即生效，彻底绕过 raw.githubusercontent.com 5 分钟缓存）
+            add("https://gh-proxy.org/$releaseVersion")
+            add("https://gh-proxy.com/$releaseVersion")
+            add("https://ghproxy.net/$releaseVersion")
             add("https://gh-proxy.org/$rawVersion")
             add("https://ghproxy.net/$rawVersion")
             add("https://cdn.jsdelivr.net/gh/$repo@main/sources/dist/version.json")
-            add("https://gcore.jsdelivr.net/gh/$repo@main/sources/dist/version.json")
             add("https://gh-proxy.com/$rawVersion")
             add("https://hk.gh-proxy.com/$rawVersion")
             add(rawVersion)

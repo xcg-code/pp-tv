@@ -100,11 +100,27 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
-      - name: Rename APK
+      - name: Rename APK and generate Release version.json
         shell: bash
+        env:
+          VER_CODE: ${{ steps.ver.outputs.version_code }}
+          VER_NAME: ${{ steps.ver.outputs.version_name }}
+          CHANGELOG: ${{ inputs.changelog || '优化播放稳定性与客厅娱乐体验。' }}
         run: |
           mkdir -p release-out
-          cp app/build/outputs/apk/release/app-release.apk "release-out/pp-tv-v${{ steps.ver.outputs.version_name }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "release-out/pp-tv-v${VER_NAME}.apk"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = {
+              "version_code": int(os.environ["VER_CODE"]),
+              "version_name": os.environ["VER_NAME"],
+              "apk_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{os.environ['VER_NAME']}/pp-tv-v{os.environ['VER_NAME']}.apk",
+              "changelog": os.environ["CHANGELOG"],
+              "force_update": False,
+          }
+          Path("release-out/version.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -118,8 +134,10 @@ jobs:
         with:
           tag_name: v${{ steps.ver.outputs.version_name }}
           name: 皮皮家族TV v${{ steps.ver.outputs.version_name }}
-          body: ${{ github.event.inputs.changelog || '优化播放稳定性与频道体验。' }}
-          files: release-out/*.apk
+          body: ${{ github.event.inputs.changelog || '优化播放稳定性与客厅娱乐体验。' }}
+          files: |
+            release-out/*.apk
+            release-out/version.json
 
       - name: Update version.json for in-app OTA
         if: steps.ver.outputs.do_release == 'true'
