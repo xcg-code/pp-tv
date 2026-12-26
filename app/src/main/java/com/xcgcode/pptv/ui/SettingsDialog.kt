@@ -96,8 +96,8 @@ fun SettingsDialog(
             )
 
             SettingsActionItem(
-                title = "🏠 返回「皮皮家族」首页 / 体感高尔夫",
-                subtitle = "切回聚合首页进入电视直播或客厅多人体感高尔夫",
+                title = "🏠 返回「皮皮家族」首页 / 家庭娱乐",
+                subtitle = "切回聚合首页进入电视直播或家庭娱乐中心",
                 onClick = {
                     if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
                         onBackToHome()

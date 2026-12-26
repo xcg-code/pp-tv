@@ -38,8 +38,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.xcgcode.pptv.data.AspectMode
 import com.xcgcode.pptv.data.ChannelMode
-import com.xcgcode.pptv.game.GolfPhoneClubScreen
-import com.xcgcode.pptv.game.GolfTvHostScreen
+import com.xcgcode.pptv.kart.KartTvScreen
 import kotlin.math.abs
 
 @OptIn(UnstableApi::class)
@@ -64,8 +63,8 @@ fun TvAppScreen(
         when {
             state.showSplash -> viewModel.dismissSplash()
             state.availableUpdate != null && !state.updateDownloading -> viewModel.dismissUpdate()
-            state.destination == AppDestination.GOLF_PHONE_CLUB -> viewModel.navigateTo(AppDestination.HOME)
-            state.destination == AppDestination.GOLF_TV_HOST -> viewModel.navigateTo(AppDestination.HOME)
+            state.destination == AppDestination.KART_RACE -> viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB)
+            state.destination == AppDestination.ENTERTAINMENT_HUB -> viewModel.navigateTo(AppDestination.HOME)
             state.showDebugExport -> viewModel.closeDebugExport()
             state.showSettings -> viewModel.closeSettings()
             state.showDrawer -> viewModel.closeDrawer()
@@ -120,8 +119,8 @@ fun TvAppScreen(
                     return@onPreviewKeyEvent true
                 }
 
-                // 电视高尔夫主机页面自己处理游戏内返回（游戏内返回大厅 -> 大厅返回首页）
-                if (state.destination == AppDestination.GOLF_TV_HOST) {
+                // 赛车游戏页面自己处理返回（赛中返回大厅 -> 大厅返回家庭娱乐）
+                if (state.destination == AppDestination.KART_RACE) {
                     return@onPreviewKeyEvent false
                 }
 
@@ -198,21 +197,21 @@ fun TvAppScreen(
                 HomePortalScreen(
                     state = state,
                     onEnterLiveTv = { viewModel.navigateTo(AppDestination.LIVE_TV) },
-                    onEnterGolfTvHost = { viewModel.navigateTo(AppDestination.GOLF_TV_HOST) },
-                    onEnterGolfPhoneClub = { viewModel.navigateTo(AppDestination.GOLF_PHONE_CLUB) },
+                    onEnterEntertainmentHub = { viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB) },
                     onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) }
                 )
             }
 
-            AppDestination.GOLF_TV_HOST -> {
-                GolfTvHostScreen(
-                    onExitToHome = { viewModel.navigateTo(AppDestination.HOME) }
+            AppDestination.ENTERTAINMENT_HUB -> {
+                EntertainmentHubScreen(
+                    onEnterKartRace = { viewModel.navigateTo(AppDestination.KART_RACE) },
+                    onBackHome = { viewModel.navigateTo(AppDestination.HOME) }
                 )
             }
 
-            AppDestination.GOLF_PHONE_CLUB -> {
-                GolfPhoneClubScreen(
-                    onExitToHome = { viewModel.navigateTo(AppDestination.HOME) }
+            AppDestination.KART_RACE -> {
+                KartTvScreen(
+                    onExitToHub = { viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB) }
                 )
             }
 

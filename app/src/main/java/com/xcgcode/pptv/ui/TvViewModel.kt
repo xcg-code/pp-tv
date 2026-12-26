@@ -38,8 +38,8 @@ import kotlinx.coroutines.launch
 enum class AppDestination {
     HOME,
     LIVE_TV,
-    GOLF_TV_HOST,
-    GOLF_PHONE_CLUB
+    ENTERTAINMENT_HUB,
+    KART_RACE
 }
 
 data class TvUiState(

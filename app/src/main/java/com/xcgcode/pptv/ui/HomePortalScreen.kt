@@ -1,10 +1,5 @@
 package com.xcgcode.pptv.ui
 
-import android.app.UiModeManager
-import android.content.Context
-import android.content.pm.PackageManager
-import android.content.res.Configuration
-import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -15,14 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +34,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,19 +47,15 @@ import java.util.Locale
 
 /**
  * 「皮皮家族」4K 暖霞极光聚合首页：
- * - 电视遥控器默认焦点落在「电视直播」，按确定键零等待秒进；
- * - 电视端选「客厅体感高尔夫」开启 9 洞大屏多人房，手机端选「手机变体感球杆」同 Wi-Fi 秒连真挥杆！
+ * 极简双入口设计——「电视直播」与「家庭娱乐」（所有客厅互动游戏统一收纳在家庭娱乐中心内）。
  */
 @Composable
 fun HomePortalScreen(
     state: TvUiState,
     onEnterLiveTv: () -> Unit,
-    onEnterGolfTvHost: () -> Unit,
-    onEnterGolfPhoneClub: () -> Unit,
+    onEnterEntertainmentHub: () -> Unit,
     onCheckUpdate: () -> Unit
 ) {
-    val context = LocalContext.current
-    val isTv = remember(context) { isTelevisionDevice(context) }
     val liveTvFocus = remember { FocusRequester() }
     var clockText by remember { mutableStateOf(formatNowClock()) }
 
@@ -86,7 +74,7 @@ fun HomePortalScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1. 与开屏页一脉相承的 4K 原生 GPU 暖霞极光背景
+        // 1. 4K 原生 GPU 暖霞极光背景
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
@@ -158,12 +146,6 @@ fun HomePortalScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (!isTv) {
-                        HomeSmallPillButton(
-                            text = "⛳ 发起房间",
-                            onClick = onEnterGolfTvHost
-                        )
-                    }
                     HomeSmallPillButton(
                         text = if (state.checkingUpdate) "检查中..." else "检查更新 v${BuildConfig.VERSION_NAME}",
                         onClick = onCheckUpdate
@@ -177,7 +159,7 @@ fun HomePortalScreen(
                 }
             }
 
-            // 中部双核心大卡片（电视端只展示电视直播 + 客厅高尔夫，手机端展示电视直播 + 100Hz 体感球杆）
+            // 中部极简双核心大卡片：电视直播 + 家庭娱乐
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -199,33 +181,18 @@ fun HomePortalScreen(
                     onClick = onEnterLiveTv
                 )
 
-                if (isTv) {
-                    PortalFeatureCard(
-                        emoji = "⛳",
-                        badge = "2~12 人联机",
-                        title = "客厅体感高尔夫",
-                        subtitle = "2.5D 立体 9 洞果岭 · 轮流竞技\n手机扫码或同 Wi-Fi 挥杆互撞",
-                        gradient = listOf(Color(0xFF065F46), Color(0xFF0284C7)),
-                        borderAccent = Color(0xFF6EE7B7),
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        onClick = onEnterGolfTvHost
-                    )
-                } else {
-                    PortalFeatureCard(
-                        emoji = "🏌️",
-                        badge = "100Hz 真挥杆",
-                        title = "手机变体感球杆",
-                        subtitle = "同 Wi-Fi 自动发现客厅电视\n全程抬头看电视 · 真实挥手机打球",
-                        gradient = listOf(Color(0xFF5B21B6), Color(0xFFDB2777)),
-                        borderAccent = Color(0xFFF0ABFC),
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        onClick = onEnterGolfPhoneClub
-                    )
-                }
+                PortalFeatureCard(
+                    emoji = "🎮",
+                    badge = "微信扫码同屏",
+                    title = "家庭娱乐",
+                    subtitle = "客厅多人互动游戏中心\n萌宠卡丁赛车 · 4K 赛道竞速",
+                    gradient = listOf(Color(0xFF1E3A8A), Color(0xFF6D28D9)),
+                    borderAccent = Color(0xFFA5B4FC),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    onClick = onEnterEntertainmentHub
+                )
             }
 
             // 底部温和提示栏
@@ -235,11 +202,7 @@ fun HomePortalScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (isTv) {
-                        "遥控器左右选卡片 · 按确认键进入"
-                    } else {
-                        "点击进入电视直播或一键变身客厅高尔夫体感球杆"
-                    },
+                    text = "遥控器左右选卡片 · 按确认键进入",
                     color = Color(0xFFB5A4BC),
                     fontSize = 13.sp
                 )
@@ -353,15 +316,6 @@ private fun HomeSmallPillButton(
             fontWeight = FontWeight.SemiBold
         )
     }
-}
-
-private fun isTelevisionDevice(context: Context): Boolean {
-    val uiMode = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
-    if (uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION) return true
-    val pm = context.packageManager
-    if (pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) return true
-    if (!pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) return true
-    return Build.MODEL.contains("TV", ignoreCase = true)
 }
 
 private fun formatNowClock(): String =
