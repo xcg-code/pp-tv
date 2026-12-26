@@ -36,6 +36,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.xcgcode.pptv.archery.ArcheryPhoneControllerScreen
+import com.xcgcode.pptv.archery.ArcheryTvScreen
 import com.xcgcode.pptv.data.AspectMode
 import com.xcgcode.pptv.data.ChannelMode
 import com.xcgcode.pptv.richman.RichmanTvScreen
@@ -63,7 +65,9 @@ fun TvAppScreen(
         when {
             state.showSplash -> viewModel.dismissSplash()
             state.availableUpdate != null && !state.updateDownloading -> viewModel.dismissUpdate()
-            state.destination == AppDestination.RICHMAN -> viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB)
+            state.destination == AppDestination.RICHMAN ||
+                state.destination == AppDestination.ARCHERY_TV ||
+                state.destination == AppDestination.ARCHERY_PHONE -> viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB)
             state.destination == AppDestination.ENTERTAINMENT_HUB -> viewModel.navigateTo(AppDestination.HOME)
             state.showDebugExport -> viewModel.closeDebugExport()
             state.showSettings -> viewModel.closeSettings()
@@ -119,8 +123,11 @@ fun TvAppScreen(
                     return@onPreviewKeyEvent true
                 }
 
-                // 大富翁页面自己处理返回（对局中返回大厅 -> 大厅返回家庭娱乐）
-                if (state.destination == AppDestination.RICHMAN) {
+                // 游戏与手机手柄页自己处理分层返回
+                if (state.destination == AppDestination.RICHMAN ||
+                    state.destination == AppDestination.ARCHERY_TV ||
+                    state.destination == AppDestination.ARCHERY_PHONE
+                ) {
                     return@onPreviewKeyEvent false
                 }
 
@@ -204,8 +211,22 @@ fun TvAppScreen(
 
             AppDestination.ENTERTAINMENT_HUB -> {
                 EntertainmentHubScreen(
+                    onEnterArcheryTv = { viewModel.navigateTo(AppDestination.ARCHERY_TV) },
+                    onEnterArcheryPhone = { viewModel.navigateTo(AppDestination.ARCHERY_PHONE) },
                     onEnterRichman = { viewModel.navigateTo(AppDestination.RICHMAN) },
                     onBackHome = { viewModel.navigateTo(AppDestination.HOME) }
+                )
+            }
+
+            AppDestination.ARCHERY_TV -> {
+                ArcheryTvScreen(
+                    onExitToHub = { viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB) }
+                )
+            }
+
+            AppDestination.ARCHERY_PHONE -> {
+                ArcheryPhoneControllerScreen(
+                    onExitToHub = { viewModel.navigateTo(AppDestination.ENTERTAINMENT_HUB) }
                 )
             }
 

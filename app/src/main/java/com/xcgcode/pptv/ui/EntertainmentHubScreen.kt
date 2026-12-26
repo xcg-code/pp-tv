@@ -39,10 +39,13 @@ import com.xcgcode.pptv.richman.RichmanAvatarPortrait
 import kotlinx.coroutines.delay
 
 /**
- * 「皮皮家庭娱乐中心」：集中收纳客厅大屏互动聚会游戏，保持首页极简清爽。
+ * 「皮皮家庭娱乐中心」：集中收纳客厅大屏互动聚会游戏（4K 客厅神射手 + 4K 客厅超级大富翁），
+ * 同时提供手机端一键变身「100Hz 原生陀螺仪体感弓箭手柄」入口。
  */
 @Composable
 fun EntertainmentHubScreen(
+    onEnterArcheryTv: () -> Unit,
+    onEnterArcheryPhone: () -> Unit,
     onEnterRichman: () -> Unit,
     onBackHome: () -> Unit
 ) {
@@ -74,7 +77,7 @@ fun EntertainmentHubScreen(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Color(0x40EC4899), Color.Transparent),
+                    listOf(Color(0x4038BDF8), Color.Transparent),
                     center = Offset(w * 0.82f, h * 0.78f),
                     radius = w * 0.45f
                 ),
@@ -86,7 +89,7 @@ fun EntertainmentHubScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 48.dp, vertical = 30.dp),
+                .padding(horizontal = 44.dp, vertical = 26.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
@@ -107,75 +110,63 @@ fun EntertainmentHubScreen(
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            text = "电视当 4K 主舞台 · 手机微信扫码互动，聚会不冷场",
+                            text = "电视当 4K 主舞台 · 手机体感/扫码联机，全家围观开黑",
                             color = Color(0xFFCBD5E1),
                             fontSize = 13.sp
                         )
                     }
                 }
 
-                HubBackButton(text = "← 返回首页", onClick = onBackHome)
+                HubPillButton(text = "← 返回首页", highlight = false, onClick = onBackHome)
             }
 
+            // 双王牌大屏互动游戏并排展示
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(312.dp),
-                horizontalArrangement = Arrangement.spacedBy(26.dp),
+                    .height(274.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 HubGameCard(
+                    badge = "✨ 上新 · 体感瞄准 + 单键蓄力",
+                    title = "🏹 4K 客厅神射手",
+                    subtitle = "晃动手机瞄准 · 按住蓄力松手放箭 · 慢镜头追箭特写\n4 轮综艺赛：奥运十环 / 樱花移动靶 / 金苹果炸弹 / 2× 决胜",
+                    avatars = listOf(0, 2, 3, 7),
+                    gradient = listOf(Color(0xFF0C4A6E), Color(0xFF1D4ED8), Color(0xFF6D28D9)),
+                    borderAccent = Color(0xFF38BDF8),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .focusRequester(mainFocus),
+                    onClick = onEnterArcheryTv
+                )
+
+                HubGameCard(
                     badge = "🔥 微信扫码 · 2~8人同桌互坑",
                     title = "🏛️ 4K 客厅超级大富翁",
-                    subtitle = "「杭州·江南」与「环球名城」双 4K 立体大棋盘 · 2.5D 五星地标拔地而起\n手机摇一摇掷骰子 + 私人资产管家 + 均贫卡/路障卡/拆迁炸弹暗算全场！",
+                    subtitle = "「杭州·江南」与「环球名城」双 4K 立体大棋盘\n手机摇骰买楼 + 均贫卡 / 路障卡 / 拆迁炸弹暗算全场",
+                    avatars = listOf(1, 4, 5, 6),
                     gradient = listOf(Color(0xFF78350F), Color(0xFF9F1239), Color(0xFF4C1D95)),
                     borderAccent = Color(0xFFFDE047),
                     modifier = Modifier
-                        .weight(1.48f)
-                        .fillMaxHeight()
-                        .focusRequester(mainFocus),
+                        .weight(1f)
+                        .fillMaxHeight(),
                     onClick = onEnterRichman
                 )
-
-                Box(
-                    modifier = Modifier
-                        .weight(0.62f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(Color(0x6612182B))
-                        .border(1.2.dp, Color(0x33FFFFFF), RoundedCornerShape(24.dp))
-                        .padding(24.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(Color(0x44FFFFFF))
-                                .padding(horizontal = 12.dp, vertical = 5.dp)
-                        ) {
-                            Text(text = "持续扩充中", color = Color(0xFFCBD5E1), fontSize = 12.sp)
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(text = "✨ 更多大屏派对", color = Color(0xFFE2E8F0), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                            Text(
-                                text = "后续新增的家庭聚会大屏互动玩法都会统一收纳在这里。",
-                                color = Color(0xFF94A3B8),
-                                fontSize = 13.sp,
-                                lineHeight = 20.sp
-                            )
-                        }
-                    }
-                }
             }
 
-            Text(
-                text = "按确认键进入游戏 · 按返回键回到皮皮家族首页",
-                color = Color(0xFF94A3B8),
-                fontSize = 13.sp
-            )
+            // 手机端一键进入原生 100Hz 陀螺仪体感弓箭手柄（大屏电视上同样可直接遥控器选到或忽略）
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HubPhoneCompanionBar(
+                    onClick = onEnterArcheryPhone,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -185,6 +176,7 @@ private fun HubGameCard(
     badge: String,
     title: String,
     subtitle: String,
+    avatars: List<Int>,
     gradient: List<Color>,
     borderAccent: Color,
     modifier: Modifier = Modifier,
@@ -200,15 +192,15 @@ private fun HubGameCard(
         modifier = modifier
             .scale(scale)
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(26.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(gradient))
             .border(
                 width = if (focused) 3.5.dp else 1.5.dp,
-                color = if (focused) Color(0xFFFFFBEB) else borderAccent.copy(alpha = 0.6f),
-                shape = RoundedCornerShape(26.dp)
+                color = if (focused) Color(0xFFFFFBEB) else borderAccent.copy(alpha = 0.65f),
+                shape = RoundedCornerShape(24.dp)
             )
             .clickable { onClick() }
-            .padding(26.dp)
+            .padding(22.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -223,29 +215,29 @@ private fun HubGameCard(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
                         .background(Color(0x66000000))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
                 ) {
-                    Text(text = badge, color = Color(0xFFFDE047), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(text = badge, color = Color(0xFFFDE047), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0, 1, 2, 6, 7).forEach { id ->
-                        RichmanAvatarPortrait(avatarId = id, size = 44.dp, roundedCard = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    avatars.forEach { id ->
+                        RichmanAvatarPortrait(avatarId = id, size = 38.dp, roundedCard = true)
                     }
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = title,
                     color = Color.White,
-                    fontSize = 30.sp,
+                    fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
                 Text(
                     text = subtitle,
                     color = Color(0xEEFFF5EA),
-                    fontSize = 14.sp,
-                    lineHeight = 22.sp
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp
                 )
             }
         }
@@ -253,8 +245,58 @@ private fun HubGameCard(
 }
 
 @Composable
-private fun HubBackButton(
+private fun HubPhoneCompanionBar(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var focused by remember { mutableStateOf(false) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier
+            .onFocusChanged { focused = it.isFocused }
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                if (focused) Brush.horizontalGradient(listOf(Color(0xFFD97706), Color(0xFFE11D48)))
+                else Brush.horizontalGradient(listOf(Color(0xAA16213E), Color(0xAA24163D)))
+            )
+            .border(
+                width = if (focused) 2.5.dp else 1.2.dp,
+                color = if (focused) Color.White else Color(0x8838BDF8),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(text = "📱", fontSize = 24.sp)
+            Column {
+                Text(
+                    text = "手机端专用：一键变身「100Hz 真陀螺仪体感弓箭手柄」",
+                    color = Color(0xFFFFFBEB),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    text = "家里安卓手机打开皮皮家族点这里 → 自动发现客厅电视，零延迟物理晃动瞄准 + 震动拉弓！",
+                    color = Color(0xFFBAE6FD),
+                    fontSize = 12.sp
+                )
+            }
+        }
+        Text(
+            text = "进入手柄 →",
+            color = Color(0xFFFDE047),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+    }
+}
+
+@Composable
+private fun HubPillButton(
     text: String,
+    highlight: Boolean,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -262,7 +304,7 @@ private fun HubBackButton(
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
             .clip(RoundedCornerShape(18.dp))
-            .background(if (focused) Color(0xFFF59E0B) else Color(0x661E293B))
+            .background(if (focused) Color(0xFFF59E0B) else if (highlight) Color(0xFF0284C7) else Color(0x661E293B))
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) Color.White else Color(0x55FFFFFF),

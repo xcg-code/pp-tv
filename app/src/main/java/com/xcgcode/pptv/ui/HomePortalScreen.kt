@@ -183,9 +183,9 @@ fun HomePortalScreen(
 
                 PortalFeatureCard(
                     emoji = "🎮",
-                    badge = "微信扫码同屏",
+                    badge = "体感射箭 · 超级大富翁",
                     title = "家庭娱乐",
-                    subtitle = "客厅大屏多人互动游戏中心\n4K 超级大富翁 · 摇骰买楼互坑",
+                    subtitle = "客厅大屏多人互动游戏中心\n4K 神射手射箭 · 4K 超级大富翁",
                     gradient = listOf(Color(0xFF1E3A8A), Color(0xFF6D28D9)),
                     borderAccent = Color(0xFFA5B4FC),
                     modifier = Modifier

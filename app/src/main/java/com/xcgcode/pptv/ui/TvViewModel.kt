@@ -39,7 +39,9 @@ enum class AppDestination {
     HOME,
     LIVE_TV,
     ENTERTAINMENT_HUB,
-    RICHMAN
+    RICHMAN,
+    ARCHERY_TV,
+    ARCHERY_PHONE
 }
 
 data class TvUiState(
