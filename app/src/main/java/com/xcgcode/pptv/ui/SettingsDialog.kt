@@ -52,6 +52,7 @@ fun SettingsDialog(
     onOpenDebugExport: () -> Unit,
     onCheckUpdate: () -> Unit,
     onSaveCustomSourceUrl: (String) -> Unit,
+    onBackToHome: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var customUrlInput by remember(state.customSourceUrl) { mutableStateOf(state.customSourceUrl) }
@@ -92,6 +93,16 @@ fun SettingsDialog(
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
+            )
+
+            SettingsActionItem(
+                title = "🏠 返回「皮皮家族」首页 / 体感高尔夫",
+                subtitle = "切回聚合首页进入电视直播或客厅多人体感高尔夫",
+                onClick = {
+                    if (SystemClock.elapsedRealtime() - openedAtMs > 280L) {
+                        onBackToHome()
+                    }
+                }
             )
 
             val curFav = state.currentChannel?.let { it.id in state.favoriteIds } == true

@@ -33,8 +33,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class AppDestination {
+    HOME,
+    LIVE_TV,
+    GOLF_TV_HOST,
+    GOLF_PHONE_CLUB
+}
+
 data class TvUiState(
     val showSplash: Boolean = true,
+    val destination: AppDestination = AppDestination.HOME,
     val groups: List<ChannelGroup> = emptyList(),
     val favoriteIds: Set<String> = emptySet(),
     val currentGroupId: String = "",
@@ -247,13 +255,17 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
             val local = repository.loadBestLocalFeed()
             if (local != null) {
                 debugCollector.log("FEED", "本地加载: ${local.sourceUrl} updatedAt=${local.feed.updatedAt}")
-                applyFeed(local.feed, local.sourceUrl, autoStart = true)
+                applyFeed(local.feed, local.sourceUrl, autoStart = _uiState.value.destination == AppDestination.LIVE_TV)
             }
 
             val remote = repository.fetchRemoteFeed(forceBustCache = false)
             if (remote != null) {
                 debugCollector.log("FEED", "云端同步: ${remote.sourceUrl} updatedAt=${remote.feed.updatedAt}")
-                applyFeed(remote.feed, remote.sourceUrl, autoStart = local == null)
+                applyFeed(
+                    remote.feed,
+                    remote.sourceUrl,
+                    autoStart = local == null && _uiState.value.destination == AppDestination.LIVE_TV
+                )
             } else {
                 debugCollector.log("FEED", "云端同步跳过/暂不可达，沿用本地源")
             }
@@ -288,22 +300,59 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
         }
         rebuildGroups()
 
-        if (autoStart) {
-            val (lastChId, lastGroupId) = preferencesStore.getLastPlayed()
-            val groups = _uiState.value.groups
-            val allChannels = groups
-                .filter { it.id != DefaultSeedConfig.FAVORITE_GROUP_ID }
-                .flatMap { it.channels }
+        if (autoStart && _uiState.value.destination == AppDestination.LIVE_TV) {
+            startLastPlayedChannel()
+        }
+    }
 
-            val targetChannel = allChannels.firstOrNull { it.id == lastChId }
-                ?: allChannels.firstOrNull()
+    private suspend fun startLastPlayedChannel() {
+        val (lastChId, lastGroupId) = preferencesStore.getLastPlayed()
+        val groups = _uiState.value.groups
+        val allChannels = groups
+            .filter { it.id != DefaultSeedConfig.FAVORITE_GROUP_ID }
+            .flatMap { it.channels }
 
-            if (targetChannel != null) {
-                val targetGroupId = groups.firstOrNull { it.id == lastGroupId }?.id
-                    ?: groups.firstOrNull { g -> g.channels.any { it.id == targetChannel.id } }?.id
-                    ?: ""
-                playChannel(targetChannel, targetGroupId, debounceMs = 0L)
+        val targetChannel = allChannels.firstOrNull { it.id == lastChId }
+            ?: allChannels.firstOrNull()
+
+        if (targetChannel != null) {
+            val targetGroupId = groups.firstOrNull { it.id == lastGroupId }?.id
+                ?: groups.firstOrNull { g -> g.channels.any { it.id == targetChannel.id } }?.id
+                ?: ""
+            playChannel(targetChannel, targetGroupId, debounceMs = 0L)
+        }
+    }
+
+    fun navigateTo(dest: AppDestination) {
+        val prev = _uiState.value.destination
+        if (prev == dest) return
+        if (dest != AppDestination.LIVE_TV) {
+            prefetchJob?.cancel()
+            playDebounceJob?.cancel()
+            playerController.pause()
+            debugLanServer.stop()
+            _uiState.update {
+                it.copy(
+                    destination = dest,
+                    showDrawer = false,
+                    showSettings = false,
+                    showDebugExport = false,
+                    debugLanUrl = null
+                )
             }
+        } else {
+            _uiState.update { it.copy(destination = AppDestination.LIVE_TV) }
+            if (_uiState.value.currentChannel == null) {
+                viewModelScope.launch { startLastPlayedChannel() }
+            } else {
+                playerController.resume()
+            }
+        }
+    }
+
+    fun resumeIfLiveTv() {
+        if (_uiState.value.destination == AppDestination.LIVE_TV && _uiState.value.currentChannel != null) {
+            playerController.resume()
         }
     }
 

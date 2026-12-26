@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        tvViewModel.playerController.resume()
+        tvViewModel.resumeIfLiveTv()
     }
 
     override fun onStop() {

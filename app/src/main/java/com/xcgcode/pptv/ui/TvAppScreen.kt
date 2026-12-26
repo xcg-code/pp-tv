@@ -38,6 +38,8 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.xcgcode.pptv.data.AspectMode
 import com.xcgcode.pptv.data.ChannelMode
+import com.xcgcode.pptv.game.GolfPhoneClubScreen
+import com.xcgcode.pptv.game.GolfTvHostScreen
 import kotlin.math.abs
 
 @OptIn(UnstableApi::class)
@@ -54,6 +56,7 @@ fun TvAppScreen(
     var swallowKeyUpCode by remember { mutableIntStateOf(-1) }
 
     val hasModalOpen = state.showDrawer || state.showSettings || state.showDebugExport || state.availableUpdate != null
+    val isLiveTv = state.destination == AppDestination.LIVE_TV
     val currentHasModalOpen by rememberUpdatedState(hasModalOpen)
     val currentShowSplash by rememberUpdatedState(state.showSplash)
 
@@ -61,10 +64,13 @@ fun TvAppScreen(
         when {
             state.showSplash -> viewModel.dismissSplash()
             state.availableUpdate != null && !state.updateDownloading -> viewModel.dismissUpdate()
+            state.destination == AppDestination.GOLF_PHONE_CLUB -> viewModel.navigateTo(AppDestination.HOME)
+            state.destination == AppDestination.GOLF_TV_HOST -> viewModel.navigateTo(AppDestination.HOME)
             state.showDebugExport -> viewModel.closeDebugExport()
             state.showSettings -> viewModel.closeSettings()
             state.showDrawer -> viewModel.closeDrawer()
             state.digitInput.isNotBlank() -> viewModel.clearDigitInput()
+            state.destination == AppDestination.LIVE_TV -> viewModel.navigateTo(AppDestination.HOME)
             else -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackPressMs < 2000L) {
@@ -77,13 +83,13 @@ fun TvAppScreen(
         }
     }
 
-    // 适配手机全面屏侧滑返回手势，确保逐层关闭抽屉/弹窗而非直接退出应用
+    // 适配手机全面屏侧滑返回手势，确保逐层关闭抽屉/弹窗或退回皮皮首页
     BackHandler(enabled = true) {
         handleBackAction()
     }
 
-    LaunchedEffect(hasModalOpen) {
-        if (!hasModalOpen) {
+    LaunchedEffect(hasModalOpen, isLiveTv) {
+        if (isLiveTv && !hasModalOpen) {
             runCatching { rootFocusRequester.requestFocus() }
         }
     }
@@ -93,7 +99,7 @@ fun TvAppScreen(
             .fillMaxSize()
             .background(Color.Black)
             .focusRequester(rootFocusRequester)
-            .focusable(enabled = !hasModalOpen)
+            .focusable(enabled = isLiveTv && !hasModalOpen)
             .onPreviewKeyEvent { event ->
                 val keyCode = event.nativeKeyEvent.keyCode
 
@@ -107,11 +113,16 @@ fun TvAppScreen(
                 }
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
 
-                // 开屏页展示期间按任意键可提前跳过进入频道页
+                // 开屏页展示期间按任意键可提前跳过进入首页
                 if (state.showSplash) {
                     swallowKeyUpCode = keyCode
                     viewModel.dismissSplash()
                     return@onPreviewKeyEvent true
+                }
+
+                // 电视高尔夫主机页面自己处理游戏内返回（游戏内返回大厅 -> 大厅返回首页）
+                if (state.destination == AppDestination.GOLF_TV_HOST) {
+                    return@onPreviewKeyEvent false
                 }
 
                 // 优先处理返回键
@@ -120,6 +131,9 @@ fun TvAppScreen(
                     handleBackAction()
                     return@onPreviewKeyEvent true
                 }
+
+                // 首页或手机球杆页直接交由子页面控件处理方向键/确认键
+                if (!isLiveTv) return@onPreviewKeyEvent false
 
                 // 弹窗打开时交由弹窗内部组件处理方向键
                 if (state.showDrawer || state.showSettings || state.showDebugExport || state.availableUpdate != null) {
@@ -179,152 +193,179 @@ fun TvAppScreen(
                 }
             }
     ) {
-        // 全屏视频播放层（仅在播放点播轮播剧集时按纯净裁边倍率裁剪，官方无广直播不裁剪）
-        val cropScale = if (state.currentChannel?.mode == ChannelMode.VIRTUAL_LOOP && state.currentEpisodeTitle.isNotBlank()) {
-            state.dramaCropLevel.scale
-        } else {
-            1f
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clipToBounds()
-        ) {
-            AndroidView(
-                factory = { ctx ->
-                    (LayoutInflater.from(ctx).inflate(R.layout.view_tv_player, null) as PlayerView).apply {
-                        useController = false
-                        keepScreenOn = true
-                        isClickable = false
-                        isFocusable = false
-                        player = viewModel.playerController.exoPlayer
-                        layoutParams = ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT
-                        )
-                    }
-                },
-                update = { playerView ->
-                    playerView.resizeMode = when (state.aspectMode) {
-                        AspectMode.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        AspectMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-                        AspectMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer(
-                        scaleX = cropScale,
-                        scaleY = cropScale
+        when (state.destination) {
+            AppDestination.HOME -> {
+                HomePortalScreen(
+                    state = state,
+                    onEnterLiveTv = { viewModel.navigateTo(AppDestination.LIVE_TV) },
+                    onEnterGolfTvHost = { viewModel.navigateTo(AppDestination.GOLF_TV_HOST) },
+                    onEnterGolfPhoneClub = { viewModel.navigateTo(AppDestination.GOLF_PHONE_CLUB) },
+                    onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) }
+                )
+            }
+
+            AppDestination.GOLF_TV_HOST -> {
+                GolfTvHostScreen(
+                    onExitToHome = { viewModel.navigateTo(AppDestination.HOME) }
+                )
+            }
+
+            AppDestination.GOLF_PHONE_CLUB -> {
+                GolfPhoneClubScreen(
+                    onExitToHome = { viewModel.navigateTo(AppDestination.HOME) }
+                )
+            }
+
+            AppDestination.LIVE_TV -> {
+                // 全屏视频播放层（仅在播放点播轮播剧集时按纯净裁边倍率裁剪，官方无广直播不裁剪）
+                val cropScale = if (state.currentChannel?.mode == ChannelMode.VIRTUAL_LOOP && state.currentEpisodeTitle.isNotBlank()) {
+                    state.dramaCropLevel.scale
+                } else {
+                    1f
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clipToBounds()
+                ) {
+                    AndroidView(
+                        factory = { ctx ->
+                            (LayoutInflater.from(ctx).inflate(R.layout.view_tv_player, null) as PlayerView).apply {
+                                useController = false
+                                keepScreenOn = true
+                                isClickable = false
+                                isFocusable = false
+                                player = viewModel.playerController.exoPlayer
+                                layoutParams = ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT
+                                )
+                            }
+                        },
+                        update = { playerView ->
+                            playerView.resizeMode = when (state.aspectMode) {
+                                AspectMode.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                AspectMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                                AspectMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer(
+                                scaleX = cropScale,
+                                scaleY = cropScale
+                            )
                     )
-            )
 
-            // 手机触屏手势捕获层（位于视频层之上、弹窗层之下，不抢占电视遥控器焦点）
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            if (currentHasModalOpen || currentShowSplash) return@awaitEachGesture
+                    // 手机触屏手势捕获层（位于视频层之上、弹窗层之下，不抢占电视遥控器焦点）
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    if (currentHasModalOpen || currentShowSplash) return@awaitEachGesture
 
-                            val startPos = down.position
-                            val touchSlop = viewConfiguration.touchSlop
-                            val swipeThresholdPx = 48.dp.toPx()
-                            val edgeMarginPx = 24.dp.toPx()
-                            val startedAtEdge = startPos.x < edgeMarginPx ||
-                                startPos.x > size.width - edgeMarginPx ||
-                                startPos.y < edgeMarginPx ||
-                                startPos.y > size.height - edgeMarginPx
+                                    val startPos = down.position
+                                    val touchSlop = viewConfiguration.touchSlop
+                                    val swipeThresholdPx = 48.dp.toPx()
+                                    val edgeMarginPx = 24.dp.toPx()
+                                    val startedAtEdge = startPos.x < edgeMarginPx ||
+                                        startPos.x > size.width - edgeMarginPx ||
+                                        startPos.y < edgeMarginPx ||
+                                        startPos.y > size.height - edgeMarginPx
 
-                            var lastPos = startPos
-                            var moved = false
-                            var multiTouch = false
+                                    var lastPos = startPos
+                                    var moved = false
+                                    var multiTouch = false
 
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                if (event.changes.count { it.pressed } > 1) {
-                                    multiTouch = true
-                                }
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                lastPos = change.position
-                                val dx = lastPos.x - startPos.x
-                                val dy = lastPos.y - startPos.y
-                                if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
-                                    moved = true
-                                }
-                                if (!change.pressed) {
-                                    if (!multiTouch && !currentHasModalOpen && !currentShowSplash) {
-                                        val absX = abs(dx)
-                                        val absY = abs(dy)
-                                        when {
-                                            !startedAtEdge && absY >= swipeThresholdPx && absY > absX * 1.2f -> {
-                                                // 上滑下一台，下滑上一台
-                                                if (dy < 0f) {
-                                                    viewModel.switchChannelOffset(1)
-                                                } else {
-                                                    viewModel.switchChannelOffset(-1)
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        if (event.changes.count { it.pressed } > 1) {
+                                            multiTouch = true
+                                        }
+                                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                        lastPos = change.position
+                                        val dx = lastPos.x - startPos.x
+                                        val dy = lastPos.y - startPos.y
+                                        if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
+                                            moved = true
+                                        }
+                                        if (!change.pressed) {
+                                            if (!multiTouch && !currentHasModalOpen && !currentShowSplash) {
+                                                val absX = abs(dx)
+                                                val absY = abs(dy)
+                                                when {
+                                                    !startedAtEdge && absY >= swipeThresholdPx && absY > absX * 1.2f -> {
+                                                        // 上滑下一台，下滑上一台
+                                                        if (dy < 0f) {
+                                                            viewModel.switchChannelOffset(1)
+                                                        } else {
+                                                            viewModel.switchChannelOffset(-1)
+                                                        }
+                                                    }
+                                                    !startedAtEdge && absX >= swipeThresholdPx && absX > absY * 1.2f -> {
+                                                        // 左滑下一源/集，右滑上一源/集
+                                                        if (dx < 0f) {
+                                                            viewModel.switchSourceOrEpisodeOffset(1)
+                                                        } else {
+                                                            viewModel.switchSourceOrEpisodeOffset(-1)
+                                                        }
+                                                    }
+                                                    !moved && absX < touchSlop && absY < touchSlop -> {
+                                                        viewModel.openDrawer()
+                                                    }
                                                 }
                                             }
-                                            !startedAtEdge && absX >= swipeThresholdPx && absX > absY * 1.2f -> {
-                                                // 左滑下一源/集，右滑上一源/集
-                                                if (dx < 0f) {
-                                                    viewModel.switchSourceOrEpisodeOffset(1)
-                                                } else {
-                                                    viewModel.switchSourceOrEpisodeOffset(-1)
-                                                }
-                                            }
-                                            !moved && absX < touchSlop && absY < touchSlop -> {
-                                                viewModel.openDrawer()
-                                            }
+                                            break
                                         }
                                     }
-                                    break
                                 }
                             }
-                        }
-                    }
-            )
-        }
+                    )
+                }
 
-        // OSD 信息层
-        PlayerOsdOverlay(state = state)
+                // OSD 信息层
+                PlayerOsdOverlay(state = state)
 
-        // 选台与收藏抽屉（更新弹窗显示时互斥隐藏，防止焦点被底层列表抢走）
-        if (state.showDrawer && state.availableUpdate == null) {
-            ChannelDrawer(
-                state = state,
-                onSelectChannel = { ch, gid -> viewModel.playChannel(ch, gid) },
-                onToggleFavorite = { ch -> viewModel.toggleFavorite(ch) },
-                onOpenSettings = { viewModel.openSettings() },
-                onDismiss = { viewModel.closeDrawer() }
-            )
-        }
+                // 选台与收藏抽屉（更新弹窗显示时互斥隐藏，防止焦点被底层列表抢走）
+                if (state.showDrawer && state.availableUpdate == null) {
+                    ChannelDrawer(
+                        state = state,
+                        onSelectChannel = { ch, gid -> viewModel.playChannel(ch, gid) },
+                        onToggleFavorite = { ch -> viewModel.toggleFavorite(ch) },
+                        onOpenSettings = { viewModel.openSettings() },
+                        onDismiss = { viewModel.closeDrawer() }
+                    )
+                }
 
-        // 设置弹窗
-        if (state.showSettings && state.availableUpdate == null) {
-            SettingsDialog(
-                state = state,
-                onToggleCurrentFavorite = { viewModel.toggleCurrentChannelFavorite() },
-                onRefreshFeed = { viewModel.refreshRemoteFeed() },
-                onCycleAspectMode = { viewModel.cycleAspectMode() },
-                onCycleDramaCropLevel = { viewModel.cycleDramaCropLevel() },
-                onToggleDebugMode = { viewModel.toggleDebugMode() },
-                onOpenDebugExport = { viewModel.openDebugExport() },
-                onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) },
-                onSaveCustomSourceUrl = { url -> viewModel.saveCustomSourceUrl(url) },
-                onDismiss = { viewModel.closeSettings() }
-            )
-        }
+                // 设置弹窗
+                if (state.showSettings && state.availableUpdate == null) {
+                    SettingsDialog(
+                        state = state,
+                        onToggleCurrentFavorite = { viewModel.toggleCurrentChannelFavorite() },
+                        onRefreshFeed = { viewModel.refreshRemoteFeed() },
+                        onCycleAspectMode = { viewModel.cycleAspectMode() },
+                        onCycleDramaCropLevel = { viewModel.cycleDramaCropLevel() },
+                        onToggleDebugMode = { viewModel.toggleDebugMode() },
+                        onOpenDebugExport = { viewModel.openDebugExport() },
+                        onCheckUpdate = { viewModel.checkUpdateSilently(showNoUpdateToast = true) },
+                        onSaveCustomSourceUrl = { url -> viewModel.saveCustomSourceUrl(url) },
+                        onBackToHome = { viewModel.navigateTo(AppDestination.HOME) },
+                        onDismiss = { viewModel.closeSettings() }
+                    )
+                }
 
-        // 诊断日志导出弹窗（含二维码 + 局域网地址 + 剪贴板一键复制）
-        if (state.showDebugExport && state.availableUpdate == null) {
-            DebugExportDialog(
-                lanUrl = state.debugLanUrl,
-                onCopyToClipboard = { viewModel.copyDebugLogsToClipboard() },
-                onClearLogs = { viewModel.clearDebugLogs() },
-                onDismiss = { viewModel.closeDebugExport() }
-            )
+                // 诊断日志导出弹窗（含二维码 + 局域网地址 + 剪贴板一键复制）
+                if (state.showDebugExport && state.availableUpdate == null) {
+                    DebugExportDialog(
+                        lanUrl = state.debugLanUrl,
+                        onCopyToClipboard = { viewModel.copyDebugLogsToClipboard() },
+                        onClearLogs = { viewModel.clearDebugLogs() },
+                        onDismiss = { viewModel.closeDebugExport() }
+                    )
+                }
+            }
         }
 
         // 自更新弹窗
