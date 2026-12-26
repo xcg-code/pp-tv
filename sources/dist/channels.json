@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-26 01:07 CST",
+  "updated_at": "2026-12-26 10:02 CST",
   "groups": [
     {
       "id": "cctv",
@@ -28,8 +28,8 @@
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv1hd",
-              "label": "高清 38.7M",
+              "url": "https://cdn6.cc.cd/163189/cctv1",
+              "label": "高清 25.9M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -72,8 +72,8 @@
               "is_ipv6": false
             },
             {
-              "url": "http://204.12.221.218:8181/3m1080p/cctv2.m3u8",
-              "label": "高清 37.1M",
+              "url": "http://192.151.150.154/live/cctv2hd.m3u8",
+              "label": "高清 11.5M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -116,8 +116,8 @@
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv3hd",
-              "label": "高清 36.4M",
+              "url": "http://69.30.245.50/live/cctv3.m3u8",
+              "label": "高清 11.4M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -146,22 +146,22 @@
           "mode": "live",
           "sources": [
             {
-              "url": "migu://hd/631780421",
-              "label": "咪咕高清",
+              "url": "https://h5cul1yar48um3t.wcetv.com/hls/cctv4.m3u8",
+              "label": "高清 76.4M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/631780421",
-              "label": "咪咕极速",
+              "url": "migu://hd/631780421",
+              "label": "咪咕高清",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv4k.m3u8?auth=testpub",
-              "label": "高清 37.9M",
+              "url": "migu://sd/631780421",
+              "label": "咪咕极速",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -234,8 +234,8 @@
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv5hd.m3u8?auth=test20251009",
-              "label": "高清 36.9M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv5p.m3u8?auth=test20251009",
+              "label": "高清 11.0M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -278,15 +278,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://198.204.240.250:82/live/cctv6.m3u8",
-              "label": "高清 37.6M",
+              "url": "http://sagrad.org:8181/3m1080p/cctv6.m3u8",
+              "label": "高清 11.4M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://173.208.212.130:8181/1080p/cctv6.m3u8",
-              "label": "高清 37.3M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv6hd",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -322,15 +322,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://69.30.245.50/live/cctv7.m3u8",
-              "label": "高清 37.0M",
+              "url": "http://74.91.26.218:82/live/cctv7hd.m3u8",
+              "label": "高清 11.3M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://74.91.26.218:82/live/cctv7hd.m3u8",
-              "label": "高清 36.6M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv7hd",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -366,15 +366,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://69.30.245.50/live/cctv8.m3u8",
-              "label": "高清 38.6M",
+              "url": "http://204.12.221.218:8181/3m1080p/cctv8.m3u8",
+              "label": "高清 11.4M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://74.91.26.218:82/live/cctv8hd.m3u8",
-              "label": "高清 38.0M",
+              "url": "http://69.30.245.50/live/cctv8.m3u8",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -410,8 +410,8 @@
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv9hd.m3u8?auth=test20251009",
-              "label": "高清 37.5M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv9hd",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -454,8 +454,8 @@
               "is_ipv6": false
             },
             {
-              "url": "http://192.151.150.154/live/cctv10hd.m3u8",
-              "label": "高清 39.0M",
+              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv10hd.m3u8?auth=testpub",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -498,15 +498,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://sagrad.org:8181/3m1080p/cctv11.m3u8",
-              "label": "高清 37.7M",
+              "url": "http://74.91.26.218:82/live/cctv11hd.m3u8",
+              "label": "高清 10.9M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv11hd.m3u8?auth=test20251009",
-              "label": "高清 37.0M",
+              "url": "http://192.151.150.154/live/cctv11hd.m3u8",
+              "label": "高清 10.8M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -543,7 +543,7 @@
             },
             {
               "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv12hd.m3u8?auth=testpub",
-              "label": "高清 35.8M",
+              "label": "高清 11.3M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -586,15 +586,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv13hd.m3u8?auth=testpub",
-              "label": "高清 37.3M",
+              "url": "http://74.91.26.218:82/live/cctv13hd.m3u8",
+              "label": "高清 11.5M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://192.151.150.154/live/cctv13hd.m3u8",
-              "label": "高清 36.3M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv13hd.m3u8?auth=test20251009",
+              "label": "高清 11.3M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -631,14 +631,14 @@
             },
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv14hd",
-              "label": "高清 44.7M",
+              "label": "高清 15.1M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
               "url": "http://sagrad.org:8181/3m1080p/cctv14.m3u8",
-              "label": "高清 37.7M",
+              "label": "高清 11.5M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -667,15 +667,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv15hd",
-              "label": "高清 45.8M",
+              "url": "migu://sd/673168223",
+              "label": "咪咕极速",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/673168223",
-              "label": "咪咕极速",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv15hd",
+              "label": "高清 14.7M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -704,22 +704,22 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/cctv16hd.m3u8?auth=testpub",
-              "label": "高清 37.1M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv16hd.m3u8?auth=test20251009",
+              "label": "高清 10.7M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
-              "url": "http://198.204.228.26/live/cctv164k.m3u8",
-              "label": "高清 35.0M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv164k.m3u8?auth=test20251009",
+              "label": "高清 3.1M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv164k.m3u8?auth=test20251009",
-              "label": "高清 31.3M",
+              "url": "http://198.204.228.26/live/cctv164k.m3u8",
+              "label": "高清 3.1M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -763,7 +763,7 @@
             },
             {
               "url": "http://38.75.136.137:98/gslb/dsdqbv/cctv17hd.m3u8?auth=test20251009",
-              "label": "高清 35.4M",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -798,29 +798,29 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/hnwshd.m3u8?auth=test20251009",
-              "label": "高清 37.9M",
+              "url": "http://74.91.26.218:82/live/hnwshd.m3u8",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
-              "url": "http://173.208.212.130:8181/1080p/hnws4k.m3u8",
-              "label": "高清 37.1M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hnwshd",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://173.208.212.130:8181/720p/hnws.m3u8",
-              "label": "高清 37.1M",
+              "url": "http://192.151.150.154/live/hnwshd.m3u8",
+              "label": "高清 10.7M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hnwshd",
-              "label": "高清 36.3M",
+              "url": "http://192.151.150.154/live/hnws4k.m3u8",
+              "label": "高清 3.2M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -842,29 +842,29 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://sagrad.org:8181/3m1080p/zjws.m3u8",
-              "label": "高清 37.7M",
+              "url": "http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
+              "label": "高清 61.2M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/zjws4k.m3u8?auth=test20251009",
-              "label": "高清 36.9M",
+              "url": "https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
+              "label": "高清 58.6M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://204.12.221.218:8181/3m1080p/zjws.m3u8",
-              "label": "高清 36.8M",
+              "url": "https://ali-xwl.cztv.com/live/channel011080Pnew.m3u8",
+              "label": "高清 53.0M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://173.208.212.130:8181/720p/zjwshd.m3u8",
-              "label": "高清 36.8M",
+              "url": "http://ali-xwl.cztv.com/live/channel4k2160p.m3u8",
+              "label": "高清 49.5M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -900,15 +900,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://204.12.221.218:8181/3m1080p/jsws.m3u8",
-              "label": "高清 38.3M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=jswshd",
+              "label": "高清 11.3M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://192.187.124.34:81/live/jsws4k.m3u8",
-              "label": "高清 37.4M",
+              "url": "http://173.208.212.130:8181/1080p/jsws.m3u8",
+              "label": "高清 11.3M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -944,15 +944,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=dfwshd",
-              "label": "高清 38.3M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/dfwshd.m3u8?auth=test20251009",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
               "url": "http://192.151.150.154/live/dfwshd.m3u8",
-              "label": "高清 37.7M",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -988,8 +988,8 @@
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/bjwshd.m3u8?auth=test20251009",
-              "label": "高清 43.5M",
+              "url": "http://192.151.150.154/live/bjwshd.m3u8",
+              "label": "高清 15.4M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -1032,15 +1032,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://sagrad.org:8181/3m1080p/gdws.m3u8",
-              "label": "高清 36.9M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=gdwshd",
+              "label": "高清 14.9M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://192.151.150.154/live/gdwshd.m3u8",
-              "label": "高清 36.4M",
+              "url": "https://h5cdn3.kylintv.tv/live/gdtvhd_iphone.m3u8",
+              "label": "高清 13.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1062,29 +1062,29 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://192.151.150.154/live/szwshd.m3u8",
-              "label": "高清 37.5M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=szwshd",
+              "label": "高清 15.1M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
               "url": "http://173.208.212.130:8181/720p/szwshd.m3u8",
-              "label": "高清 37.2M",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub",
-              "label": "高清 37.1M",
+              "url": "http://192.151.150.154/live/szwshd.m3u8",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://204.12.221.218:8181/3m1080p/szws.m3u8",
-              "label": "高清 37.1M",
+              "url": "http://sagrad.org:8181/3m1080p/szws.m3u8",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1106,29 +1106,29 @@
           "mode": "live",
           "sources": [
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/ahwshd.m3u8?auth=test20251009",
-              "label": "高清 44.2M",
+              "url": "http://192.151.150.154/live/ahwshd.m3u8",
+              "label": "高清 15.3M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=ahwshd",
-              "label": "高清 42.5M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/ahwshd.m3u8?auth=test20251009",
+              "label": "高清 15.3M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://192.151.150.154/live/ahwshd.m3u8",
-              "label": "高清 37.4M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=ahwshd",
+              "label": "高清 14.9M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/ahwshd.m3u8?auth=testpub",
-              "label": "高清 33.6M",
+              "url": "http://173.208.212.130:8181/720p/ahws.m3u8",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1151,28 +1151,28 @@
           "sources": [
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=sdwshd",
-              "label": "高清 45.1M",
+              "label": "高清 15.2M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
-              "url": "http://173.208.212.130:8181/720p/sdws.m3u8",
-              "label": "高清 37.2M",
+              "url": "http://204.12.221.218:8181/3m1080p/sdws.m3u8",
+              "label": "高清 11.3M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/sdwshd.m3u8?auth=testpub",
-              "label": "高清 36.7M",
+              "url": "http://173.208.212.130:8181/720p/sdws.m3u8",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://198.204.228.26/live/sdwshd.m3u8",
-              "label": "高清 36.3M",
+              "url": "http://192.151.150.154/live/sdwshd.m3u8",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1195,28 +1195,28 @@
           "sources": [
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=scwshd",
-              "label": "高清 37.4M",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/scwshd.m3u8?auth=testpub",
-              "label": "高清 36.9M",
+              "url": "http://204.12.221.218:8181/3m1080p/scws.m3u8",
+              "label": "高清 11.0M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://173.208.212.130:8181/720p/scws4k.m3u8",
-              "label": "高清 33.2M",
+              "url": "http://sagrad.org:8181/3m1080p/scws.m3u8",
+              "label": "高清 10.9M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://198.204.228.26/live/scws4k.m3u8",
-              "label": "高清 32.4M",
+              "url": "http://192.151.150.154/live/scwshd.m3u8",
+              "label": "高清 10.8M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1252,15 +1252,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://sagrad.org:8181/3m1080p/hbws.m3u8",
-              "label": "高清 37.2M",
+              "url": "http://173.208.212.130:8181/1080p/hbwshd.m3u8",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://sagrad.org:8181/3m1080p/hbwshd.m3u8",
-              "label": "高清 37.2M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hbwshd",
+              "label": "高清 11.0M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1283,21 +1283,21 @@
           "sources": [
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=tjwshd",
-              "label": "高清 47.6M",
+              "label": "高清 14.8M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
               "url": "http://sagrad.org:8181/3m1080p/tjws.m3u8",
-              "label": "高清 34.9M",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://204.12.221.218:8181/3m1080p/tjwshd.m3u8",
-              "label": "高清 32.5M",
+              "url": "http://204.12.221.218:8181/3m1080p/tjws.m3u8",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
@@ -1340,15 +1340,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hljwshd",
-              "label": "高清 43.8M",
+              "url": "https://s1.abntelevision.com/avivamientoabr/stream/avivamientohd/avivamientohd/chunks.m3u8",
+              "label": "高清 5.9M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "https://epg.pw/stream/c6c1262d0b35e59eac22bf513395f00f8b60cc5eab41f598412cdf8269312f32.m3u8",
-              "label": "高清 38.5M",
+              "url": "http://167.88.62.43:64014/0.ts",
+              "label": "高清 2.3M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1385,14 +1385,14 @@
             },
             {
               "url": "http://sagrad.org:8181/3m1080p/lnws.m3u8",
-              "label": "高清 37.7M",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/lnwshd.m3u8?auth=testpub",
-              "label": "高清 37.3M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/lnwshd.m3u8?auth=test20251009",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1428,15 +1428,15 @@
               "is_ipv6": false
             },
             {
-              "url": "http://198.204.228.26/live/jxwshd.m3u8",
-              "label": "高清 37.1M",
+              "url": "http://173.208.212.130:8181/1080p/jxwshd.m3u8",
+              "label": "高清 11.2M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://sagrad.org:8181/3m1080p/jxws.m3u8",
-              "label": "高清 37.0M",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=jxwshd",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1473,23 +1473,9 @@
             },
             {
               "url": "http://38.75.136.137:98/gslb/dsdqbv/hawshd.m3u8?auth=test20251009",
-              "label": "高清 37.0M",
+              "label": "高清 11.0M",
               "headers": {},
               "priority": 47,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub",
-              "label": "高清 36.7M",
-              "headers": {},
-              "priority": 46,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hawshd",
-              "label": "高清 31.3M",
-              "headers": {},
-              "priority": 45,
               "is_ipv6": false
             }
           ]
@@ -1503,28 +1489,28 @@
           "sources": [
             {
               "url": "http://38.75.136.137:98/gslb/dsdqbv/dnwshd.m3u8?auth=test20251009",
-              "label": "高清 46.8M",
+              "label": "高清 14.9M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
             },
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=dnwshd",
-              "label": "高清 43.5M",
+              "label": "高清 14.9M",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "http://192.151.150.154/live/dnwshd.m3u8",
-              "label": "高清 37.4M",
+              "url": "http://sagrad.org:8181/3m1080p/dnws.m3u8",
+              "label": "高清 11.1M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://198.204.228.26/live/dnwshd.m3u8",
-              "label": "高清 36.8M",
+              "url": "http://192.151.150.154/live/dnwshd.m3u8",
+              "label": "高清 11.0M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1553,22 +1539,22 @@
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqbv/cqwshd.m3u8?auth=test20251009",
-              "label": "高清 47.2M",
+              "url": "migu://sd/738910914",
+              "label": "极速流畅",
               "headers": {},
               "priority": 48,
               "is_ipv6": false
             },
             {
-              "url": "migu://sd/738910914",
-              "label": "极速流畅",
+              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cqwshd",
+              "label": "高清 15.4M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cqwshd",
-              "label": "高清 36.9M",
+              "url": "http://38.75.136.137:98/gslb/dsdqbv/cqwshd.m3u8?auth=test20251009",
+              "label": "高清 15.2M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1605,14 +1591,14 @@
             },
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hewshd",
-              "label": "高清 42.5M",
+              "label": "高清 15.1M",
               "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/hewshd.m3u8?auth=testpub",
-              "label": "高清 31.4M",
+              "url": "http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8",
+              "label": "高清 4.1M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1634,29 +1620,29 @@
           "mode": "live",
           "sources": [
             {
+              "url": "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708844.m3u8",
+              "label": "高清 53.6M",
+              "headers": {},
+              "priority": 49,
+              "is_ipv6": false
+            },
+            {
               "url": "migu://hd/947472500",
               "label": "咪咕高清",
               "headers": {},
-              "priority": 49,
+              "priority": 48,
               "is_ipv6": false
             },
             {
               "url": "migu://sd/947472500",
               "label": "咪咕极速",
               "headers": {},
-              "priority": 48,
-              "is_ipv6": false
-            },
-            {
-              "url": "http://38.75.136.137:98/gslb/dsdqpub/jlwshd.m3u8?auth=testpub",
-              "label": "高清 37.7M",
-              "headers": {},
               "priority": 47,
               "is_ipv6": false
             },
             {
               "url": "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=jlwshd",
-              "label": "高清 37.0M",
+              "label": "高清 11.0M",
               "headers": {},
               "priority": 46,
               "is_ipv6": false
@@ -1886,7 +1872,7 @@
           "sources": [
             {
               "url": "https://live.metshop.top/yy/21881901",
-              "label": "高清 48.2M",
+              "label": "高清 81.2M",
               "headers": {},
               "priority": 49,
               "is_ipv6": false
